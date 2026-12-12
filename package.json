@@ -18,7 +18,7 @@
     "lit": "^3.3.3"
   },
   "devDependencies": {
-    "@napi-rs/canvas": "1.1.0",
+    "@napi-rs/canvas": "1.2.1",
     "happy-dom": "21.0.4",
     "vite-plus": "1.8.0"
   },

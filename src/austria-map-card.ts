@@ -107,8 +107,6 @@ export class AustriaMapCard extends LitElement {
   @state() private _toast = false;
   /** What Enter found nothing under; cleared by the next selection. */
   @state() private _nothingHere = false;
-  /** Bumped when something the template shows changed outside Lit's view. */
-  @state() private _revision = 0;
   /** Tilt and compass heading; FLAT is the plain map. Lasts for the session. */
   @state() private _orientation: Orientation = FLAT;
   /** False once WebGL 2 turned out not to be there. */
@@ -618,11 +616,11 @@ export class AustriaMapCard extends LitElement {
     ].join();
     if (key === this._viewKey) return;
     this._viewKey = key;
-    this._revision += 1;
+    this.requestUpdate();
   }
 
   private readonly _onData = (): void => {
-    this._revision += 1;
+    this.requestUpdate();
     this._requestDraw();
   };
 
@@ -820,8 +818,6 @@ export class AustriaMapCard extends LitElement {
   }
 
   protected override render(): TemplateResult {
-    // Read so the template is rebuilt when the loader or the view changes.
-    void this._revision;
     const config = this._config;
     const loader = this._loader;
     const ready = loader.state("base") === "ready";

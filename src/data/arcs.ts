@@ -82,14 +82,12 @@ export class ArcIndex {
   public contains(group: number, x: number, y: number): boolean {
     const at = group * 4;
     const box = this.groupBoxes;
-    if (
-      !(
-        x >= (box[at] as number) &&
-        x <= (box[at + 2] as number) &&
-        y >= (box[at + 1] as number) &&
-        y <= (box[at + 3] as number)
-      )
-    ) {
+    if (!(
+      x >= (box[at] as number) &&
+      x <= (box[at + 2] as number) &&
+      y >= (box[at + 1] as number) &&
+      y <= (box[at + 3] as number)
+    )) {
       return false;
     }
     const { xy, start } = this.lines;

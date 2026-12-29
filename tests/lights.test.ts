@@ -116,22 +116,25 @@ describe("a tile of lights", () => {
   });
 
   it("is painted once and kept, and dropped when many others came after it", () => {
+    // A long strip with one village at its left end: 50 tiles, 48 of them dark.
+    const strip = new Uint8Array(1600 * 80);
+    strip.fill(4, 20 * 1600 + 20, 20 * 1600 + 24);
     let painted = 0;
-    const tiles = new LightTiles(grid, lamps, () => {
+    const tiles = new LightTiles({ ...small, columns: 1600, levels: strip }, lamps, () => {
       painted += 1;
       return fakeCanvas(fakeContext());
     });
     const { ctx } = fakeContext();
-    const vienna: [number, number, number, number] = [880, 150, 884, 154];
-    tiles.draw(ctx, vienna, 32);
+    const village: [number, number, number, number] = [4, 4, 7, 7];
+    tiles.draw(ctx, village, 32);
     const first = painted;
     expect(first).toBeGreaterThan(0);
-    tiles.draw(ctx, vienna, 32);
+    tiles.draw(ctx, village, 32);
     expect(painted).toBe(first);
-    tiles.draw(ctx, [0, 0, MAP_WIDTH, MAP_HEIGHT], 8);
-    const before = painted;
-    tiles.draw(ctx, vienna, 32);
-    expect(painted).toBe(before + first);
+    tiles.draw(ctx, [40, 0, 400, 20], 32);
+    expect(painted).toBe(first);
+    tiles.draw(ctx, village, 32);
+    expect(painted).toBe(2 * first);
   });
 });
 

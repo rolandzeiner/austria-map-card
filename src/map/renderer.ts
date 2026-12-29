@@ -19,7 +19,7 @@ import type { MapStore, Relief } from "../layers/store.ts";
 import type { LayerId } from "../types.ts";
 import { toMap, toScreen, visibleBox, type Box, type Camera, type Size } from "./camera.ts";
 import { drawGrid, drawRuler, rulerInset } from "./grid.ts";
-import { GLOW_SIZE, drawLights, paintGlow } from "./lights.ts";
+import { LightTiles } from "./lights.ts";
 import { drawLabels, type DrawnCity, type Feature } from "./labels.ts";
 import { shadePixels } from "./hillshade.ts";
 import type { Palette, Sea } from "./palette.ts";
@@ -78,8 +78,8 @@ export class MapRenderer {
   private readonly shapes: ShapeCache;
   private readonly createCanvas: CanvasFactory;
   private palette: Palette | undefined;
-  /** The painted glow of a town, and the palette it was made from. */
-  private glow: { palette: Palette; image: CanvasImageSource } | undefined;
+  /** The painted lights of the towns; they know what they were made from. */
+  private lights: LightTiles | undefined;
   /** The hill shading, and the relief and palette it was made from. */
   private shading: { relief: Relief; palette: Palette; image: CanvasImageSource } | undefined;
   private width = 0;
@@ -250,16 +250,12 @@ export class MapRenderer {
 
   /** Light the towns, on a theme that does. The context is in map units. */
   private lightTowns(palette: Palette, box: Box, scale: number): void {
-    const places = this.store.places;
-    if (palette.lights === undefined || places === undefined) return;
-    if (this.glow?.palette !== palette) {
-      const image = this.createCanvas(GLOW_SIZE, GLOW_SIZE);
-      const ctx = image.getContext("2d");
-      if (ctx === null) return;
-      paintGlow(ctx, palette.lights);
-      this.glow = { palette, image };
+    const grid = this.store.lights;
+    if (palette.lights === undefined || grid === undefined) return;
+    if (this.lights?.grid !== grid || this.lights.lights !== palette.lights) {
+      this.lights = new LightTiles(grid, palette.lights, this.createCanvas);
     }
-    drawLights(this.ctx, this.glow.image, places, box, scale);
+    this.lights.draw(this.ctx, box, scale * this.dpr);
   }
 
   /** Lay the hill shading over the terrain, once the relief is there. The

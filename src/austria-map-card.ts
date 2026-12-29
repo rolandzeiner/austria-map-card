@@ -578,6 +578,8 @@ export class AustriaMapCard extends LitElement {
     // A theme that shades the flat map reads the slopes off the 3D relief.
     if (this._palette?.hillshade !== undefined && this._layers.has("terrain"))
       this._loader.request(["relief"]);
+    if (this._palette?.lights !== undefined && this._layers.has("cities"))
+      this._loader.request(["lights"]);
     const gl = this._flat ? null : this._relief();
     if (gl === null || gl.lost) {
       if (this._reliefCanvas) this._reliefCanvas.hidden = true;

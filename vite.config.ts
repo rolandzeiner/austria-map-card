@@ -53,7 +53,7 @@ export default defineConfig(({ mode }) => {
         fileName: () => "austria-map-card.js",
       },
       outDir: "dist",
-      // dist/ is shared with the data build: the twelve austria-map-data-*.js
+      // dist/ is shared with the data build: the thirteen austria-map-data-*.js
       // chunks sit beside the card and are not part of this graph. Vite
       // empties its output directory before each build by default, which
       // would delete every one of them. With nothing emptied, a dev build's

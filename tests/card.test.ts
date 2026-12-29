@@ -582,6 +582,17 @@ describe("configuration", () => {
     expect(await asked({ theme: "schulatlas" })).toBe(true);
   });
 
+  it("asks for the lights only on a theme that has them, with the towns on", async () => {
+    const asked = async (config: Record<string, unknown>): Promise<boolean> => {
+      const from = requested.length;
+      await mount(config);
+      return requestedIds(from).includes("lights");
+    };
+    expect(await asked({ theme: "winter" })).toBe(false);
+    expect(await asked({ theme: "night", layers: ["rivers"] })).toBe(false);
+    expect(await asked({ theme: "night" })).toBe(true);
+  });
+
   it("draws no names when they are switched off", async () => {
     fake.reset();
     await mount({ show_labels: false });

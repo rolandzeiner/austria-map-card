@@ -1,7 +1,7 @@
 /**
  * The format of the map's data chunks, and how to read them.
  *
- * The card's code is one file. The geometry is twelve more, written by
+ * The card's code is one file. The geometry is thirteen more, written by
  * `scripts/build-data.mjs` and imported one at a time when a layer or a zoom
  * level first needs them. Each is an ES module whose default export is one
  * of the `Chunk` shapes below.
@@ -32,6 +32,7 @@ export const CHUNK_IDS = [
   "main-roads",
   "lakes",
   "glaciers",
+  "lights",
 ] as const;
 export type ChunkId = (typeof CHUNK_IDS)[number];
 
@@ -473,6 +474,26 @@ export interface GlaciersChunk extends ChunkHead {
   readonly glaciers: GlacierSet;
 }
 
+/**
+ * How brightly each cell of a fine grid over the map is lit at night. Most
+ * cells are dark, so only the lit ones are listed, row by row.
+ */
+export interface LightGrid {
+  /** Cells along one map unit. */
+  readonly perUnit: number;
+  readonly columns: number;
+  readonly rows: number;
+  /** The highest level of a cell's own streets; what is above it counts through roads. */
+  readonly town: number;
+  /** Packed, in pairs: the dark cells before a lit one, and its level. */
+  readonly d: string;
+}
+
+export interface LightsChunk extends ChunkHead {
+  readonly id: "lights";
+  readonly lights: LightGrid;
+}
+
 export interface PeaksChunk extends ChunkHead {
   readonly id: "peaks";
   readonly peaks: PeakTable;
@@ -491,5 +512,6 @@ export interface ChunkMap {
   "main-roads": MainRoadsChunk;
   lakes: LakesChunk;
   glaciers: GlaciersChunk;
+  lights: LightsChunk;
 }
 export type Chunk = ChunkMap[ChunkId];

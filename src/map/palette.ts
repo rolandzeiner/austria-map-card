@@ -43,10 +43,14 @@ export interface GridStyle {
   readonly text: string;
 }
 
-/** The light of a town at night: its bright middle, and the glow round it. */
+/** The lamps of the towns at night. */
 export interface Lights {
+  /** The white ones, most of them where the streets are densest. */
   readonly core: Rgb;
+  /** The warm ones, and the shine on the ground round every lamp. */
   readonly glow: Rgb;
+  /** Those along the through roads. */
+  readonly road: Rgb;
 }
 
 export interface Palette {

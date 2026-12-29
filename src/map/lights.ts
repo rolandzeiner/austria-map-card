@@ -1,68 +1,338 @@
 /**
- * The lights of the towns, for a theme that shows the country at night:
- * every place a glow on the ground, as large and as bright as its
- * population makes it.
+ * The lights of the towns, for a theme that shows the country at night: the
+ * streets of every settlement as the lamps along them, from orbit.
  *
- * One glow is painted once, into a small canvas, and stamped for each
- * place: two thousand stamps a frame are cheap, two thousand gradients are
- * not. They are added up ("lighter"), so where towns stand close their
- * light runs together, as it does from orbit.
+ * Where there is light comes from the data (`TownLights`): cells of 146 m,
+ * lit by the metres of town street in them. The streets themselves would be
+ * far too much to load, so close up they are made up: strings of lamps from
+ * each lit cell to its lit neighbours, by chance but always the same, over a
+ * faint shine on the ground. None of the lamps leaves the lit cells; only a
+ * soft glow a few pixels wide does, so the land between towns stays dark.
+ *
+ * The lamps are painted into square tiles, at the resolution the zoom asks
+ * for, and the tiles are kept: a frame then costs a few `drawImage`, however
+ * many lamps are in it.
  */
-import type { Places } from "../layers/store.ts";
+import type { TownLights } from "../layers/store.ts";
 import type { Box } from "./camera.ts";
-import { css, type Lights } from "./palette.ts";
+import { css, type Lights, type Rgb } from "./palette.ts";
 
-/** Pixels across of the painted glow. */
-export const GLOW_SIZE = 128;
-/** The scale from which a glow grows slower than the map: close up it would
- *  flood the whole view. */
-const CLOSE = 3;
-/** No light is smaller on screen than this, in pixels. */
-const SMALLEST = 2.2;
+/** Pixels along a side of a tile. */
+export const TILE = 512;
+/** The resolutions a tile is painted at, in pixels per map unit. */
+const FINEST = 32;
+/** Pixels round a tile for the glow that reaches out of it. */
+const MARGIN = 32;
+/** The glow round the lights: how far each layer of it is blurred, in
+ *  pixels, and how strong it is. A tight one, and a wide faint one. */
+const GLOWS = [
+  [7, 0.8],
+  [26, 0.75],
+] as const;
+/** How much of that glow a resolution gets: far off it makes the towns shine,
+ *  close up it would drown their streets. */
+const glowShare = (resolution: number): number => (resolution < LAMPS_FROM ? 1 : 0.22);
+/** Tiles kept: more than a frame needs on a large card, some 40 MB. */
+const KEPT = 40;
 
-/** How far a place's light reaches at a scale, in map units. */
-export function glowReach(residents: number, scale: number): number {
-  const reach = 3.4 * (Math.max(residents, 50) / 1000) ** 0.36;
-  return Math.max(reach * Math.min(1, Math.sqrt(CLOSE / scale)), SMALLEST / scale);
+/** The resolution from which single lamps are painted; below it a cell is a pixel or less. */
+const LAMPS_FROM = 8;
+/** Lamps along the way from one cell to the next, 146 m on average. */
+const SPACING = 5;
+
+/** The resolution to paint at for `pixels` device pixels per map unit: the
+ *  power of two nearest to it, so a tile is hardly scaled. */
+export const resolutionFor = (pixels: number): number =>
+  Math.min(FINEST, Math.max(1, 2 ** Math.round(Math.log2(pixels))));
+
+/** A repeatable number from 0 to 1 for lamp `lamp` of a cell (Mulberry32's mixing step). */
+function chance(cell: number, lamp: number): number {
+  let mixed = (Math.imul(cell + 1, 0x9e3779b1) ^ Math.imul(lamp + 1, 0x85ebca6b)) >>> 0;
+  mixed = Math.imul(mixed ^ (mixed >>> 15), mixed | 1);
+  mixed ^= mixed + Math.imul(mixed ^ (mixed >>> 7), mixed | 61);
+  return ((mixed ^ (mixed >>> 14)) >>> 0) / 4294967296;
 }
 
-/** How bright a place is, from a hamlet to a city. */
-export const glowStrength = (residents: number): number =>
-  Math.min(1, 0.42 + 0.2 * Math.log10(Math.max(residents, 100) / 100));
+/** Where light is added up before it becomes pixels: red, green and blue per pixel. */
+class Exposure {
+  public lit = false;
+  private readonly sum = new Float32Array(TILE * TILE * 3);
+  private readonly ground: (x: number, y: number) => boolean;
 
-/** Paint the one glow: a near-white core in a warm, quickly fading halo. */
-export function paintGlow(ctx: CanvasRenderingContext2D, lights: Lights): void {
-  const middle = GLOW_SIZE / 2;
-  const glow = ctx.createRadialGradient(middle, middle, 0, middle, middle, middle);
-  glow.addColorStop(0, css(lights.core));
-  glow.addColorStop(0.1, css(lights.core, 0.9));
-  glow.addColorStop(0.24, css(lights.glow, 0.62));
-  glow.addColorStop(0.5, css(lights.glow, 0.25));
-  glow.addColorStop(0.75, css(lights.glow, 0.08));
-  glow.addColorStop(1, css(lights.glow, 0));
-  ctx.fillStyle = glow;
-  ctx.fillRect(0, 0, GLOW_SIZE, GLOW_SIZE);
-}
-
-/** Stamp the glow for every place whose light reaches into view. The context is in map units. */
-export function drawLights(
-  ctx: CanvasRenderingContext2D,
-  glow: CanvasImageSource,
-  places: Places,
-  box: Box,
-  scale: number,
-): void {
-  ctx.save();
-  ctx.globalCompositeOperation = "lighter";
-  for (let row = 0; row < places.count; row += 1) {
-    const residents = places.rank[row] as number;
-    const x = places.at[row * 2] as number;
-    const y = places.at[row * 2 + 1] as number;
-    const reach = glowReach(residents, scale);
-    if (x + reach < box[0] || x - reach > box[2] || y + reach < box[1] || y - reach > box[3])
-      continue;
-    ctx.globalAlpha = glowStrength(residents);
-    ctx.drawImage(glow, x - reach, y - reach, reach * 2, reach * 2);
+  /** `ground` says whether a pixel lies on lit ground: no other takes light. */
+  public constructor(ground: (x: number, y: number) => boolean) {
+    this.ground = ground;
   }
-  ctx.restore();
+
+  /** Add light to one pixel, if it is on the tile. */
+  public add(x: number, y: number, colour: Rgb, light: number): void {
+    if (x < 0 || y < 0 || x >= TILE || y >= TILE || light === 0 || !this.ground(x, y)) return;
+    const at = (y * TILE + x) * 3;
+    for (let channel = 0; channel < 3; channel += 1)
+      this.sum[at + channel] =
+        (this.sum[at + channel] as number) + ((colour[channel] as number) / 255) * light;
+    this.lit = true;
+  }
+
+  /** Add a point of light between pixels, shared among the four it touches. */
+  public spot(x: number, y: number, colour: Rgb, light: number): void {
+    const [left, top] = [Math.floor(x - 0.5), Math.floor(y - 0.5)];
+    const [right, down] = [x - 0.5 - left, y - 0.5 - top];
+    this.add(left, top, colour, light * (1 - right) * (1 - down));
+    this.add(left + 1, top, colour, light * right * (1 - down));
+    this.add(left, top + 1, colour, light * (1 - right) * down);
+    this.add(left + 1, top + 1, colour, light * right * down);
+  }
+
+  /** RGBA. Like film: the more light, the paler its colour, and never more
+   *  than full. A pixel without light stays clear. */
+  public develop(): Uint8ClampedArray<ArrayBuffer> {
+    const { sum } = this;
+    const pixels = new Uint8ClampedArray(TILE * TILE * 4);
+    for (let from = 0, to = 0; from < sum.length; from += 3, to += 4) {
+      const most = Math.max(sum[from] as number, sum[from + 1] as number, sum[from + 2] as number);
+      if (most === 0) continue;
+      const pale = 0.8 * (1 - Math.exp(-most * most * 0.12));
+      for (let channel = 0; channel < 3; channel += 1) {
+        const hue = (sum[from + channel] as number) / most;
+        pixels[to + channel] = (hue + (1 - hue) * pale) * 255;
+      }
+      pixels[to + 3] = (1 - Math.exp(-most)) * 255;
+    }
+    return pixels;
+  }
+}
+
+/** The pixels of one tile, RGBA, or null for a tile without a light. */
+export function lightPixels(
+  grid: TownLights,
+  lights: Lights,
+  resolution: number,
+  tileX: number,
+  tileY: number,
+): Uint8ClampedArray<ArrayBuffer> | null {
+  const { perUnit, columns, rows, town, levels } = grid;
+  const span = (TILE / resolution) * perUnit;
+  const side = resolution / perUnit;
+  const [left, top] = [tileX * span, tileY * span];
+  const at = (column: number, row: number): number =>
+    column < 0 || row < 0 || column >= columns || row >= rows
+      ? 0
+      : (levels[row * columns + column] as number);
+  // A pixel wider than a cell is only ever lit by a cell under it.
+  const film = new Exposure(
+    (x, y) => side < 1 || at(left + Math.floor(x / side), top + Math.floor(y / side)) > 0,
+  );
+  const streets = (level: number): number => level % (town + 1);
+  const through = (level: number): number => Math.floor(level / (town + 1));
+
+  if (resolution < LAMPS_FROM) {
+    // A cell is a pixel or a part of one: its light in one spot. The less
+    // of a pixel it fills, the more it is worth, or villages would vanish.
+    const worth = 0.8 * side ** 0.8;
+    for (let row = top; row < Math.min(top + span, rows); row += 1) {
+      for (let column = left; column < Math.min(left + span, columns); column += 1) {
+        const level = levels[row * columns + column] as number;
+        if (level === 0) continue;
+        const x = Math.floor((column - left) * side);
+        const y = Math.floor((row - top) * side);
+        const uneven = 0.5 + chance(row * columns + column, 0);
+        const bright = streets(level) / town;
+        film.add(x, y, lights.glow, worth * uneven * (0.5 + 0.9 * bright));
+        film.add(x, y, lights.core, worth * uneven * 2.2 * bright ** 3);
+        film.add(x, y, lights.road, worth * 0.7 * through(level));
+      }
+    }
+    return film.lit ? film.develop() : null;
+  }
+
+  /** The crossing in a cell, in cells; the streets run from one to the next. */
+  const crossing = (column: number, row: number): readonly [number, number] => {
+    const cell = row * columns + column;
+    return [column + 0.04 + 0.92 * chance(cell, 0), row + 0.04 + 0.92 * chance(cell, 1)];
+  };
+  const lamp = (x: number, y: number, colour: Rgb, light: number): void =>
+    film.spot((x - left) * side, (y - top) * side, colour, light);
+  /** A street between the crossings of two lit cells. It never leaves the
+   *  lit ground: the two share a side or, for a diagonal, lie in a square of
+   *  four lit cells. */
+  const street = (column: number, row: number, nextColumn: number, nextRow: number): void => {
+    const [here, there] = [at(column, row), at(nextColumn, nextRow)];
+    if (here === 0 || there === 0) return;
+    const road = Math.min(through(here), through(there));
+    const dense = (streets(here) + streets(there)) / 2 / town;
+    const seed = (row * columns + column) * 9 + (nextRow - row) * 3 + (nextColumn - column);
+    // Not every pair of neighbours is joined, or the town would be a net.
+    if (road === 0 && chance(seed, 5) < 0.3) return;
+    const [x, y] = crossing(column, row);
+    const [toX, toY] = crossing(nextColumn, nextRow);
+    const count = Math.max(2, Math.round(Math.hypot(toX - x, toY - y) * SPACING));
+    // One street has one kind of lamp, whiter where the town is denser.
+    const colour =
+      road > 0 ? lights.road : chance(seed, 6) < 0.6 * dense ? lights.core : lights.glow;
+    // Most streets are dim, a few are bright.
+    const light =
+      (0.24 + 1.5 * dense ** 2 + 0.4 * road) * (0.35 + 1.5 * chance(seed, 7) ** 3) * 0.3 * side;
+    for (let step = 0; step < count; step += 1) {
+      const along = (step + 0.5) / count;
+      lamp(x + (toX - x) * along, y + (toY - y) * along, colour, light);
+    }
+  };
+
+  /** The shine at a corner or the middle of a side: none where one of the cells round it is dark. */
+  const between = (...cells: number[]): number =>
+    cells.includes(0) ? 0 : cells.reduce((all, level) => all + shine(level), 0) / cells.length;
+  const shine = (level: number): number => 0.04 + 0.6 * (streets(level) / town) ** 2.5;
+
+  // One cell more on every side: the streets between two tiles are on both.
+  for (let row = top - 1; row <= top + span; row += 1) {
+    for (let column = left - 1; column <= left + span; column += 1) {
+      const level = at(column, row);
+      if (level === 0) continue;
+      street(column, row, column + 1, row);
+      street(column, row, column, row + 1);
+      const [east, south] = [at(column + 1, row), at(column, row + 1)];
+      const cross = chance(row * columns + column, 4);
+      if (east > 0 && south > 0 && at(column + 1, row + 1) > 0 && cross < 0.5) {
+        if (cross < 0.25) street(column, row, column + 1, row + 1);
+        else street(column + 1, row, column, row + 1);
+      }
+      const cell = row * columns + column;
+      for (let lone = 0; lone < 1 + streets(level) / 2; lone += 1) {
+        const colour = chance(cell, 13 + lone * 3) < 0.4 ? lights.core : lights.glow;
+        lamp(
+          column + 0.1 + 0.8 * chance(cell, 11 + lone * 3),
+          row + 0.1 + 0.8 * chance(cell, 12 + lone * 3),
+          colour,
+          0.25 * side * (0.5 + chance(cell, 10)),
+        );
+      }
+      // The shine is strongest in the middle and gone at the edge of the town.
+      for (let dy = 0; dy < side; dy += 1) {
+        const v = (dy + 0.5) / side;
+        const up = v < 0.5 ? -1 : 1;
+        for (let dx = 0; dx < side; dx += 1) {
+          const u = (dx + 0.5) / side;
+          const over = u < 0.5 ? -1 : 1;
+          const [a, b] = [Math.abs(u - 0.5) * 2, Math.abs(v - 0.5) * 2];
+          const beside = at(column + over, row);
+          const above = at(column, row + up);
+          const value =
+            shine(level) * (1 - a) * (1 - b) +
+            between(level, beside) * a * (1 - b) +
+            between(level, above) * (1 - a) * b +
+            between(level, beside, above, at(column + over, row + up)) * a * b;
+          film.add((column - left) * side + dx, (row - top) * side + dy, lights.glow, value);
+        }
+      }
+    }
+  }
+  return film.lit ? film.develop() : null;
+}
+
+/** A new canvas of a size, to paint a tile on. */
+export type TileCanvas = (
+  width: number,
+  height: number,
+) => CanvasImageSource & { getContext(kind: "2d"): CanvasRenderingContext2D | null };
+
+/**
+ * A tile as a picture, MARGIN wider on every side: its pixels and the glow
+ * round them at `share` of its strength, which is the canvas's own blurred shadow. Where two tiles meet
+ * their glows overlap and add up to the one there would be without a seam.
+ */
+function paintTile(
+  pixels: Uint8ClampedArray<ArrayBuffer>,
+  glow: Rgb,
+  share: number,
+  createCanvas: TileCanvas,
+): CanvasImageSource | null {
+  const sharp = createCanvas(TILE, TILE);
+  const image = createCanvas(TILE + 2 * MARGIN, TILE + 2 * MARGIN);
+  const [from, to] = [sharp.getContext("2d"), image.getContext("2d")];
+  if (from === null || to === null) return null;
+  const data = from.createImageData(TILE, TILE);
+  data.data.set(pixels);
+  from.putImageData(data, 0, 0);
+  to.globalCompositeOperation = "lighter";
+  // Only the shadows first: the picture that casts them stands off the canvas.
+  const away = 2 * TILE;
+  to.shadowOffsetX = away;
+  for (const [blur, strength] of GLOWS) {
+    to.shadowBlur = blur;
+    to.shadowColor = css(glow, strength * share);
+    to.drawImage(sharp, MARGIN - away, MARGIN);
+  }
+  to.shadowColor = "transparent";
+  to.drawImage(sharp, MARGIN, MARGIN);
+  return image;
+}
+
+/** The tiles painted so far, for one grid of lights and one palette. */
+export class LightTiles {
+  public readonly grid: TownLights;
+  public readonly lights: Lights;
+  private readonly createCanvas: TileCanvas;
+  /** Least recently drawn first; null for a tile without a light. */
+  private readonly tiles = new Map<string, CanvasImageSource | null>();
+
+  public constructor(grid: TownLights, lights: Lights, createCanvas: TileCanvas) {
+    this.grid = grid;
+    this.lights = lights;
+    this.createCanvas = createCanvas;
+  }
+
+  /**
+   * Draw the lights in view. The context is in map units, `pixels` device
+   * pixels to one of them.
+   */
+  public draw(ctx: CanvasRenderingContext2D, box: Box, pixels: number): void {
+    const resolution = resolutionFor(pixels);
+    const span = TILE / resolution;
+    const margin = MARGIN / resolution;
+    const { columns, rows, perUnit } = this.grid;
+    const last = (edge: number, cells: number): number =>
+      Math.floor(Math.min(edge, cells / perUnit - 1e-6) / span);
+    ctx.save();
+    ctx.globalCompositeOperation = "lighter";
+    ctx.imageSmoothingQuality = "high";
+    for (
+      let y = Math.max(0, Math.floor((box[1] - margin) / span));
+      y <= last(box[3] + margin, rows);
+      y += 1
+    ) {
+      for (
+        let x = Math.max(0, Math.floor((box[0] - margin) / span));
+        x <= last(box[2] + margin, columns);
+        x += 1
+      ) {
+        const tile = this.tile(resolution, x, y);
+        if (tile !== null) {
+          const across = span + 2 * margin;
+          ctx.drawImage(tile, x * span - margin, y * span - margin, across, across);
+        }
+      }
+    }
+    ctx.restore();
+    for (const key of this.tiles.keys()) {
+      if (this.tiles.size <= KEPT) break;
+      this.tiles.delete(key);
+    }
+  }
+
+  private tile(resolution: number, x: number, y: number): CanvasImageSource | null {
+    const key = `${resolution}/${x}/${y}`;
+    let tile = this.tiles.get(key);
+    if (tile === undefined) {
+      const pixels = lightPixels(this.grid, this.lights, resolution, x, y);
+      tile =
+        pixels === null
+          ? null
+          : paintTile(pixels, this.lights.glow, glowShare(resolution), this.createCanvas);
+    }
+    // Set again, it moves to the end: the tiles drawn last are kept longest.
+    this.tiles.delete(key);
+    this.tiles.set(key, tile);
+    return tile;
+  }
 }

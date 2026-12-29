@@ -43,11 +43,11 @@ The Marketplace is HACS, built into Home Assistant since 2026.11.
 
 On Home Assistant older than 2026.11, add the repository in HACS under ⋮ → **Custom repositories** with type **Dashboard**, then download it and reload the browser.
 
-The download is thirteen files: the card and twelve data files. Keep them together.
+The download is fourteen files: the card and thirteen data files. Keep them together.
 
 ### Manual
 
-1. Download **all thirteen** `.js` files from the [latest release](https://github.com/rolandzeiner/austria-map-card/releases).
+1. Download **all fourteen** `.js` files from the [latest release](https://github.com/rolandzeiner/austria-map-card/releases).
 2. Copy them to `<config>/www/community/austria-map-card/`.
 3. Add a dashboard resource: `/local/community/austria-map-card/austria-map-card.js`, type **JavaScript module**.
 
@@ -137,7 +137,7 @@ The panel under the map announces a new selection to screen readers. Controls ar
 | `leonida` | A tourist poster of an island | Turquoise sea round Austria with shallow water along the coast, green land, white roads and names. The same in light and dark. A grid of ten columns and five rows lies over the map, numbered along the bottom and lettered along the right edge, so `C4` names a square about 62 km across. Motorways (A) carry the Autobahn sign over their number. The 3D view shows the sea plain, without the shallows. |
 | `schulatlas` | The physical map in a school atlas | Green lowland, yellow foothills, brown mountains and white summits on cream paper, with blue rivers, red roads and shaded slopes. The same in light and dark, with the same grid as Leonida. For the shading, the flat map loads the height data of the 3D view too. A red ribbon follows the national border, on the flat map only. |
 | `winter` | The painted panorama on a ski map | Green lowland and snow from the foothills up, with blue shadows on the slopes, ice-blue glaciers and red roads, in pale haze. The same in light and dark, and it loads the height data like Schulatlas. No grid. |
-| `night` | Austria from orbit on a clear night | Each of the 2,029 places is a light, larger and brighter the more people live there. The lights belong to the `cities` layer and go out with it. Mountains in moonlight, motorways in faint amber. The same in light and dark, and it loads the height data like Schulatlas. No grid. |
+| `night` | Austria from orbit on a clear night | Every settlement shines with the lamps of its streets, brightest where they are densest, with a soft glow round it, and the land between stays dark. Where there is light comes from the official road network, in squares of 146 m; close up, the single streets and lamps are made up. The lights belong to the `cities` layer and go out with it. Mountains in moonlight, motorways in faint amber. The same in light and dark, and it loads the height data like Schulatlas. No grid. |
 
 <img src="https://raw.githubusercontent.com/rolandzeiner/austria-map-card/main/screenshots/preview-leonida.webp" alt="The Leonida theme: Austria as a green island in a turquoise sea, under a grid numbered 1 to 10 and lettered A to E" />
 
@@ -145,7 +145,7 @@ The panel under the map announces a new selection to screen readers. Controls ar
 
 <img src="https://raw.githubusercontent.com/rolandzeiner/austria-map-card/main/screenshots/preview-winter.webp" alt="The Winter theme: Austria under snow, with blue shadows in the Alps, green lowland and red motorways, in pale haze" />
 
-<img src="https://raw.githubusercontent.com/rolandzeiner/austria-map-card/main/screenshots/preview-night.webp" alt="The Night theme: a dark Austria with every town a warm light, brightest round Vienna, Linz and Graz, and strung along the Alpine valleys" />
+<img src="https://raw.githubusercontent.com/rolandzeiner/austria-map-card/main/screenshots/preview-night.webp" alt="The Night theme: a dark Austria with the streets of every town and village alight, brightest in Vienna, Linz and Graz, and strung along the Alpine valleys" />
 
 On the default theme, one variable is the card's own:
 
@@ -233,7 +233,7 @@ All map data is official Austrian open data under [CC BY 4.0](https://creativeco
 | Terrain | BEV, [Digitales Geländehöhenmodell, Höhenraster 500 m](https://www.data.gv.at/datasets/e629ae18-8f69-40ab-838a-1c0c60ebe727) | 15.04.2021 |
 | Rivers | Bundesministerium für Land- und Forstwirtschaft, Klima- und Umweltschutz, Regionen und Wasserwirtschaft (BMLUK), [Flussordnungszahlen NGP 2021 (Gesamtgewässernetz)](https://www.data.gv.at/datasets/e73a9425-a833-4579-9e6e-3ca76a1ea943) | 2021 |
 | Towns, peaks and glacier names | BEV, [Digitales Landschaftsmodell, Namen](https://data.bev.gv.at/download/DLM/DLM_20260323/) | 23.03.2026 |
-| Roads | BEV, [Digitales Landschaftsmodell, Verkehr](https://data.bev.gv.at/download/DLM/DLM_20260323/) | 23.03.2026 |
+| Roads, and the lights of the Night theme | BEV, [Digitales Landschaftsmodell, Verkehr](https://data.bev.gv.at/download/DLM/DLM_20260323/) | 23.03.2026 |
 | Lakes and glaciers | BEV, [Digitales Landschaftsmodell, Bodenbedeckung](https://data.bev.gv.at/download/DLM/DLM_20260323/) | 23.03.2026 |
 | Population | Statistik Austria, [Bevölkerung zu Jahresbeginn 2026](https://data.statistik.gv.at/web/meta.jsp?dataset=OGD_bevstandjbab2002_BevStand_2026) | 01.01.2026 |
 | Postal codes | Rundfunk und Telekom Regulierungs-GmbH (RTR), [Open Data Postleitzahlen](https://www2.rtr.at/de/inf/odPLZ) | 07.10.2026 |

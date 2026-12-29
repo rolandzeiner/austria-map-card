@@ -298,7 +298,7 @@ function nightPalette(font: string): Palette {
     mainShieldText: css(hex("#10182a")),
     band: (level) => css(lookUp(NIGHT_LUT, level)),
     hillshade: 0.4,
-    lights: { core: hex("#fff3cf"), glow: hex("#ffa63d") },
+    lights: { core: hex("#fff0cc"), glow: hex("#ffb648"), road: hex("#ff9130") },
     // No sea: the dark, with the glow of the air along the border.
     sea: {
       deep: css(hex("#04070d")),

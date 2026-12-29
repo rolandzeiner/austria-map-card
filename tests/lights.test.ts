@@ -1,10 +1,11 @@
-/** The lights of the towns: how large and bright, where, and when they are on. */
+/** The lights of the towns: where they are, how they are painted, and when they are on. */
 import { describe, expect, it } from "vite-plus/test";
 
+import type { TownLights } from "../src/layers/store.ts";
 import { homeCamera } from "../src/map/camera.ts";
-import { drawLights, glowReach, glowStrength } from "../src/map/lights.ts";
+import { LightTiles, TILE, lightPixels, resolutionFor } from "../src/map/lights.ts";
 import { LIGHT_THEME } from "../src/map/palette.ts";
-import { MAP_HEIGHT, MAP_WIDTH } from "../src/map/projection.ts";
+import { MAP_HEIGHT, MAP_WIDTH, project } from "../src/map/projection.ts";
 import { MapRenderer, type RenderState } from "../src/map/renderer.ts";
 import { paletteFor } from "../src/map/themes.ts";
 import type { LayerId, ThemeId } from "../src/types.ts";
@@ -12,36 +13,108 @@ import { storeWith } from "./chunks.ts";
 import { fakeCanvas, fakeContext, fakePath } from "./fake-canvas.ts";
 
 const store = storeWith();
-const places = store.places!;
+const grid = store.lights!;
+const lamps = paletteFor("night", LIGHT_THEME).lights!;
 const size = { width: 760, height: 403 };
 
-describe("a town's light", () => {
-  it("is larger and brighter the more people live there", () => {
-    expect(glowReach(2_000_000, 1)).toBeGreaterThan(glowReach(20_000, 1));
-    expect(glowReach(20_000, 1)).toBeGreaterThan(glowReach(1_000, 1));
-    expect(glowStrength(100_000)).toBeGreaterThan(glowStrength(1_000));
-    expect(glowStrength(5_000_000)).toBe(1);
-    expect(glowStrength(0)).toBeGreaterThan(0);
+/** The share of lit cells within `reach` map units of a place. */
+const litAround = (latitude: number, longitude: number, reach: number): number => {
+  const [x, y] = project(latitude, longitude).map((at) => Math.floor(at * grid.perUnit)) as [
+    number,
+    number,
+  ];
+  const cells = Math.round(reach * grid.perUnit);
+  let lit = 0;
+  for (let row = y - cells; row <= y + cells; row += 1)
+    for (let column = x - cells; column <= x + cells; column += 1)
+      if (grid.levels[row * grid.columns + column]! > 0) lit += 1;
+  return lit / (2 * cells + 1) ** 2;
+};
+
+describe("the lit ground", () => {
+  it("covers the map at four cells to a unit, a small part of it lit", () => {
+    expect([grid.columns, grid.rows]).toEqual([MAP_WIDTH * 4, MAP_HEIGHT * 4]);
+    const lit = grid.levels.reduce((count, level) => count + (level > 0 ? 1 : 0), 0);
+    expect(lit / grid.levels.length).toBeGreaterThan(0.01);
+    expect(lit / grid.levels.length).toBeLessThan(0.05);
   });
 
-  it("never gets too small to see, and close up grows slower than the map", () => {
-    expect(glowReach(10, 0.4) * 0.4).toBeGreaterThan(2);
-    expect(glowReach(100_000, 12)).toBeLessThan(glowReach(100_000, 3));
-    expect(glowReach(100_000, 12) * 12).toBeGreaterThan(glowReach(100_000, 3) * 3);
+  it("is dense in the cities and dark where nobody lives", () => {
+    expect(litAround(48.2, 16.36, 3)).toBeGreaterThan(0.8);
+    expect(litAround(47.07, 15.44, 2)).toBeGreaterThan(0.7);
+    // The Großglockner, the Neusiedler See and the Zentralfriedhof.
+    expect(litAround(47.074, 12.694, 3)).toBe(0);
+    expect(litAround(47.82, 16.76, 3)).toBe(0);
+    expect(litAround(48.15, 16.44, 0.5)).toBe(0);
+  });
+});
+
+describe("a tile of lights", () => {
+  // Two villages of 3 × 3 cells, one of them across the edge of a tile.
+  const columns = 160;
+  const levels = new Uint8Array(columns * 80);
+  for (const [x, y] of [
+    [20, 20],
+    [64, 40],
+  ] as const)
+    for (let row = -1; row <= 1; row += 1)
+      for (let column = -1; column <= 1; column += 1) levels[(y + row) * columns + x + column] = 4;
+  const small: TownLights = { perUnit: 4, columns, rows: 80, town: 6, levels };
+
+  it("leaves every pixel outside the lit cells clear, at every resolution", () => {
+    for (const resolution of [1, 2, 4, 8, 16, 32]) {
+      const pixels = lightPixels(small, lamps, resolution, 0, 0)!;
+      const side = resolution / 4;
+      let astray = 0;
+      let bright = 0;
+      for (let y = 0; y < TILE; y += 1) {
+        for (let x = 0; x < TILE; x += 1) {
+          if (pixels[(y * TILE + x) * 4 + 3] === 0) continue;
+          bright += 1;
+          // A pixel wider than a cell is lit by any cell under it.
+          const cells: number[] = [];
+          for (let row = Math.floor(y / side); row < (y + 1) / side; row += 1)
+            for (let column = Math.floor(x / side); column < (x + 1) / side; column += 1)
+              cells.push(levels[row * columns + column] ?? 0);
+          if (cells.every((level) => level === 0)) astray += 1;
+        }
+      }
+      expect(bright, `${resolution}`).toBeGreaterThan(0);
+      expect(astray, `${resolution}`).toBe(0);
+    }
   });
 
-  it("is stamped once for every place in view, and for none out of it", () => {
-    const fake = fakeContext();
-    drawLights(fake.ctx, {} as CanvasImageSource, places, [0, 0, MAP_WIDTH, MAP_HEIGHT], 1);
-    expect(fake.named("drawImage")).toHaveLength(places.count);
-    fake.reset();
-    drawLights(fake.ctx, {} as CanvasImageSource, places, [-900, -900, -800, -800], 1);
-    expect(fake.named("drawImage")).toHaveLength(0);
+  it("is the same each time, and nothing at all without a light", () => {
+    expect(lightPixels(small, lamps, 16, 0, 0)).toEqual(lightPixels(small, lamps, 16, 0, 0));
+    expect(lightPixels(small, lamps, 32, 2, 1)).toBeNull();
+  });
+
+  it("is painted at the power of two nearest to the zoom", () => {
+    expect([0.4, 1.5, 3.1, 7, 20, 90].map(resolutionFor)).toEqual([1, 2, 4, 8, 16, 32]);
+  });
+
+  it("is painted once and kept, and dropped when many others came after it", () => {
+    let painted = 0;
+    const tiles = new LightTiles(grid, lamps, () => {
+      painted += 1;
+      return fakeCanvas(fakeContext());
+    });
+    const { ctx } = fakeContext();
+    const vienna: [number, number, number, number] = [880, 150, 884, 154];
+    tiles.draw(ctx, vienna, 32);
+    const first = painted;
+    expect(first).toBeGreaterThan(0);
+    tiles.draw(ctx, vienna, 32);
+    expect(painted).toBe(first);
+    tiles.draw(ctx, [0, 0, MAP_WIDTH, MAP_HEIGHT], 8);
+    const before = painted;
+    tiles.draw(ctx, vienna, 32);
+    expect(painted).toBe(before + first);
   });
 });
 
 describe("the lights on the map", () => {
-  const stamps = (theme: ThemeId, layers: LayerId[], extra: Partial<RenderState> = {}): number => {
+  const drawn = (theme: ThemeId, layers: LayerId[], extra: Partial<RenderState> = {}): number => {
     const fake = fakeContext();
     const picture = fakeCanvas(fakeContext());
     const renderer = new MapRenderer(fakeCanvas(fake), store, fakePath, () => picture);
@@ -59,13 +132,13 @@ describe("the lights on the map", () => {
   };
 
   it("come on with the towns layer, and only on a theme that has them", () => {
-    expect(stamps("night", ["cities"])).toBe(places.count);
-    expect(stamps("night", ["rivers"])).toBe(0);
-    expect(stamps("winter", ["cities"])).toBe(0);
+    expect(drawn("night", ["cities"])).toBeGreaterThan(0);
+    expect(drawn("night", ["rivers"])).toBe(0);
+    expect(drawn("winter", ["cities"])).toBe(0);
   });
 
   it("go into the picture for the tilted map when the card says so", () => {
-    expect(stamps("night", [], { fillsOnly: true, lights: true })).toBe(places.count);
-    expect(stamps("night", [], { fillsOnly: true, lights: false })).toBe(0);
+    expect(drawn("night", [], { fillsOnly: true, lights: true })).toBeGreaterThan(0);
+    expect(drawn("night", [], { fillsOnly: true, lights: false })).toBe(0);
   });
 });

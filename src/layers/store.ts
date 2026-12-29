@@ -20,6 +20,7 @@ import {
   type ChunkId,
   type FactColumn,
   type GlacierSet,
+  type LightGrid,
   type LakeSet,
   type Lines,
   type RoadSet,
@@ -241,6 +242,29 @@ export function heightAt(relief: Relief, x: number, y: number): number {
   return top * (1 - ty) + bottom * ty;
 }
 
+/** How the towns are lit at night, one value per cell of a fine grid; 0 is dark. */
+export interface TownLights {
+  readonly perUnit: number;
+  readonly columns: number;
+  readonly rows: number;
+  /** A cell's level is its streets', up to this, plus (this + 1) for each level of a through road. */
+  readonly town: number;
+  readonly levels: Uint8Array;
+}
+
+function readLights(grid: LightGrid): TownLights {
+  const { perUnit, columns, rows, town } = grid;
+  const pairs = decodeInts(grid.d);
+  const levels = new Uint8Array(columns * rows);
+  let cell = -1;
+  for (let at = 0; at < pairs.length; at += 2) {
+    cell += (pairs[at] as number) + 1;
+    levels[cell] = pairs[at + 1] as number;
+  }
+  if (cell >= levels.length) throw new Error("the grid of lights is damaged");
+  return { perUnit, columns, rows, town, levels };
+}
+
 const readFacts = (facts: readonly FactColumn[]): Fact[] =>
   facts.map((fact) => ({ ...fact, values: decodeInts(fact.values) }));
 
@@ -348,6 +372,7 @@ export class MapStore {
   public mainRoads: Roads | undefined;
   public lakes: Lakes | undefined;
   public glaciers: Glaciers | undefined;
+  public lights: TownLights | undefined;
 
   private readonly loaded = new Map<ChunkId, readonly SourceInfo[]>();
   private municipal: ArcIndex | undefined;
@@ -463,6 +488,9 @@ export class MapStore {
         break;
       case "glaciers":
         this.glaciers = readGlaciers(chunk.glaciers);
+        break;
+      case "lights":
+        this.lights = readLights(chunk.lights);
         break;
     }
     this.loaded.set(chunk.id, chunk.sources);

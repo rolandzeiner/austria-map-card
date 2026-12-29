@@ -65,11 +65,9 @@ var on={ATTRIBUTE:1,CHILD:2,PROPERTY:3,BOOLEAN_ATTRIBUTE:4,EVENT:5,ELEMENT:6},sn
 * Copyright 2018 Google LLC
 * SPDX-License-Identifier: BSD-3-Clause
 */
-if(super(e),e.type!==on.ATTRIBUTE||e.name!==`class`||e.strings?.length>2)throw Error("`classMap()` can only be used in the `class` attribute and must be the only part in the attribute.")}render(e){return` `+Object.keys(e).filter(t=>e[t]).join(` `)+` `}update(e,[t]){if(this.st===void 0){this.st=/* @__PURE__ */ new Set,e.strings!==void 0&&(this.nt=new Set(e.strings.join(` `).split(/\s/).filter(e=>e!==``)));for(let e in t)t[e]&&!this.nt?.has(e)&&this.st.add(e);return this.render(t)}let n=e.element.classList;for(let e of this.st)e in t||(n.remove(e),this.st.delete(e));for(let e in t){let r=!!t[e];r===this.st.has(e)||this.nt?.has(e)||(r?(n.add(e),this.st.add(e)):(n.remove(e),this.st.delete(e)))}return et}}),un=[`terrain`,`glaciers`,`lakes`,`rivers`,`municipalities`,`districts`,`provinces`,`main_roads`,`motorways`,`peaks`,`cities`],dn=[`AT-1`,`AT-2`,`AT-3`,`AT-4`,`AT-5`,`AT-6`,`AT-7`,`AT-8`,`AT-9`],fn=[`default`,`leonida`,`schulatlas`,`winter`,`night`],pn=[`austria`,...dn],M={layers:[`terrain`,`lakes`,`rivers`,`provinces`,`cities`],show_labels:!0,show_layer_control:!0,view:`austria`,theme:`default`,show_location:!1,location:`home`},mn=[`home`,`device`],hn=/^[a-z_]+\.[a-z0-9_]+$/,gn=e=>e==null||e===``,_n=e=>un.filter(t=>e.includes(t));function er(e){if(gn(e))return[...M.layers];let t=un;if(!Array.isArray(e)||e.some(e=>typeof e!=`string`||!t.includes(e)))throw Error(`"layers" must be a list of: ${un.join(`, `)}.`);return _n(e)}function tr(e,t){let n=e[t];if(gn(n))return M[t];if(typeof n!=`boolean`)throw Error(`"${t}" must be true or false.`);return n}function nr(e){if(gn(e))return M.view;if(typeof e==`string`&&pn.includes(e))return e;throw Error(`"view" must be one of: ${pn.join(`, `)}.`)}function rr(e){if(gn(e))return M.theme;if(typeof e==`string`&&fn.includes(e))return e;throw Error(`"theme" must be one of: ${fn.join(`, `)}.`)}function ir(e){if(gn(e))return M.location;if(typeof e==`string`&&(mn.includes(e)||hn.test(e)))return e;throw Error(`"location" must be home, device or an entity id such as person.anna.`)}function ar(e){if(e==null)return``;if(typeof e!=`string`)throw Error(`"title" must be text.`);return e.trim()}function or(e){if(!e||typeof e!=`object`||Array.isArray(e))throw Error(`The card configuration must be a mapping of options.`);let t=e,n={title:ar(t.title),layers:er(t.layers),show_labels:tr(t,`show_labels`),show_layer_control:tr(t,`show_layer_control`),view:nr(t.view),theme:rr(t.theme),show_location:tr(t,`show_location`),location:ir(t.location)},r={};for(let e of Object.keys(t))r[e]=e in n?n[e]:t[e];for(let[e,t]of Object.entries(n))e in r||(r[e]=t);return r}var sr=(e,t)=>Array.isArray(e)&&_n(e).join()===_n(t).join()&&e.length===t.length;function cr(e){let t={};for(let[n,r]of Object.entries(e))if(!gn(r)){if(n===`layers`){if(sr(r,M.layers))continue;t[n]=Array.isArray(r)?_n(r):r}else n in M&&M[n]===r||(t[n]=r)}let{type:n,...r}=t;return n===void 0?r:{type:n,...r}}var lr=`0.4.0`,ur=`austria-map-card`,dr=[...mn,`entity`];function fr(e,t,n={shown:!1,entity:!1}){return[{name:`title`,selector:{text:{}}},{name:`view`,selector:{select:{mode:`dropdown`,options:pn.map(t=>({value:t,label:e(`view_${t}`)}))}}},{name:`theme`,selector:{select:{mode:`dropdown`,options:fn.map(t=>({value:t,label:e(`theme_${t}`)}))}}},{name:`layers`,selector:{select:{mode:`list`,multiple:!0,options:un.map(e=>({value:e,label:t(e)}))}}},{name:`show_labels`,selector:{boolean:{}}},{name:`show_layer_control`,selector:{boolean:{}}},{name:`show_location`,selector:{boolean:{}}},...n.shown?[{name:`location`,selector:{select:{mode:`dropdown`,options:dr.map(t=>({value:t,label:e(`location_mode_${t}`)}))}}}]:[],...n.shown&&n.entity?[{name:`location_entity`,selector:{entity:{filter:[{domain:`person`},{domain:`device_tracker`}]}}}]:[]]}var pr=/* @__PURE__ */ t({card:()=>mr,controls:()=>hr,default:()=>ri,editor:()=>ni,facts:()=>ti,kinds:()=>ei,layer_notes:()=>_r,layers:()=>gr}),mr={map_label:`Map of Austria`,map_help:`Arrow keys move the map. Plus and minus zoom. 0 resets the view. Enter reads out what is at the centre.`,loading:`Loading map…`,zoom_hint:`Hold Ctrl or ⌘ and scroll to zoom.`,info_label:`Selected place`,info_idle:`Select a spot on the map to see what is there.`,nothing_here:`Nothing to show here. Move the map or switch on a layer.`,load_failed:`The map data did not load. Check your connection.`,retry:`Try again`,outdated:`The card was updated. Reload the page to show the map.`,reload:`Reload page`,credit:`Data: {holders}`,map_help_tilt:`Shift and the arrow keys tilt and turn the map.`,loading_relief:`Loading terrain…`,trail_label:`Lies in`,stand:`Data as of: {dates}`},hr={group:`Map controls`,layers:`Layers`,zoom_in:`Zoom in`,zoom_out:`Zoom out`,reset:`Reset view`,zoom_here:`Zoom here`,clear:`Clear selection`,my_location:`Show your location`,tilt:`3D view`,north:`Face north`},gr={terrain:`Terrain`,glaciers:`Glaciers`,lakes:`Lakes`,rivers:`Rivers`,provinces:`Provinces`,districts:`Districts`,municipalities:`Municipalities`,cities:`Towns and cities`,peaks:`Peaks`,motorways:`Motorways`,main_roads:`Main roads`},_r={zoom:`Appears when you zoom in`,loading:`Loading…`,failed:`Did not load`},ei={province:`Province`,district:`District`,municipality:`Municipality`,town_0:`City`,town_1:`Market town`,town_2:`Village`,river:`River`,stream:`Stream`,peak:`Peak`,motorway:`Motorway`,expressway:`Expressway`,main_road:`Main road`},ti={population:`Population`,area:`Area`,municipality_population:`Population of the municipality`,stream_order:`Stream order`,length:`Length`,length_in_austria:`Length in Austria`,height:`Height`,elevation:`Elevation`,postcode:`Postal code`,area_code:`Area code`,plate:`Number plate`},ni={title:`Title`,view:`Opening view`,view_austria:`All of Austria`,"view_AT-1":`Burgenland`,"view_AT-2":`Carinthia`,"view_AT-3":`Lower Austria`,"view_AT-4":`Upper Austria`,"view_AT-5":`Salzburg`,"view_AT-6":`Styria`,"view_AT-7":`Tyrol`,"view_AT-8":`Vorarlberg`,"view_AT-9":`Vienna`,theme:`Theme`,theme_default:`Standard`,theme_leonida:`Leonida`,theme_schulatlas:`School atlas`,theme_winter:`Winter`,theme_night:`Night`,theme_helper:`Standard follows your Home Assistant theme. The others have their own colours: Leonida is an island in the sea, School atlas a printed physical map, Winter a ski map in the snow, Night the lights of the towns from orbit.`,layers:`Layers shown at start`,layers_helper:`You can still switch layers on the map. That choice lasts until the page reloads.`,show_labels:`Show names on the map`,show_layer_control:`Show the layer button`,show_layer_control_helper:`Turn this off to lock the layers, for example on a wall display.`,show_location:`Mark your location`,show_location_helper:`Puts a pin on the map. The position stays in your browser.`,location:`Pin shows`,location_mode_home:`Your home, from the Home Assistant settings`,location_mode_device:`This device`,location_mode_entity:`A person or tracker`,location_helper:`“This device” needs HTTPS and your permission. Without them, the pin marks your home.`,location_entity:`Person or tracker`},ri={card:mr,controls:hr,layers:gr,layer_notes:_r,kinds:ei,facts:ti,editor:ni},ii=/* @__PURE__ */ t({card:()=>ai,controls:()=>oi,default:()=>fi,editor:()=>di,facts:()=>ui,kinds:()=>li,layer_notes:()=>ci,layers:()=>si}),ai={map_label:`Karte von Österreich`,map_help:`Pfeiltasten verschieben die Karte. Plus und Minus zoomen. 0 setzt die Ansicht zurück. Die Eingabetaste liest vor, was in der Mitte liegt.`,loading:`Karte lädt …`,zoom_hint:`Halte Strg oder ⌘ gedrückt und scrolle, um zu zoomen.`,info_label:`Ausgewählter Ort`,info_idle:`Wähle eine Stelle auf der Karte, um zu sehen, was dort ist.`,nothing_here:`Hier gibt es nichts anzuzeigen. Verschiebe die Karte oder schalte eine Ebene ein.`,load_failed:`Die Kartendaten wurden nicht geladen. Prüfe deine Verbindung.`,retry:`Erneut versuchen`,outdated:`Die Karte wurde aktualisiert. Lade die Seite neu, um sie anzuzeigen.`,reload:`Seite neu laden`,credit:`Daten: {holders}`,map_help_tilt:`Umschalt und die Pfeiltasten neigen und drehen die Karte.`,loading_relief:`Gelände wird geladen…`,trail_label:`Liegt in`,stand:`Stand: {dates}`},oi={group:`Kartensteuerung`,layers:`Ebenen`,zoom_in:`Hineinzoomen`,zoom_out:`Herauszoomen`,reset:`Ansicht zurücksetzen`,zoom_here:`Hierher zoomen`,clear:`Auswahl aufheben`,my_location:`Deinen Standort zeigen`,tilt:`3D-Ansicht`,north:`Nach Norden ausrichten`},si={terrain:`Gelände`,glaciers:`Gletscher`,lakes:`Seen`,rivers:`Flüsse`,provinces:`Bundesländer`,districts:`Bezirke`,municipalities:`Gemeinden`,cities:`Städte und Orte`,peaks:`Gipfel`,motorways:`Autobahnen`,main_roads:`Bundesstraßen`},ci={zoom:`Erscheint, wenn du hineinzoomst`,loading:`Lädt …`,failed:`Nicht geladen`},li={province:`Bundesland`,district:`Bezirk`,municipality:`Gemeinde`,town_0:`Stadt`,town_1:`Markt`,town_2:`Dorf`,river:`Fluss`,stream:`Bach`,peak:`Gipfel`,motorway:`Autobahn`,expressway:`Schnellstraße`,main_road:`Bundesstraße`},ui={population:`Einwohner`,area:`Fläche`,municipality_population:`Einwohner der Gemeinde`,stream_order:`Flussordnungszahl`,length:`Länge`,length_in_austria:`Länge in Österreich`,height:`Höhe`,elevation:`Seehöhe`,postcode:`Postleitzahl`,area_code:`Vorwahl`,plate:`Kfz-Kennzeichen`},di={title:`Titel`,view:`Ansicht beim Öffnen`,view_austria:`Ganz Österreich`,"view_AT-1":`Burgenland`,"view_AT-2":`Kärnten`,"view_AT-3":`Niederösterreich`,"view_AT-4":`Oberösterreich`,"view_AT-5":`Salzburg`,"view_AT-6":`Steiermark`,"view_AT-7":`Tirol`,"view_AT-8":`Vorarlberg`,"view_AT-9":`Wien`,theme:`Theme`,theme_default:`Standard`,theme_leonida:`Leonida`,theme_schulatlas:`Schulatlas`,theme_winter:`Winter`,theme_night:`Nacht`,theme_helper:`Standard folgt deinem Home-Assistant-Theme. Die anderen haben eigene Farben: Leonida ist eine Insel im Meer, Schulatlas eine gedruckte physische Karte, Winter eine Skikarte im Schnee, Nacht die Lichter der Orte aus dem All.`,layers:`Ebenen beim Öffnen`,layers_helper:`Auf der Karte kannst du Ebenen weiterhin ein- und ausschalten. Diese Auswahl gilt, bis die Seite neu lädt.`,show_labels:`Namen auf der Karte anzeigen`,show_layer_control:`Ebenen-Schaltfläche anzeigen`,show_layer_control_helper:`Schalte das aus, um die Ebenen zu sperren, zum Beispiel auf einem Wanddisplay.`,show_location:`Deinen Standort markieren`,show_location_helper:`Setzt eine Stecknadel auf die Karte. Die Position bleibt in deinem Browser.`,location:`Stecknadel zeigt`,location_mode_home:`Dein Zuhause, aus den Home-Assistant-Einstellungen`,location_mode_device:`Dieses Gerät`,location_mode_entity:`Eine Person oder einen Tracker`,location_helper:`„Dieses Gerät“ braucht HTTPS und deine Erlaubnis. Ohne beides markiert die Stecknadel dein Zuhause.`,location_entity:`Person oder Tracker`},fi={card:ai,controls:oi,layers:si,layer_notes:ci,kinds:li,facts:ui,editor:di},pi=Object.fromEntries([{code:`en`,nativeName:`English`,dict:pr},{code:`de`,nativeName:`Deutsch`,dict:ii}].map(e=>[e.code,e.dict]));function mi(e,t){let n=e.split(`.`).reduce((e,t)=>{if(e&&typeof e==`object`&&t in e)return e[t]},t);return typeof n==`string`?n:void 0}function hi(e,t,n){let r=pi[(t??`en`).toLowerCase().split(/[-_]/)[0]??`en`]??pi.en??{},i=pi.en??{},a=mi(e,r);if(a===void 0&&(a=mi(e,i)),a===void 0&&(a=e),n)for(let[e,t]of Object.entries(n)){let n=String(t);a=a.replace(RegExp(`\\{${e}\\}`,`g`),()=>n)}return a}function gi(e){return e?.locale?.language??e?.language??(typeof navigator<`u`?navigator.language:`en`)}function N(e,t,n,r){var i=arguments.length,a=i<3?t:r===null?r=Object.getOwnPropertyDescriptor(t,n):r,o;if(typeof Reflect==`object`&&typeof Reflect.decorate==`function`)a=Reflect.decorate(e,t,n,r);else for(var s=e.length-1;s>=0;s--)(o=e[s])&&(a=(i<3?o(a):i>3?o(t,n,a):o(t,n))||a);return i>3&&a&&Object.defineProperty(t,n,a),a}var _i=e=>typeof e==`string`&&!mn.includes(e),ea=class extends gt{constructor(...e){super(...e),this._config={type:`custom:${ur}`},this._entityMode=!1,this._t=e=>hi(`editor.${e}`,gi(this.hass)),this._layerName=e=>hi(`layers.${e}`,gi(this.hass)),this._label=({name:e})=>this._t(e),this._helper=({name:e})=>{let t=this._t(`${e}_helper`);return t===`editor.${e}_helper`?void 0:t},this._onChange=e=>{e.stopPropagation();let{location:t,location_entity:n,...r}=e.detail.value,i=t;t===`entity`?(this._entityMode=!0,i=typeof n==`string`&&n!==``?n:void 0):t!==void 0&&(this._entityMode=!1);let a=cr({...this._config,...r,location:i});this._config=a,this.dispatchEvent(new CustomEvent(`config-changed`,{detail:{config:a},bubbles:!0,composed:!0}))}}static{this.styles=c`
-    :host {
-      display: block;
-    }
-  `}setConfig(e){this._config={...e}}_shown(){let e;try{e=or(this._config)}catch{e=this._config}let t=e.location;return!this._entityMode&&!_i(t)?e:{...e,location:`entity`,location_entity:_i(t)?t:void 0}}render(){let e=this._shown(),t={shown:e.show_location===!0,entity:e.location===`entity`};return k`
+if(super(e),e.type!==on.ATTRIBUTE||e.name!==`class`||e.strings?.length>2)throw Error("`classMap()` can only be used in the `class` attribute and must be the only part in the attribute.")}render(e){return` `+Object.keys(e).filter(t=>e[t]).join(` `)+` `}update(e,[t]){if(this.st===void 0){this.st=/* @__PURE__ */ new Set,e.strings!==void 0&&(this.nt=new Set(e.strings.join(` `).split(/\s/).filter(e=>e!==``)));for(let e in t)t[e]&&!this.nt?.has(e)&&this.st.add(e);return this.render(t)}let n=e.element.classList;for(let e of this.st)e in t||(n.remove(e),this.st.delete(e));for(let e in t){let r=!!t[e];r===this.st.has(e)||this.nt?.has(e)||(r?(n.add(e),this.st.add(e)):(n.remove(e),this.st.delete(e)))}return et}}),un=[`terrain`,`glaciers`,`lakes`,`rivers`,`municipalities`,`districts`,`provinces`,`main_roads`,`motorways`,`peaks`,`cities`],dn=[`AT-1`,`AT-2`,`AT-3`,`AT-4`,`AT-5`,`AT-6`,`AT-7`,`AT-8`,`AT-9`],fn=[`default`,`leonida`,`schulatlas`,`winter`,`night`],pn=[`austria`,...dn],M={layers:[`terrain`,`lakes`,`rivers`,`provinces`,`cities`],show_labels:!0,show_layer_control:!0,view:`austria`,theme:`default`,show_location:!1,location:`home`},mn=[`home`,`device`],hn=/^[a-z_]+\.[a-z0-9_]+$/,gn=e=>e==null||e===``,_n=e=>un.filter(t=>e.includes(t));function er(e){if(gn(e))return[...M.layers];let t=un;if(!Array.isArray(e)||e.some(e=>typeof e!=`string`||!t.includes(e)))throw Error(`"layers" must be a list of: ${un.join(`, `)}.`);return _n(e)}function tr(e,t){let n=e[t];if(gn(n))return M[t];if(typeof n!=`boolean`)throw Error(`"${t}" must be true or false.`);return n}function nr(e){if(gn(e))return M.view;if(typeof e==`string`&&pn.includes(e))return e;throw Error(`"view" must be one of: ${pn.join(`, `)}.`)}function rr(e){if(gn(e))return M.theme;if(typeof e==`string`&&fn.includes(e))return e;throw Error(`"theme" must be one of: ${fn.join(`, `)}.`)}function ir(e){if(gn(e))return M.location;if(typeof e==`string`&&(mn.includes(e)||hn.test(e)))return e;throw Error(`"location" must be home, device or an entity id such as person.anna.`)}function ar(e){if(e==null)return``;if(typeof e!=`string`)throw Error(`"title" must be text.`);return e.trim()}function or(e){if(!e||typeof e!=`object`||Array.isArray(e))throw Error(`The card configuration must be a mapping of options.`);let t=e,n={title:ar(t.title),layers:er(t.layers),show_labels:tr(t,`show_labels`),show_layer_control:tr(t,`show_layer_control`),view:nr(t.view),theme:rr(t.theme),show_location:tr(t,`show_location`),location:ir(t.location)},r={};for(let e of Object.keys(t))r[e]=e in n?n[e]:t[e];for(let[e,t]of Object.entries(n))e in r||(r[e]=t);return r}var sr=(e,t)=>Array.isArray(e)&&_n(e).join()===_n(t).join()&&e.length===t.length;function cr(e){let t={};for(let[n,r]of Object.entries(e))if(!gn(r)){if(n===`layers`){if(sr(r,M.layers))continue;t[n]=Array.isArray(r)?_n(r):r}else n in M&&M[n]===r||(t[n]=r)}let{type:n,...r}=t;return n===void 0?r:{type:n,...r}}var lr=`0.4.0`,ur=`austria-map-card`,dr=[...mn,`entity`];function fr(e,t,n={shown:!1,entity:!1}){return[{name:`title`,selector:{text:{}}},{name:`view`,selector:{select:{mode:`dropdown`,options:pn.map(t=>({value:t,label:e(`view_${t}`)}))}}},{name:`theme`,selector:{select:{mode:`dropdown`,options:fn.map(t=>({value:t,label:e(`theme_${t}`)}))}}},{name:`layers`,selector:{select:{mode:`list`,multiple:!0,options:un.map(e=>({value:e,label:t(e)}))}}},{name:`show_labels`,selector:{boolean:{}}},{name:`show_layer_control`,selector:{boolean:{}}},{name:`show_location`,selector:{boolean:{}}},...n.shown?[{name:`location`,selector:{select:{mode:`dropdown`,options:dr.map(t=>({value:t,label:e(`location_mode_${t}`)}))}}}]:[],...n.shown&&n.entity?[{name:`location_entity`,selector:{entity:{filter:[{domain:`person`},{domain:`device_tracker`}]}}}]:[]]}var pr=/* @__PURE__ */ t({card:()=>mr,controls:()=>hr,default:()=>ri,editor:()=>ni,facts:()=>ti,kinds:()=>ei,layer_notes:()=>_r,layers:()=>gr}),mr={map_label:`Map of Austria`,map_help:`Arrow keys move the map. Plus and minus zoom. 0 resets the view. Enter reads out what is at the centre.`,loading:`Loading map…`,zoom_hint:`Hold Ctrl or ⌘ and scroll to zoom.`,info_label:`Selected place`,info_idle:`Select a spot on the map to see what is there.`,nothing_here:`Nothing to show here. Move the map or switch on a layer.`,load_failed:`The map data did not load. Check your connection.`,retry:`Try again`,outdated:`The card was updated. Reload the page to show the map.`,reload:`Reload page`,credit:`Data: {holders}`,map_help_tilt:`Shift and the arrow keys tilt and turn the map.`,loading_relief:`Loading terrain…`,trail_label:`Lies in`,stand:`Data as of: {dates}`},hr={group:`Map controls`,layers:`Layers`,zoom_in:`Zoom in`,zoom_out:`Zoom out`,reset:`Reset view`,zoom_here:`Zoom here`,clear:`Clear selection`,my_location:`Show your location`,tilt:`3D view`,north:`Face north`},gr={terrain:`Terrain`,glaciers:`Glaciers`,lakes:`Lakes`,rivers:`Rivers`,provinces:`Provinces`,districts:`Districts`,municipalities:`Municipalities`,cities:`Towns and cities`,peaks:`Peaks`,motorways:`Motorways`,main_roads:`Main roads`},_r={zoom:`Appears when you zoom in`,loading:`Loading…`,failed:`Did not load`},ei={province:`Province`,district:`District`,municipality:`Municipality`,town_0:`City`,town_1:`Market town`,town_2:`Village`,river:`River`,stream:`Stream`,peak:`Peak`,motorway:`Motorway`,expressway:`Expressway`,main_road:`Main road`},ti={population:`Population`,area:`Area`,municipality_population:`Population of the municipality`,stream_order:`Stream order`,length:`Length`,length_in_austria:`Length in Austria`,height:`Height`,elevation:`Elevation`,postcode:`Postal code`,area_code:`Area code`,plate:`Number plate`},ni={title:`Title`,view:`Opening view`,view_austria:`All of Austria`,"view_AT-1":`Burgenland`,"view_AT-2":`Carinthia`,"view_AT-3":`Lower Austria`,"view_AT-4":`Upper Austria`,"view_AT-5":`Salzburg`,"view_AT-6":`Styria`,"view_AT-7":`Tyrol`,"view_AT-8":`Vorarlberg`,"view_AT-9":`Vienna`,theme:`Theme`,theme_default:`Standard`,theme_leonida:`Leonida`,theme_schulatlas:`School atlas`,theme_winter:`Winter`,theme_night:`Night`,theme_helper:`Standard follows your Home Assistant theme. The others have their own colours: Leonida is an island in the sea, School atlas a printed physical map, Winter a ski map in the snow, Night the lights of the towns from orbit.`,layers:`Layers shown at start`,layers_helper:`You can still switch layers on the map. That choice lasts until the page reloads.`,show_labels:`Show names on the map`,show_layer_control:`Show the layer button`,show_layer_control_helper:`Turn this off to lock the layers, for example on a wall display.`,show_location:`Mark your location`,show_location_helper:`Puts a pin on the map. The position stays in your browser.`,location:`Pin shows`,location_mode_home:`Your home, from the Home Assistant settings`,location_mode_device:`This device`,location_mode_entity:`A person or tracker`,location_helper:`“This device” needs HTTPS and your permission. Without them, the pin marks your home.`,location_entity:`Person or tracker`},ri={card:mr,controls:hr,layers:gr,layer_notes:_r,kinds:ei,facts:ti,editor:ni},ii=/* @__PURE__ */ t({card:()=>ai,controls:()=>oi,default:()=>fi,editor:()=>di,facts:()=>ui,kinds:()=>li,layer_notes:()=>ci,layers:()=>si}),ai={map_label:`Karte von Österreich`,map_help:`Pfeiltasten verschieben die Karte. Plus und Minus zoomen. 0 setzt die Ansicht zurück. Die Eingabetaste liest vor, was in der Mitte liegt.`,loading:`Karte lädt …`,zoom_hint:`Halte Strg oder ⌘ gedrückt und scrolle, um zu zoomen.`,info_label:`Ausgewählter Ort`,info_idle:`Wähle eine Stelle auf der Karte, um zu sehen, was dort ist.`,nothing_here:`Hier gibt es nichts anzuzeigen. Verschiebe die Karte oder schalte eine Ebene ein.`,load_failed:`Die Kartendaten wurden nicht geladen. Prüfe deine Verbindung.`,retry:`Erneut versuchen`,outdated:`Die Karte wurde aktualisiert. Lade die Seite neu, um sie anzuzeigen.`,reload:`Seite neu laden`,credit:`Daten: {holders}`,map_help_tilt:`Umschalt und die Pfeiltasten neigen und drehen die Karte.`,loading_relief:`Gelände wird geladen…`,trail_label:`Liegt in`,stand:`Stand: {dates}`},oi={group:`Kartensteuerung`,layers:`Ebenen`,zoom_in:`Hineinzoomen`,zoom_out:`Herauszoomen`,reset:`Ansicht zurücksetzen`,zoom_here:`Hierher zoomen`,clear:`Auswahl aufheben`,my_location:`Deinen Standort zeigen`,tilt:`3D-Ansicht`,north:`Nach Norden ausrichten`},si={terrain:`Gelände`,glaciers:`Gletscher`,lakes:`Seen`,rivers:`Flüsse`,provinces:`Bundesländer`,districts:`Bezirke`,municipalities:`Gemeinden`,cities:`Städte und Orte`,peaks:`Gipfel`,motorways:`Autobahnen`,main_roads:`Bundesstraßen`},ci={zoom:`Erscheint, wenn du hineinzoomst`,loading:`Lädt …`,failed:`Nicht geladen`},li={province:`Bundesland`,district:`Bezirk`,municipality:`Gemeinde`,town_0:`Stadt`,town_1:`Markt`,town_2:`Dorf`,river:`Fluss`,stream:`Bach`,peak:`Gipfel`,motorway:`Autobahn`,expressway:`Schnellstraße`,main_road:`Bundesstraße`},ui={population:`Einwohner`,area:`Fläche`,municipality_population:`Einwohner der Gemeinde`,stream_order:`Flussordnungszahl`,length:`Länge`,length_in_austria:`Länge in Österreich`,height:`Höhe`,elevation:`Seehöhe`,postcode:`Postleitzahl`,area_code:`Vorwahl`,plate:`Kfz-Kennzeichen`},di={title:`Titel`,view:`Ansicht beim Öffnen`,view_austria:`Ganz Österreich`,"view_AT-1":`Burgenland`,"view_AT-2":`Kärnten`,"view_AT-3":`Niederösterreich`,"view_AT-4":`Oberösterreich`,"view_AT-5":`Salzburg`,"view_AT-6":`Steiermark`,"view_AT-7":`Tirol`,"view_AT-8":`Vorarlberg`,"view_AT-9":`Wien`,theme:`Theme`,theme_default:`Standard`,theme_leonida:`Leonida`,theme_schulatlas:`Schulatlas`,theme_winter:`Winter`,theme_night:`Nacht`,theme_helper:`Standard folgt deinem Home-Assistant-Theme. Die anderen haben eigene Farben: Leonida ist eine Insel im Meer, Schulatlas eine gedruckte physische Karte, Winter eine Skikarte im Schnee, Nacht die Lichter der Orte aus dem All.`,layers:`Ebenen beim Öffnen`,layers_helper:`Auf der Karte kannst du Ebenen weiterhin ein- und ausschalten. Diese Auswahl gilt, bis die Seite neu lädt.`,show_labels:`Namen auf der Karte anzeigen`,show_layer_control:`Ebenen-Schaltfläche anzeigen`,show_layer_control_helper:`Schalte das aus, um die Ebenen zu sperren, zum Beispiel auf einem Wanddisplay.`,show_location:`Deinen Standort markieren`,show_location_helper:`Setzt eine Stecknadel auf die Karte. Die Position bleibt in deinem Browser.`,location:`Stecknadel zeigt`,location_mode_home:`Dein Zuhause, aus den Home-Assistant-Einstellungen`,location_mode_device:`Dieses Gerät`,location_mode_entity:`Eine Person oder einen Tracker`,location_helper:`„Dieses Gerät“ braucht HTTPS und deine Erlaubnis. Ohne beides markiert die Stecknadel dein Zuhause.`,location_entity:`Person oder Tracker`},fi={card:ai,controls:oi,layers:si,layer_notes:ci,kinds:li,facts:ui,editor:di},pi=Object.fromEntries([{code:`en`,nativeName:`English`,dict:pr},{code:`de`,nativeName:`Deutsch`,dict:ii}].map(e=>[e.code,e.dict]));function mi(e,t){let n=e.split(`.`).reduce((e,t)=>{if(e&&typeof e==`object`&&t in e)return e[t]},t);return typeof n==`string`?n:void 0}function hi(e,t,n){let r=pi[(t??`en`).toLowerCase().split(/[-_]/)[0]??`en`]??pi.en??{},i=pi.en??{},a=mi(e,r);if(a===void 0&&(a=mi(e,i)),a===void 0&&(a=e),n)for(let[e,t]of Object.entries(n)){let n=String(t);a=a.replace(RegExp(`\\{${e}\\}`,`g`),()=>n)}return a}function gi(e){return e?.locale?.language??e?.language??(typeof navigator<`u`?navigator.language:`en`)}function N(e,t,n,r){var i=arguments.length,a=i<3?t:r===null?r=Object.getOwnPropertyDescriptor(t,n):r,o;if(typeof Reflect==`object`&&typeof Reflect.decorate==`function`)a=Reflect.decorate(e,t,n,r);else for(var s=e.length-1;s>=0;s--)(o=e[s])&&(a=(i<3?o(a):i>3?o(t,n,a):o(t,n))||a);return i>3&&a&&Object.defineProperty(t,n,a),a}var _i=e=>typeof e==`string`&&!mn.includes(e),ea=class extends gt{constructor(...e){super(...e),this._config={type:`custom:${ur}`},this._entityMode=!1,this._t=e=>hi(`editor.${e}`,gi(this.hass)),this._layerName=e=>hi(`layers.${e}`,gi(this.hass)),this._label=({name:e})=>this._t(e),this._helper=({name:e})=>{let t=this._t(`${e}_helper`);return t===`editor.${e}_helper`?void 0:t},this._onChange=e=>{e.stopPropagation();let{location:t,location_entity:n,...r}=e.detail.value,i=t;t===`entity`?(this._entityMode=!0,i=typeof n==`string`&&n!==``?n:void 0):t!==void 0&&(this._entityMode=!1);let a=cr({...this._config,...r,location:i});this._config=a,this.dispatchEvent(new CustomEvent(`config-changed`,{detail:{config:a},bubbles:!0,composed:!0}))}}static{this.styles=c`:host {
+display: block;
+}`}setConfig(e){this._config={...e}}_shown(){let e;try{e=or(this._config)}catch{e=this._config}let t=e.location;return!this._entityMode&&!_i(t)?e:{...e,location:`entity`,location_entity:_i(t)?t:void 0}}render(){let e=this._shown(),t={shown:e.show_location===!0,entity:e.location===`entity`};return k`
       <ha-form
         .hass=${this.hass}
         .data=${e}
@@ -224,670 +222,563 @@ void main() {
 }
 `,hp=e=>e.scale<1?2:1,gp=(()=>{let e=40*Math.PI/180,t=[-Math.cos(e)/Math.SQRT2,-Math.cos(e)/Math.SQRT2,Math.sin(e)];return new Float32Array(t)})();function _p(e,t,n){let r=e.createProgram();if(r===null)throw Error(`no program`);if(e.attachShader(r,tm(e,e.VERTEX_SHADER,t)),e.attachShader(r,tm(e,e.FRAGMENT_SHADER,n)),e.linkProgram(r),!e.getProgramParameter(r,e.LINK_STATUS))throw Error(`program: ${e.getProgramInfoLog(r)??`did not link`}`);return r}var em=(e,t,n)=>Object.fromEntries(n.map(n=>[n,e.getUniformLocation(t,n)]));function tm(e,t,n){let r=e.createShader(t);if(r===null)throw Error(`no shader`);if(e.shaderSource(r,n),e.compileShader(r),!e.getShaderParameter(r,e.COMPILE_STATUS))throw Error(`shader: ${e.getShaderInfoLog(r)??`did not compile`}`);return r}var nm=class e{static create(t){let n=null;try{n=t.getContext(`webgl2`,{alpha:!0,antialias:!0,premultipliedAlpha:!0,stencil:!0})}catch{n=null}if(n===null||!(n instanceof WebGL2RenderingContext))return null;try{return new e(t,n)}catch(e){return console.warn(`[austria-map-card] no 3D view:`,e),null}}constructor(e,t){this.lines=/* @__PURE__ */ new Map,this.fills=/* @__PURE__ */ new Map,this.drapeKey=``,this.lostContext=!1,this.gl=t;let n=_p(t,cp,lp);this.program=n,this.uniforms=em(t,n,[`u_height`,`u_matrix`,`u_stride`,`u_grid`,`u_zscale`,`u_map`,`u_drape`,`u_light`,`u_shade`,`u_shadow`]),this.lineProgram=_p(t,dp,fp),this.lineUniforms=em(t,this.lineProgram,[`u_height`,`u_matrix`,`u_grid`,`u_stride`,`u_zscale`,`u_lift`,`u_half`,`u_width`,`u_colour`,`u_alpha`]),this.fillProgram=_p(t,pp,mp),this.fillUniforms=em(t,this.fillProgram,[`u_height`,`u_matrix`,`u_grid`,`u_stride`,`u_zscale`,`u_lift`,`u_colour`]);let r=()=>{let e=t.createTexture();if(e===null)throw Error(`no texture`);return e};this.heights=r(),this.drape=r(),e.addEventListener(`webglcontextlost`,e=>{e.preventDefault(),this.lostContext=!0})}get lost(){return this.lostContext||this.gl.isContextLost()}setRelief(e){if(this.relief===e)return;let{gl:t}=this;this.relief=e,t.bindTexture(t.TEXTURE_2D,this.heights),t.pixelStorei(t.UNPACK_ALIGNMENT,1),t.texImage2D(t.TEXTURE_2D,0,t.R32F,e.columns,e.rows,0,t.RED,t.FLOAT,e.metres),t.texParameteri(t.TEXTURE_2D,t.TEXTURE_MIN_FILTER,t.NEAREST),t.texParameteri(t.TEXTURE_2D,t.TEXTURE_MAG_FILTER,t.NEAREST)}setDrape(e,t){if(t===this.drapeKey)return;let{gl:n}=this;this.drapeKey=t,n.bindTexture(n.TEXTURE_2D,this.drape),n.pixelStorei(n.UNPACK_PREMULTIPLY_ALPHA_WEBGL,!0),n.texImage2D(n.TEXTURE_2D,0,n.RGBA,n.RGBA,n.UNSIGNED_BYTE,e),n.pixelStorei(n.UNPACK_PREMULTIPLY_ALPHA_WEBGL,!1),n.generateMipmap(n.TEXTURE_2D),n.texParameteri(n.TEXTURE_2D,n.TEXTURE_MIN_FILTER,n.LINEAR_MIPMAP_LINEAR),n.texParameteri(n.TEXTURE_2D,n.TEXTURE_MAG_FILTER,n.LINEAR),n.texParameteri(n.TEXTURE_2D,n.TEXTURE_WRAP_S,n.CLAMP_TO_EDGE),n.texParameteri(n.TEXTURE_2D,n.TEXTURE_WRAP_T,n.CLAMP_TO_EDGE);let r=n.getExtension(`EXT_texture_filter_anisotropic`);if(r!==null){let e=n.getParameter(r.MAX_TEXTURE_MAX_ANISOTROPY_EXT);n.texParameterf(n.TEXTURE_2D,r.TEXTURE_MAX_ANISOTROPY_EXT,Math.min(8,e))}}resize(e,t,n,r){let i=Math.min(r||1,2),a=Math.max(1,Math.round(t*i)),o=Math.max(1,Math.round(n*i));e.width!==a&&(e.width=a),e.height!==o&&(e.height=o)}clear(e=null){let{gl:t}=this;e===null?t.clearColor(0,0,0,0):t.clearColor(e[0]/255,e[1]/255,e[2]/255,1),t.clear(t.COLOR_BUFFER_BIT|t.DEPTH_BUFFER_BIT|t.STENCIL_BUFFER_BIT)}lineBuffer(e){let t=this.lines.get(e.key);if(t!==void 0)return t;let{gl:n}=this,r=e.segments();if(r.length===0)return null;let i=n.createVertexArray(),a=n.createBuffer();if(i===null||a===null)return null;n.bindVertexArray(i),n.bindBuffer(n.ARRAY_BUFFER,a),n.bufferData(n.ARRAY_BUFFER,r,n.STATIC_DRAW);let o=n.getAttribLocation(this.lineProgram,`a_segment`);n.enableVertexAttribArray(o),n.vertexAttribPointer(o,4,n.FLOAT,!1,0,0),n.vertexAttribDivisor(o,1),n.bindVertexArray(null);let s={vao:i,buffer:a,count:r.length/4};return this.lines.set(e.key,s),s}fillBuffer(e){let t=this.fills.get(e.key);if(t!==void 0)return t;let{gl:n}=this,r=e.triangles();if(r.length===0)return null;let i=n.createVertexArray(),a=n.createBuffer();if(i===null||a===null)return null;n.bindVertexArray(i),n.bindBuffer(n.ARRAY_BUFFER,a),n.bufferData(n.ARRAY_BUFFER,r,n.STATIC_DRAW);let o=n.getAttribLocation(this.fillProgram,`a_point`);n.enableVertexAttribArray(o),n.vertexAttribPointer(o,2,n.FLOAT,!1,0,0),n.bindVertexArray(null);let s={vao:i,buffer:a,count:r.length/2};return this.fills.set(e.key,s),s}drawFills(e,t){let{gl:n,relief:r,fillUniforms:i}=this;if(r!==void 0&&t.length!==0){n.useProgram(this.fillProgram),n.enable(n.STENCIL_TEST),n.depthMask(!1),n.activeTexture(n.TEXTURE0),n.bindTexture(n.TEXTURE_2D,this.heights),n.uniform1i(i.u_height,0),n.uniformMatrix4fv(i.u_matrix,!1,e.matrix()),n.uniform2i(i.u_grid,r.columns,r.rows),n.uniform1i(i.u_stride,hp(e)),n.uniform1f(i.u_zscale,e.stretch/585),n.uniform1f(i.u_lift,e.distance*.0015);for(let e of t){let t=this.fillBuffer(e);t!==null&&(n.bindVertexArray(t.vao),n.clear(n.STENCIL_BUFFER_BIT),n.disable(n.DEPTH_TEST),n.colorMask(!1,!1,!1,!1),n.stencilFunc(n.ALWAYS,0,1),n.stencilOp(n.KEEP,n.KEEP,n.INVERT),n.drawArrays(n.TRIANGLES,0,t.count),n.enable(n.DEPTH_TEST),n.depthFunc(n.LEQUAL),n.colorMask(!0,!0,!0,!0),n.stencilFunc(n.EQUAL,1,1),n.stencilOp(n.KEEP,n.KEEP,n.ZERO),n.uniform3f(i.u_colour,e.colour[0]/255,e.colour[1]/255,e.colour[2]/255),n.drawArrays(n.TRIANGLES,0,t.count))}n.bindVertexArray(null),n.disable(n.STENCIL_TEST),n.depthMask(!0),n.disable(n.DEPTH_TEST)}}drawLines(e,t){let{gl:n,relief:r,lineUniforms:i}=this;if(r===void 0||t.length===0)return;let a=n.drawingBufferHeight/Math.max(e.size.height,1);n.useProgram(this.lineProgram),n.enable(n.DEPTH_TEST),n.depthFunc(n.LEQUAL),n.depthMask(!1),n.enable(n.BLEND),n.blendFunc(n.ONE,n.ONE_MINUS_SRC_ALPHA),n.activeTexture(n.TEXTURE0),n.bindTexture(n.TEXTURE_2D,this.heights),n.uniform1i(i.u_height,0),n.uniformMatrix4fv(i.u_matrix,!1,e.matrix()),n.uniform2i(i.u_grid,r.columns,r.rows),n.uniform1i(i.u_stride,hp(e)),n.uniform1f(i.u_zscale,e.stretch/585),n.uniform1f(i.u_lift,e.distance*.0015),n.uniform2f(i.u_half,n.drawingBufferWidth/2,n.drawingBufferHeight/2);for(let e of t){let t=this.lineBuffer(e);t!==null&&(n.uniform1f(i.u_width,e.width*a),n.uniform1f(i.u_alpha,e.alpha??1),n.uniform3f(i.u_colour,e.colour[0]/255,e.colour[1]/255,e.colour[2]/255),n.bindVertexArray(t.vao),n.drawArraysInstanced(n.TRIANGLE_STRIP,0,4,t.count))}n.bindVertexArray(null),n.depthMask(!0),n.disable(n.BLEND),n.disable(n.DEPTH_TEST)}draw(e,t=[],n=[],r=null,i=[0,0,0]){let{gl:a,relief:o,uniforms:s}=this;if(a.viewport(0,0,a.drawingBufferWidth,a.drawingBufferHeight),this.clear(r),o===void 0||this.drapeKey===``||this.lost)return;a.enable(a.DEPTH_TEST),a.useProgram(this.program),a.activeTexture(a.TEXTURE0),a.bindTexture(a.TEXTURE_2D,this.heights),a.uniform1i(s.u_height,0),a.activeTexture(a.TEXTURE1),a.bindTexture(a.TEXTURE_2D,this.drape),a.uniform1i(s.u_drape,1);let c=hp(e);a.uniformMatrix4fv(s.u_matrix,!1,e.matrix()),a.uniform1i(s.u_stride,c),a.uniform2i(s.u_grid,o.columns,o.rows),a.uniform1f(s.u_zscale,e.stretch/585),a.uniform2f(s.u_map,P,530),a.uniform3fv(s.u_light,gp),a.uniform1f(s.u_shade,.45),a.uniform3f(s.u_shadow,i[0]/255,i[1]/255,i[2]/255);let l=Math.ceil((o.columns-1)/c)+1,u=Math.ceil((o.rows-1)/c);a.drawArraysInstanced(a.TRIANGLE_STRIP,0,l*2,u),a.disable(a.DEPTH_TEST),this.drawFills(e,n),this.drawLines(e,t)}},U=106,rm=(P-10*U)/2,im=e=>e>=0&&e<10?String(e+1):``,am=e=>e>=0&&e<5?String.fromCharCode(65+e):``;function om(e,t,n){return[Math.ceil((e-n)/U),Math.floor((t-n)/U)]}function sm(e,t,n,r,i){let a=e=>Math.round(e)+.5;e.save(),e.globalAlpha=i.lineAlpha,e.strokeStyle=i.line,e.lineWidth=1,e.beginPath();let[o,s]=om(r[0],r[2],rm);for(let r=o;r<=s;r+=1){let i=a(to(t,n,rm+r*U,0)[0]);e.moveTo(i,0),e.lineTo(i,n.height)}let[c,l]=om(r[1],r[3],0);for(let r=c;r<=l;r+=1){let i=a(to(t,n,0,r*U)[1]);e.moveTo(0,i),e.lineTo(n.width,i)}e.stroke(),e.restore()}function cm(e,t,n,r,i,a){let{width:o,height:s}=n;e.save(),e.fillStyle=i.ruler,e.fillRect(0,s-16,o,16),e.fillRect(o-16,0,16,s-16),e.font=`600 10px ${a}`,e.textAlign=`center`,e.textBaseline=`middle`,e.fillStyle=i.text,e.strokeStyle=i.text,e.lineWidth=1,e.globalAlpha=1;let c=o-16,l=s-16;e.beginPath();let[u,d]=om(r[0],r[2],rm);for(let r=u-1;r<=d;r+=1){let i=to(t,n,rm+r*U,0)[0],a=i+U*t.k;i>0&&i<c&&(e.moveTo(Math.round(i)+.5,l),e.lineTo(Math.round(i)+.5,s));let o=Math.max(i,0),u=Math.min(a,c),d=im(r);d!==``&&u-o>=14&&e.fillText(d,(o+u)/2,s-8+.5)}let[f,p]=om(r[1],r[3],0);for(let r=f-1;r<=p;r+=1){let i=to(t,n,0,r*U)[1],a=i+U*t.k;i>0&&i<l&&(e.moveTo(c,Math.round(i)+.5),e.lineTo(o,Math.round(i)+.5));let s=Math.max(i,0),u=Math.min(a,l),d=am(r);d!==``&&u-s>=12&&e.fillText(d,o-8,(s+u)/2+.5)}e.globalAlpha=.55,e.stroke(),e.restore()}function lm(e){return{x:0,y:0,w:e.width-16,h:e.height-16}}function um(){let e=rm+10*U,t=[];for(let e=0;e<=10;e+=1){let n=rm+e*U;t.push(n,0,n,530)}for(let n=0;n<=5;n+=1)t.push(rm,n*U,e,n*U);let n=t.length/4;return{xy:Float32Array.from(t),start:Uint32Array.from({length:n+1},(e,t)=>t*2),count:n,closed:!1}}function dm(e,t,n){let r=!1;for(let i of e){let e=i.length,a=i[e-2],o=i[e-1];for(let s=0;s<e;s+=2){let e=i[s],c=i[s+1];c>n!=o>n&&t<(a-e)*(n-c)/(o-c)+e&&(r=!r),a=e,o=c}}return r}function fm(e,t){let n=W(um(),()=>!0),r=[];for(let i=0;i<n.length;i+=4){let[a,o,s,c]=n.subarray(i,i+4);(lc(t,a,o)===0&&lc(t,s,c)===0||dm(e,(a+s)/2,(o+c)/2))&&r.push(a,o,s,c)}return Float32Array.from(r)}function pm(e,t,n,r){let i=[],a=(e,t)=>{if(e===t)return;let n=Math.min(e,t),r=Math.max(e,t);for(let a=Math.floor(n)+1;a<r;a+=1)i.push((a-e)/(t-e))};return a(e-.5,n-.5),a(t-.5,r-.5),a(e+t,n+r),i.sort((e,t)=>e-t),i}function W(e,t,n=e.closed){let{xy:r,start:i}=e,a=[],o=(e,t,n,r)=>{let i=0;for(let o of[...pm(e,t,n,r),1])o-i<1e-6||(a.push(e+(n-e)*i,t+(r-t)*i,e+(n-e)*o,t+(r-t)*o),i=o)};for(let a=0;a<e.count;a+=1){if(!t(a))continue;let e=i[a],s=i[a+1];for(let t=e;t+1<s;t+=1)o(r[t*2],r[t*2+1],r[t*2+2],r[t*2+3]);n&&s-e>2&&o(r[(s-1)*2],r[(s-1)*2+1],r[e*2],r[e*2+1])}return Float32Array.from(a)}var G=e=>df(e)??[0,0,0];function mm(e,t,n,r,i){let a=[];if(t.has(`rivers`)){let t=nu(e,n);if(t!==void 0){let{rivers:e}=t;for(let r=t.minOrder;r<=9;r+=1)a.push({key:`rivers:${t.set}:${r}`,segments:()=>W(e.lines,t=>e.order[t]===r),colour:G(i.water),width:I(tu[r]??.45,n)})}}let o=[i.outline,i.province,i.district,i.municipality],s=(e,t,r)=>{a.push({key:t,segments:r,colour:G(o[e]),width:I(al[e],n)})},c=lu(e,t,n)&&e.detail!==void 0;if(t.has(`municipalities`)&&n>=F.municipalities&&e.municipalArcs!==void 0){let t=e.municipalArcs;s(3,`borders:municipal`,()=>W(t.lines,()=>!0))}if(c){let n=e.detail,r=[0,1,2].filter(e=>e===0||(e===1?t.has(`provinces`):t.has(`districts`)));for(let e of r.reverse())s(e,`borders:fine:${e}`,()=>W(n.arcs.lines,t=>n.level[t]===e))}else if(e.overview!==void 0){let{arcs:n}=e.overview;t.has(`provinces`)&&s(1,`borders:coarse:1`,()=>W(n.lines,e=>n.a[e]>=0)),s(0,`borders:coarse:0`,()=>W(n.lines,e=>n.a[e]<0))}let l=[];for(let r of[`main`,`motorway`]){let a=t.has(_o[r])?es(e,r):void 0;if(a===void 0)continue;let o=go[r],s=`roads:${r}`,c=()=>W(a.lines,()=>!0);n<o.fullFrom?l.push({key:s,segments:c,colour:G(o.casingColour(i)),width:o.thin}):(l.push({key:s,segments:c,colour:G(o.casingColour(i)),width:I(o.casing,n)}),l.push({key:s,segments:c,colour:G(o.fill(i)),width:I(o.width,n)}))}let u=a.findIndex(e=>e.key.startsWith(`borders:`)&&e.key.endsWith(`:0`));if(a.splice(u<0?a.length:u,0,...l),i.grid!==void 0){let{overview:t,relief:n}=e,r=t!==void 0&&n!==void 0;a.push({key:r?`grid:relief`:`grid`,segments:()=>r?fm(t.country,n):W(um(),()=>!0),colour:G(i.grid.line),width:1,alpha:i.grid.lineAlpha})}let d=G(i.accent);if(r?.kind===`road`){let t=rs(e,r.ref);if(t!==void 0){let e=new Set(t.which);a.push({key:`selected:road:${r.ref}`,segments:()=>W(t.lines,t=>e.has(t)),colour:d,width:I(3.2,n)})}}else if(r?.kind===`river`){let t=iu(e,n,r.name);if(t!==void 0){let e=new Set(t.which);a.push({key:`selected:river:${r.name}:${n>=F.riversDetail?`detail`:`overview`}:${e.size}`,segments:()=>W(t.lines,t=>e.has(t)),colour:d,width:I(2.6,n)})}}else if(r!==null&&r.kind!==`city`&&r.kind!==`peak`){let t=r.kind===`province`?c?e.detail?.provinceIndex:e.overview?.index:r.kind===`district`?e.detail?.districtIndex:e.municipalityIndex;t!==void 0&&a.push({key:`selected:${r.kind}:${r.row}:${c?`fine`:`coarse`}`,segments:()=>W(function(e){let t=e.reduce((e,t)=>e+t.length/2,0),n=new Float32Array(t*2),r=new Uint32Array(e.length+1),i=0;return e.forEach((e,t)=>{r[t]=i,n.set(e,i*2),i+=e.length/2}),r[e.length]=i,{xy:n,start:r,count:e.length,closed:!0}}(t.rings(r.row)),()=>!0),colour:d,width:2})}return a}function hm(e){let{xy:t,start:n}=e,r=[];for(let i=0;i<e.count;i+=1){let e=n[i],a=n[i+1],o=t[e*2],s=t[e*2+1];for(let n=e+1;n+1<a;n+=1)r.push(o,s,t[n*2],t[n*2+1],t[n*2+2],t[n*2+3])}return Float32Array.from(r)}function gm(e,t,n){let r=[],i=e.lakes;return t.has(`lakes`)&&i!==void 0&&r.push({key:`fill:lakes`,triangles:()=>hm(i.rings),colour:G(n.water)}),r}var _m=32,eh=64,th=[[7,.8],[26,.8],[60,.6]],nh=[[7,.18],[26,.17]],rh=40,ih=8,ah=5,oh=e=>Math.min(_m,Math.max(1,2**Math.round(Math.log2(e))));function K(e,t){let n=(Math.imul(e+1,0x9e3779b1)^Math.imul(t+1,0x85ebca6b))>>>0;return n=Math.imul(n^n>>>15,n|1),(((n^=n+Math.imul(n^n>>>7,n|61))^n>>>14)>>>0)/4294967296}var sh=3,ch=.55;function lh(e,t){let[n,r]=[Math.floor(e/sh),Math.floor(t/sh)],i=e=>e*e*(3-2*e),[a,o]=[i(e/sh-n),i(t/sh-r)],s=e=>{let t=(t,i)=>K((r+i+1)*8192+n+t+1,e),i=t(0,0)*(1-a)+t(1,0)*a,s=t(0,1)*(1-a)+t(1,1)*a;return(i*(1-o)+s*o-.5)*2*ch};return[s(101),s(102)]}var uh=e=>[(1-e)**2/2,.75-(e-.5)**2,e**2/2],dh=class{constructor(){this.lit=!1,this.sum=/* @__PURE__ */ new Float32Array(786432)}add(e,t,n,r){if(e<0||t<0||e>=512||t>=512||r===0)return;let i=(t*512+e)*3;for(let e=0;e<3;e+=1)this.sum[i+e]=this.sum[i+e]+n[e]/255*r;this.lit=!0}spot(e,t,n,r){let[i,a]=[Math.floor(e-.5),Math.floor(t-.5)],[o,s]=[e-.5-i,t-.5-a];this.add(i,a,n,r*(1-o)*(1-s)),this.add(i+1,a,n,r*o*(1-s)),this.add(i,a+1,n,r*(1-o)*s),this.add(i+1,a+1,n,r*o*s)}develop(){let{sum:e}=this,t=/* @__PURE__ */ new Uint8ClampedArray(1048576);for(let n=0,r=0;n<e.length;n+=3,r+=4){let i=Math.max(e[n],e[n+1],e[n+2]);if(i===0)continue;let a=.8*(1-Math.exp(-i*i*.12));for(let o=0;o<3;o+=1){let s=e[n+o]/i;t[r+o]=(s+(1-s)*a)*255}t[r+3]=(1-Math.exp(-i))*255}return t}};function fh(e,t,n,r,i){let{perUnit:a,columns:o,rows:s,town:c,levels:l}=e,u=512/n*a,d=n/a,[f,p]=[r*u,i*u],m=(e,t)=>e<0||t<0||e>=o||t>=s?0:l[t*o+e],h=new dh,g=e=>e%(c+1),_=e=>Math.floor(e/(c+1));if(n<ih){let e=.8*d**.8;for(let n=p;n<Math.min(p+u,s);n+=1)for(let r=f;r<Math.min(f+u,o);r+=1){let i=l[n*o+r];if(i===0)continue;let a=Math.floor((r-f)*d),s=Math.floor((n-p)*d),u=.5+K(n*o+r,0),m=g(i)/c;h.add(a,s,t.glow,e*u*(.5+.9*m)),h.add(a,s,t.core,e*u*2.2*m**3),h.add(a,s,t.road,e*.7*_(i))}return h.lit?h.develop():null}let v=(e,t)=>{let[n,r]=lh(e,t);return[e+n,t+r]},y=(e,t)=>{let n=t*o+e;return v(e+.04+.92*K(n,0),t+.04+.92*K(n,1))},b=(e,t,n,r)=>h.spot((e-f)*d,(t-p)*d,n,r),x=(e,n,r,i)=>{let[a,s]=[m(e,n),m(r,i)];if(a===0||s===0)return;let l=Math.min(_(a),_(s)),u=(g(a)+g(s))/2/c,f=(n*o+e)*9+(i-n)*3+(r-e);if(l===0&&K(f,5)<.3)return;let[p,h]=y(e,n),[v,x]=y(r,i),S=Math.max(2,Math.round(Math.hypot(v-p,x-h)*ah)),C=l>0?t.road:K(f,6)<.6*u?t.core:t.glow,w=(.24+1.5*u**2+.4*l)*(.35+1.5*K(f,7)**3)*.3*d;for(let e=0;e<S;e+=1){let t=(e+.5)/S;b(p+(v-p)*t,h+(x-h)*t,C,w)}};for(let e=p-2;e<=p+u+1;e+=1)for(let n=f-2;n<=f+u+1;n+=1){let r=m(n,e);if(r===0)continue;x(n,e,n+1,e),x(n,e,n,e+1);let[i,a]=[m(n+1,e),m(n,e+1)],s=K(e*o+n,4);i>0&&a>0&&m(n+1,e+1)>0&&s<.5&&(s<.25?x(n,e,n+1,e+1):x(n+1,e,n,e+1));let c=e*o+n;for(let i=0;i<1+g(r)/2;i+=1){let r=K(c,13+i*3)<.4?t.core:t.glow,[a,o]=v(n+.1+.8*K(c,11+i*3),e+.1+.8*K(c,12+i*3));b(a,o,r,.25*d*(.5+K(c,10)))}}let S=u+4,C=new Float32Array(S*S);for(let e=0;e<S;e+=1)for(let t=0;t<S;t+=1){let n=m(f+t-2,p+e-2);n>0&&(C[e*S+t]=.05+.6*(g(n)/c)**2.5)}let w=(e,t)=>{for(let n=t;n<t+5;n+=1)for(let t=e;t<e+5;t+=1)if(C[n*S+t]>0)return!0;return!1};for(let e=0;e<u;e+=1)for(let n=0;n<u;n+=1){if(!w(n,e))continue;let[r,i]=lh(f+n,p+e),[a,o]=lh(f+n+1,p+e),[s,c]=lh(f+n,p+e+1),[l,u]=lh(f+n+1,p+e+1);for(let f=0;f<d;f+=1){let p=(f+.5)/d;for(let m=0;m<d;m+=1){let g=(m+.5)/d,_=(r*(1-g)+a*g)*(1-p)+(s*(1-g)+l*g)*p,v=(i*(1-g)+o*g)*(1-p)+(c*(1-g)+u*g)*p,[y,b]=[n+2+g-_,e+2+p-v],[x,w]=[Math.floor(y),Math.floor(b)],T=uh(y-x),E=uh(b-w),D=0;for(let e=0;e<3;e+=1){let t=(w+e-1)*S+x-1;D+=E[e]*(T[0]*C[t]+T[1]*C[t+1]+T[2]*C[t+2])}h.add(n*d+m,e*d+f,t.glow,D)}}}return h.lit?h.develop():null}function ph(e,t,n,r){let i=r(512,512),a=r(640,640),[o,s]=[i.getContext(`2d`),a.getContext(`2d`)];if(o===null||s===null)return null;let c=o.createImageData(512,512);c.data.set(e),o.putImageData(c,0,0),s.globalCompositeOperation=`lighter`,s.shadowOffsetX=1024;for(let[e,r]of n)s.shadowBlur=e,s.shadowColor=H(t,r),s.drawImage(i,-960,eh);return s.shadowColor=`transparent`,s.drawImage(i,eh,eh),a}var mh=class{constructor(e,t,n){this.tiles=/* @__PURE__ */ new Map,this.grid=e,this.lights=t,this.createCanvas=n}draw(e,t,n){let r=oh(n),i=512/r,a=eh/r,{columns:o,rows:s,perUnit:c}=this.grid,l=(e,t)=>Math.floor(Math.min(e,t/c-1e-6)/i);e.save(),e.globalCompositeOperation=`lighter`,e.imageSmoothingQuality=`high`;for(let n=Math.max(0,Math.floor((t[1]-a)/i));n<=l(t[3]+a,s);n+=1)for(let s=Math.max(0,Math.floor((t[0]-a)/i));s<=l(t[2]+a,o);s+=1){let t=this.tile(r,s,n);if(t!==null){let r=i+2*a;e.drawImage(t,s*i-a,n*i-a,r,r)}}e.restore();for(let e of this.tiles.keys()){if(this.tiles.size<=rh)break;this.tiles.delete(e)}}tile(e,t,n){let r=`${e}/${t}/${n}`,i=this.tiles.get(r);if(i===void 0){let r=fh(this.grid,this.lights,e,t,n);i=r===null?null:ph(r,this.lights.glow,e<ih?th:nh,this.createCanvas)}return this.tiles.delete(r),this.tiles.set(r,i),i}},hh=(e,t,n)=>e.x-n<t.x+t.w&&t.x<e.x+e.w+n&&e.y-n<t.y+t.h&&t.y<e.y+e.h+n,gh=class{constructor(e,t){this.taken=[],this.bounds=e,this.margin=t}fits(e){let{bounds:t}=this;return e.every(e=>e.x>=t.x&&e.y>=t.y&&e.x+e.w<=t.x+t.w&&e.y+e.h<=t.y+t.h&&!this.taken.some(t=>hh(e,t,this.margin)))}take(e){this.taken.push(...e)}place(e){return this.fits(e)?(this.take(e),!0):!1}placeFirst(e){for(let t=0;t<e.length;t+=1)if(this.place([e[t]]))return t;return-1}get count(){return this.taken.length}};function _h(e,t,n,r,i){let a=n+3;return[{x:e+a,y:t-i/2,w:r,h:i},{x:e-a-r,y:t-i/2,w:r,h:i},{x:e-r/2,y:t-a-i,w:r,h:i},{x:e-r/2,y:t+a,w:r,h:i}]}var eg=(e,t,n,r)=>({x:e-n/2,y:t-r/2,w:n,h:r});function tg(e){let t=new Float32Array(e.length/2);for(let n=1;n<t.length;n+=1)t[n]=t[n-1]+Math.hypot(e[n*2]-e[n*2-2],e[n*2+1]-e[n*2-1]);return{xy:e,along:t}}function ng(e,t){let{xy:n,along:r}=e,i=r.length-1;if(t<=0)return[n[0],n[1]];if(t>=r[i])return[n[i*2],n[i*2+1]];let a=0,o=i;for(;o-a>1;){let e=a+o>>1;r[e]<=t?a=e:o=e}let s=r[o]-r[a],c=s===0?0:(t-r[a])/s;return[n[a*2]+c*(n[o*2]-n[a*2]),n[a*2+1]+c*(n[o*2+1]-n[a*2+1])]}function rg(e,t){let{xy:n,along:r}=e,i=null,a=null,o=()=>{a!==null&&(i===null||a[1]-a[0]>i[1]-i[0])&&(i=a),a=null};for(let e=0;e+1<r.length;e+=1){let i=n[e*2],s=n[e*2+1],c=n[e*2+2]-i,l=n[e*2+3]-s,u=0,d=1,f=[[-c,i-t.x],[c,t.x+t.w-i],[-l,s-t.y],[l,t.y+t.h-s]];for(let[e,t]of f)e===0?t<0&&(u=2):e<0?u=Math.max(u,t/e):d=Math.min(d,t/e);if(u>d){o();continue}let p=r[e+1]-r[e],m=r[e]+u*p,h=r[e]+d*p;a!==null&&u===0?a=[a[0],h]:(o(),a=[m,h]),d<1&&o()}return o(),i}var ig=100*Math.PI/180,ag=28*Math.PI/180;function og(e,t,n,r,i){let a=r.reduce((e,t)=>e+t,0)+i*(n.length-1),o=t-a/2,[s]=ng(e,o),[c]=ng(e,o+a),l=c>=s?1:-1,u=[],d=l===1?o:o+a,f;for(let t=0;t<n.length;t+=1){let a=r[t],o=d+l*a/2,s=Math.max(a,6),[c,p]=ng(e,o-l*s),[m,h]=ng(e,o+l*s),g=Math.atan2(h-p,m-c);if(Math.abs(g)>ig||f!==void 0&&Math.abs(g-f)>ag)return null;f=g;let[_,v]=ng(e,o);u.push({char:n[t],x:_,y:v,angle:g,width:a}),d+=l*(a+i)}return u}var sg=(e,t)=>e.map(e=>{let n=Math.max(e.width,t);return{x:e.x-n/2,y:e.y-n/2,w:n,h:n}});function cg(e,t,n,r,i){e.save(),e.translate(t,n),e.fillStyle=r,e.beginPath(),e.moveTo(2.2,11),e.lineTo(6.5,11),e.lineTo(7.6,0),e.lineTo(6.7,0),e.closePath(),e.moveTo(13.8,11),e.lineTo(9.5,11),e.lineTo(8.4,0),e.lineTo(9.3,0),e.closePath(),e.fill(),e.fillStyle=i,e.fillRect(0,2.4,16,3.8),e.fillStyle=r,e.fillRect(.4,3.2,15.2,1.7),e.fillRect(.4,4.9,1.5,2.2),e.fillRect(14.1,4.9,1.5,2.2),e.restore()}function lg(e,t){let n=[...e];return n.sort(t),n}var q={provincesBelow:4.5,districtsFrom:1.1,municipalitiesFrom:4,rivers:{9:0,8:0,7:0,6:.9,5:1.6,4:3.5,3:7},riverSweep:[.95,2.4],shortNamesBelow:3,glaciers:[1.4,3,7]},ug=e=>e.replace(/\s*[[(].*$/,``),dg=e=>e.replace(/ (am|an der|im|in|bei|ob) .*$/,``),fg=90,pg=40,mg={motorway:{most:16,from:0},main:{most:20,from:2.5}},hg=15,gg=30,_g=180,e_=240,t_=40,J=4.5,n_=14,r_=28,i_=12,a_=12,o_=260,s_=[{font:`700 13px`,size:13,radius:3.8,ringed:!0},{font:`600 12.5px`,size:12.5,radius:3.3,ringed:!0},{font:`500 12px`,size:12,radius:2.6,ringed:!1},{font:`400 11.5px`,size:11.5,radius:2.2,ringed:!1},{font:`400 11px`,size:11,radius:1.8,ringed:!1}],c_=/* @__PURE__ */ new Map;function l_(e,t,n,r=``){let i=`${t}
 ${r}
-${n}`,a=c_.get(i);return a===void 0&&(c_.size>6e3&&c_.clear(),e.font=t,a=e.measureText(n).width,c_.set(i,a)),a}var u_=/* @__PURE__ */ new WeakMap;function d_(e){let t=u_.get(e);if(t===void 0){t=[];for(let n=0;n<e.count;n+=1)eu(e,n)<=1&&t.push(n);u_.set(e,t)}return t}var f_=/* @__PURE__ */ new WeakMap;function p_(e){let t=f_.get(e);if(t===void 0){let{xy:n,start:r}=e.lines,i=e=>{let t=0;for(let i=r[e]+1;i<r[e+1];i+=1)t+=Math.hypot(n[i*2]-n[i*2-2],n[i*2+1]-n[i*2-1]);return t},a=Array.from({length:e.lines.count},(e,t)=>i(t));t=lg(a.map((e,t)=>t),(e,t)=>a[t]-a[e]||e-t),f_.set(e,t)}return t}var m_=/* @__PURE__ */ new WeakMap;function h_(e){let t=m_.get(e);if(t===void 0){let n=t=>Math.hypot(e.labelBoxes[t*4+2]-e.labelBoxes[t*4],e.labelBoxes[t*4+3]-e.labelBoxes[t*4+1]);t=lg(Array.from({length:e.labels.count},(e,t)=>t),(t,r)=>e.labelOrder[r]-e.labelOrder[t]||n(r)-n(t)||t-r),m_.set(e,t)}return t}var g_=/* @__PURE__ */ new WeakMap;function __(e){let t=g_.get(e);if(t===void 0){t=new Float32Array(e.names.length*4);for(let n=0;n<e.names.length;n+=1)t.set([1/0,1/0,-1/0,-1/0],n*4);e.lake.forEach((n,r)=>{let i=n*4,a=r*4,o=t;o[i]=Math.min(o[i],e.boxes[a]),o[i+1]=Math.min(o[i+1],e.boxes[a+1]),o[i+2]=Math.max(o[i+2],e.boxes[a+2]),o[i+3]=Math.max(o[i+3],e.boxes[a+3])}),g_.set(e,t)}return t}function e1(e){let{ctx:t,store:n,palette:r,camera:i,size:a,box:o,layers:s,showLabels:c,selection:l}=e,u=i.k,d=r.font,f=new gh(e.bounds??{x:0,y:0,w:a.width,h:a.height},3),p=[],m=e.project??((e,t)=>to(i,a,e,t)),h=(e,t)=>{if(e<o[0]||e>o[2]||t<o[1]||t>o[3])return null;let n=m(e,t);return n!==null&&n[0]>=0&&n[0]<=a.width&&n[1]>=0&&n[1]<=a.height?n:null};t.textBaseline=`middle`,t.lineJoin=`round`;let g=(e,n,i,a,o,s)=>{t.font=n,t.textAlign=s,t.lineWidth=3,t.strokeStyle=r.halo,t.strokeText(e,a,o),t.fillStyle=i,t.fillText(e,a,o)},_=s.has(`cities`)?n.places:void 0,v=/* @__PURE__ */ new Set,y=_?.facts.find(e=>e.key===`municipality_population`)?.values,b=/* @__PURE__ */ new Set,x=(e,n)=>{if(_===void 0||v.has(e))return!1;let i=_.at[e*2],a=_.at[e*2+1],o=h(i,a);if(o===null)return!1;let[s,l]=o,m=s_[eu(_,e)],x=`${m.font} ${d}`,S={x:s-m.radius-1,y:l-m.radius-1,w:m.radius*2+2,h:m.radius*2+2},C=null,w=eu(_,e)<=1&&u<q.shortNamesBelow?dg(_.names[e]):_.names[e];if(c){let e=_h(s,l,m.radius,l_(t,x,w),m.size+2);if(f.fits([S])){let t=f.placeFirst(e);if(t>=0)C=e[t];else if(!n)return!1}else if(!n)return!1}else if(!n&&!f.fits([S]))return!1;return f.take([S]),v.add(e),t.beginPath(),t.arc(s,l,m.radius+1.2,0,Math.PI*2),t.fillStyle=r.halo,t.fill(),t.beginPath(),t.arc(s,l,m.radius,0,Math.PI*2),t.fillStyle=r.label,t.fill(),m.ringed&&(t.beginPath(),t.arc(s,l,m.radius*.42,0,Math.PI*2),t.fillStyle=r.land,t.fill()),C!==null&&(g(w,x,r.label,C.x,C.y+C.h/2,`left`),y?.[e]>0&&b.add(_.municipality[e])),p.push({kind:`city`,row:e,x:s,y:l,radius:m.radius,label:C}),!0};if(_!==void 0){l?.kind===`city`&&x(l.row,!0);for(let e of d_(_))x(e,!0)}let S=(e,n,r,i,a,o,s,c)=>{let l=s>0&&`letterSpacing`in t;l&&(t.letterSpacing=`${s}px`);let p=`${r} ${d}`;for(let r=0;r<e.count;r+=1){if(c?.has(r))continue;let d=e.at[r*2],m=e.at[r*2+1],_=h(d,m);if(_===null)continue;let v=o?e.names[r].toUpperCase():e.names[r],y=l_(t,p,v,l?`spaced ${s}`:``);if(n!==void 0){let[e,,t]=n.box(r);if((t-e)*u<y*.7)continue}let[b,x]=_,S=[0,-1.3,1.3,-2.6,2.6].map(e=>e*(i+2)),C=f.placeFirst(S.map(e=>eg(b,x+e,y,i+2)));C<0||g(v,p,a,b,x+S[C],`center`)}l&&(t.letterSpacing=`0px`)};if(c&&s.has(`provinces`)&&u<q.provincesBelow&&n.overview!==void 0&&S(n.overview.provinces,void 0,`600 11px`,11,r.labelMuted,!0,1.2),_!==void 0){let e=function(e){return e<.75?4e4:e<1.2?25e3:e<2?12e3:e<3.5?5e3:e<6?2e3:e<10?800:0}(u);for(let t=0;t<_.count&&p.length<fg&&!(_.rank[t]<e);t+=1)x(t,!1)}let C=`700 10px ${d}`;for(let e of[`motorway`,`main`]){let i=s.has(_o[e])?es(n,e):void 0,o=mg[e];if(!c||i===void 0||u<o.from)continue;let l=e===`motorway`?r.shield:r.mainShield,d=e===`motorway`?r.shieldText:r.mainShieldText,p=[],{xy:h,start:g}=i.lines;for(let n of p_(i)){if(p.length>=o.most)break;let s=i.refs[i.route[n]],c=[];for(let e=g[n];e<g[n+1];e+=1){let t=m(h[e*2],h[e*2+1]);t!==null&&c.push(t[0],t[1])}if(c.length<4)continue;let u=tg(c),_=u.along[u.along.length-1],v=e===`motorway`&&r.motorwaySign===!0&&s.startsWith(`A`),y=Math.max(l_(t,C,s)+8,v?24:0),b=v?gg:hg;for(let n=_g/2;n<_&&p.length<o.most;n+=_g){let[i,o]=ng(u,n);if(i<0||o<0||i>a.width||o>a.height||p.some(e=>e.ref===s&&Math.hypot(e.x-i,e.y-o)<e_))continue;let c=eg(i,o,y,b);f.place([c])&&(p.push({ref:s,x:i,y:o}),t.beginPath(),t.roundRect(c.x,c.y,c.w,c.h,v?4:3),t.lineWidth=2,t.strokeStyle=v||e!==`motorway`?d:r.halo,t.stroke(),t.fillStyle=l,t.fill(),v&&cg(t,i-8,c.y+3.5,d,l),t.font=C,t.textAlign=`center`,t.fillStyle=d,t.fillText(s,i,v?c.y+3.5+11+8:o+.5))}}}let w=s.has(`peaks`)?n.peaks:void 0;if(w!==void 0){let e=`italic 500 11px ${d}`,n=`400 10px ${d}`,i=(i,a)=>{let o=h(w.at[i*2],w.at[i*2+1]);if(o===null)return!1;let[s,l]=o,u={x:s-J-1,y:l-J-1,w:11,h:10},d=w.names[i],m=`${w.height[i]}`,_=l_(t,e,d),v=_+4+l_(t,n,m),y=null;if(!f.fits([u])&&!a)return!1;if(c){let e=_h(s,l,J,v,13),t=f.placeFirst(e);if(t>=0)y=e[t];else if(!a)return!1}if(f.take([u]),t.beginPath(),t.moveTo(s,l-J),t.lineTo(s+J,l+J*.75),t.lineTo(s-J,l+J*.75),t.closePath(),t.lineWidth=2,t.strokeStyle=r.halo,t.stroke(),t.fillStyle=r.label,t.fill(),y!==null){let t=y.y+y.h/2;g(d,e,r.label,y.x,t,`left`),g(m,n,r.labelMuted,y.x+_+4,t,`left`)}return p.push({kind:`peak`,row:i,x:s,y:l,radius:J,label:y}),!0};l?.kind===`peak`&&i(l.row,!0);let a=0;for(let e=0;e<w.count&&a<pg&&!(w.isolation[e]/10*(w.major[e]>0?2:1)*u<t_);e+=1)(l?.kind!==`peak`||l.row!==e)&&i(e,!1)&&(a+=1)}if(c&&s.has(`rivers`)&&n.overview!==void 0){let e=nu(n,u),i=[n.overview.rivers];e?.set===`detail`&&i.push(e.rivers);let s={x:6,y:6,w:a.width-12,h:a.height-12},c=[],l=function(e){return e<q.riverSweep[0]?2:+(e<q.riverSweep[1])}(u),p=0;for(let e of i)for(let i of h_(e)){if(p>=n_)break;let a=e.labelOrder[i];if(u<(q.rivers[a]??1/0)||e===n.overview.rivers&&e.labelLevel[i]!==l)continue;let h=i*4,g=e.labelBoxes;if(g[h]>o[2]||g[h+2]<o[0]||g[h+1]>o[3]||g[h+3]<o[1])continue;let _=e.labels.start[i],v=e.labels.start[i+1],y=new Float32Array((v-_)*2),b=!0;for(let t=_;t<v&&b;t+=1){let n=m(e.labels.xy[t*2],e.labels.xy[t*2+1]);n===null?b=!1:(y[(t-_)*2]=n[0],y[(t-_)*2+1]=n[1])}if(!b)continue;let x=tg(y),S=rg(x,s);if(S===null)continue;let C=e.labelName[i],w=ug(e.names[C]),T=a>=7?12:11,E=`italic 400 ${T}px ${d}`,D=Array.from(w),ee=D.map(e=>l_(t,E,e)),te=1.2,ne=ee.reduce((e,t)=>e+t,0)+te*(D.length-1),O=(S[1]-S[0]-ne)/2-8;if(O<0)continue;let re=(S[0]+S[1])/2,ie=null;for(let t of[0,-.45,.45,-.9,.9]){let n=og(x,re+t*O,D,ee,te),r=n?.[Math.floor(n.length/2)];if(n!==null&&r!==void 0&&!c.some(t=>t.set===e&&t.name===C&&Math.hypot(t.x-r.x,t.y-r.y)<o_)&&f.place(sg(n,T))){ie=n,c.push({name:C,set:e,x:r.x,y:r.y});break}}if(ie!==null){t.font=E,t.textAlign=`center`,t.lineWidth=3,t.strokeStyle=r.halo,t.fillStyle=r.waterLabel;for(let e of[`halo`,`ink`])for(let n of ie)t.save(),t.translate(n.x,n.y),t.rotate(n.angle),e===`halo`?t.strokeText(n.char,0,0):t.fillText(n.char,0,0),t.restore();p+=1}}}let T=(e,n,i,a)=>{let o=h(e,n);if(o===null)return!1;let[s,c]=o,l=`italic 400 ${a}px ${d}`,u=l_(t,l,i),p=[0,-1.2,1.2].map(e=>e*(a+2)),m=f.placeFirst(p.map(e=>eg(s,c+e,u,a+2)));return m<0?!1:(g(i,l,r.waterLabel,s,c+p[m],`center`),!0)},E=s.has(`lakes`)?n.lakes:void 0;if(c&&E!==void 0){let e=__(E),t=0;for(let n=0;n<E.names.length&&t<i_;n+=1){let r=E.names[n];if(r===``)continue;let i=n*4;Math.max(e[i+2]-e[i],e[i+3]-e[i+1])*u<r_||T(E.at[n*2],E.at[n*2+1],r,11)&&(t+=1)}}let D=s.has(`glaciers`)?n.glaciers:void 0;if(c&&D!==void 0){let e=0;for(let t=0;t<D.names.length&&e<a_;t+=1){let n=D.size[t];if(u<(q.glaciers[n]??1/0))break;let r=D.names[t];T(D.at[t*2],D.at[t*2+1],r,10.5)&&(e+=1)}}if(c&&n.detail!==void 0){s.has(`districts`)&&u>=q.districtsFrom&&S(n.detail.districts,n.detail.districtIndex,`500 9.5px`,9.5,r.labelMuted,!0,.7);let e=n.municipalityIndex;s.has(`municipalities`)&&u>=q.municipalitiesFrom&&e!==void 0&&S(n.detail.municipalities,e,`400 10px`,10,r.labelMuted,!1,0,b)}return p}var t1=2.5;function n1(e,t,n=[0,0,0]){let{columns:r,rows:i,metres:a}=e,o=new Uint8ClampedArray(r*i*4),[s,c,l]=gp,u=t1/585*.5;for(let e=0;e<i;e+=1){let d=Math.max(e-1,0)*r,f=Math.min(e+1,i-1)*r,p=e*r;for(let e=0;e<r;e+=1){let i=(a[p+Math.max(e-1,0)]-a[p+Math.min(e+1,r-1)])*u,m=(a[d+e]-a[f+e])*u,h=t*((i*s+m*c+l)/Math.sqrt(i*i+m*m+1)-l),g=(p+e)*4;h>0?o.fill(255,g,g+3):h<0&&o.set(n,g),o[g+3]=Math.abs(h)*255}}return o}var r1=30,i1=20;function a1(e,t,n,r){let i=r1/i1;e.save(),e.translate(t-12*i,n-22*i),e.scale(i,i),e.beginPath(),e.moveTo(12,22),e.bezierCurveTo(12,22,5,14.25,5,9),e.arc(12,9,7,Math.PI,Math.PI*2),e.bezierCurveTo(19,14.25,12,22,12,22),e.closePath(),e.lineJoin=`round`,e.lineWidth=3/i,e.strokeStyle=r.land,e.stroke(),e.fillStyle=r.accent,e.fill(),e.beginPath(),e.arc(12,9,2.5,0,Math.PI*2),e.fillStyle=r.land,e.fill(),e.restore()}var o1=(e,t)=>Object.assign(document.createElement(`canvas`),{width:e,height:t}),s1=150,c1=2,l1=12,u1=7,Y=14,d1=class{constructor(e,t,n,r=o1){this.width=0,this.height=0,this.dpr=1,this.cities=[],this.tilted=null;let i=e.getContext(`2d`);if(i===null)throw Error(`no 2D context`);this.canvas=e,this.ctx=i,this.store=t,this.shapes=new co(n),this.createCanvas=r}get hasPalette(){return this.palette!==void 0}setPalette(e){this.palette=e}get size(){return{width:this.width,height:this.height}}resize(e,t,n,r=2400){let i=Math.min(n||1,2,r/Math.max(e,1));this.width=e,this.height=t,this.dpr=i,this.canvas.width=Math.max(1,Math.round(e*i)),this.canvas.height=Math.max(1,Math.round(t*i))}draw(e){let{ctx:t,store:n,palette:r,dpr:i}=this;t.setTransform(1,0,0,1,0,0),t.clearRect(0,0,this.canvas.width,this.canvas.height),this.cities=[],this.tilted=null;let a=n.overview;if(r===void 0||a===void 0||this.width===0)return;let{camera:o,layers:s}=e,c=this.size,l=o.k,u=lu(n,s,l),d={ctx:t,store:n,palette:r,shapes:this.shapes,camera:o,size:c,scale:l,box:ro(o,c),fine:u},f=(e,t)=>s.has(e)&&l>=t,p=e.fillsOnly===!0?void 0:r.sea,m=e.fillsOnly===!0?void 0:r.grid;p!==void 0&&(t.fillStyle=p.deep,t.fillRect(0,0,this.canvas.width,this.canvas.height)),t.setTransform(i*l,0,0,i*l,i*(c.width/2-o.x*l),i*(c.height/2-o.y*l));let h=u&&n.detail!==void 0?this.shapes.get(`country:fine`,e=>fo(e,n.detail.country)):this.shapes.get(`country:coarse`,e=>fo(e,a.country));p!==void 0&&this.shallows(p,l),t.fillStyle=r.land,t.fill(h,`evenodd`),t.save(),t.clip(h,`evenodd`);let g=e.fillsOnly!==!0&&s.has(`terrain`);for(let e of su)e.id===`lakes`&&g&&this.shadeSlopes(r,l),e.clipped&&f(e.id,e.minScale)&&e.draw(d);if((e.lights??s.has(`cities`))&&this.lightTowns(r,d.box,l),t.restore(),e.fillsOnly!==!0){for(let e of su)!e.clipped&&f(e.id,e.minScale)&&e.draw(d);cl(d,0)}e.selection!==null&&this.highlight(d,e.selection,e.fillsOnly!==!0),t.setTransform(i,0,0,i,0,0),m!==void 0&&sm(t,o,c,d.box,m),this.cities=e1({ctx:t,store:n,palette:r,camera:o,size:c,box:d.box,layers:s,showLabels:e.showLabels,selection:e.selection,...m===void 0?{}:{bounds:lm(c)}}),this.ringSelected(e.selection,r),m!==void 0&&cm(t,o,c,d.box,m,r.font),e.here!==null&&a1(t,...to(o,c,...e.here),r)}shallows(e,t){let{ctx:n,store:r}=this,i=r.overview;if(i===void 0)return;let a=this.shapes.get(`country:coarse`,e=>fo(e,i.country));n.lineJoin=`round`,n.lineCap=`round`;for(let r of e.shelf)n.strokeStyle=r.colour,n.lineWidth=Math.min(r.reach*2,s1/t),n.stroke(a)}lightTowns(e,t,n){let r=this.store.lights;e.lights!==void 0&&r!==void 0&&((this.lights?.grid!==r||this.lights.lights!==e.lights)&&(this.lights=new mh(r,e.lights,this.createCanvas)),this.lights.draw(this.ctx,t,n*this.dpr))}shadeSlopes(e,t){let n=this.store.relief,r=e.hillshade;if(r===void 0||n===void 0)return;if(this.shading?.relief!==n||this.shading.palette!==e){let t=this.createCanvas(n.columns,n.rows),i=t.getContext(`2d`);if(i===null)return;let a=i.createImageData(n.columns,n.rows);a.data.set(n1(n,r,e.shadow)),i.putImageData(a,0,0),this.shading={relief:n,palette:e,image:t}}let{ctx:i}=this;i.globalAlpha=Math.min(1,Math.max(.5,Math.sqrt(c1/t))),i.imageSmoothingQuality=`high`,i.drawImage(this.shading.image,0,0),i.globalAlpha=1}ringSelected(e,t){if(e?.kind!==`city`&&e?.kind!==`peak`)return;let{ctx:n}=this,r=this.cities.find(t=>t.kind===e.kind&&t.row===e.row);r!==void 0&&(n.beginPath(),n.arc(r.x,r.y,r.radius+4.5,0,Math.PI*2),n.lineWidth=2,n.strokeStyle=t.accent,n.stroke())}drawTilted(e,t){let{ctx:n,store:r,palette:i,dpr:a}=this;if(n.setTransform(1,0,0,1,0,0),n.clearRect(0,0,this.canvas.width,this.canvas.height),this.cities=[],this.tilted=t,i===void 0||r.overview===void 0||this.width===0)return;let o=r.relief,s=(e,n)=>t.projectGround(o,e,n);if(n.setTransform(a,0,0,a,0,0),this.cities=e1({ctx:n,store:r,palette:i,camera:e.camera,size:this.size,box:[0,0,P,530],layers:e.layers,showLabels:e.showLabels,selection:e.selection,project:s}),this.ringSelected(e.selection,i),e.here!==null){let t=s(...e.here);t!==null&&a1(n,t[0],t[1],i)}}highlight(e,t,n){let{ctx:r,store:i,palette:a,scale:o}=e;if(r.lineJoin=`round`,r.lineCap=`round`,t.kind===`road`){if(!n)return;let e=rs(i,t.ref);if(e===void 0)return;let s=this.shapes.get(`selected:road:${t.ref}`,t=>lo(t,e.lines,e.which));r.strokeStyle=a.accent,r.lineWidth=I(3.2,o)/o,r.stroke(s);return}if(t.kind===`river`){if(!n)return;let e=iu(i,o,t.name);if(e===void 0)return;let s=this.shapes.get(`selected:river:${t.name}:${o>=2?`detail`:`overview`}:${e.which.length}`,t=>lo(t,e.lines,e.which));r.strokeStyle=a.accent,r.lineWidth=I(2.6,o)/o,r.stroke(s);return}let s=this.ringsOf(t,e.fine);if(s===void 0)return;let c=this.shapes.get(`selected:${t.kind}:${t.row}:${s.set}`,e=>fo(e,s.rings()));r.fillStyle=a.accentFill,r.fill(c,`evenodd`),n&&(r.strokeStyle=a.accent,r.lineWidth=2/o,r.stroke(c))}ringsOf(e,t){let{store:n}=this;if(e.kind===`province`){let r=t&&n.detail!==void 0?n.detail.provinceIndex:n.overview?.index;return r===void 0?void 0:{set:t?`fine`:`coarse`,rings:()=>r.rings(e.row)}}if(e.kind===`district`&&n.detail!==void 0){let t=n.detail.districtIndex;return{set:`fine`,rings:()=>t.rings(e.row)}}if(e.kind===`municipality`){let t=n.municipalityIndex;return t===void 0?void 0:{set:`fine`,rings:()=>t.rings(e.row)}}}hit(e,t,n){let{store:r}=this,{camera:i,layers:a}=e,o=i.k,s,c=1/0,l,u;for(let e of this.cities){let r=e.label!==null&&t>=e.label.x&&t<=e.label.x+e.label.w&&n>=e.label.y&&n<=e.label.y+e.label.h?0:Math.hypot(t-e.x,n-e.y);r<=Math.max(l1,e.radius+8)&&r<c&&(c=r,s=e)}if(s!==void 0)return{kind:s.kind,row:s.row};if(this.tilted!==null){let e=this.tilted.pick(t,n,r.relief);if(e===null)return null;[l,u]=e}else[l,u]=no(i,this.size,t,n);let d=os(r,a,l,u,u1/o);if(d!==void 0)return{kind:`road`,ref:d};if(a.has(`rivers`)){let e=ou(r,o,l,u,u1/o);if(e!==void 0)return{kind:`river`,name:e.name,order:e.order}}let f=r.municipalityIndex,p=su.find(e=>e.id===`municipalities`);if(a.has(`municipalities`)&&f!==void 0&&o>=(p?.minScale??0)){let e=f.locate(l,u);if(e>=0)return{kind:`municipality`,row:e}}if(a.has(`districts`)&&r.detail!==void 0){let e=r.detail.districtIndex.locate(l,u);if(e>=0)return{kind:`district`,row:e}}if(a.has(`provinces`)){let e=(lu(r,a,o)&&r.detail!==void 0?r.detail.provinceIndex:r.overview?.index)?.locate(l,u)??-1;if(e>=0)return{kind:`province`,row:e}}return null}boxOf(e){let{store:t}=this;switch(e.kind){case`province`:return(t.detail?.provinceIndex??t.overview?.index)?.box(e.row);case`district`:return t.detail?.districtIndex.box(e.row);case`municipality`:return t.municipalityIndex?.box(e.row);case`city`:{let n=t.places;if(n===void 0)return;let r=n.at[e.row*2],i=n.at[e.row*2+1];return[r-Y,i-Y,r+Y,i+Y]}case`peak`:{let n=t.peaks;if(n===void 0)return;let r=n.at[e.row*2],i=n.at[e.row*2+1];return[r-Y,i-Y,r+Y,i+Y]}case`river`:return au(t,e.name);case`road`:return is(t,e.ref)}}},X=e=>[Number.parseInt(e.slice(1,3),16),Number.parseInt(e.slice(3,5),16),Number.parseInt(e.slice(5,7),16)],f1=[[0,X(`#5a9c88`)],[400,X(`#52987f`)],[700,X(`#4b9377`)],[1e3,X(`#448d70`)],[1300,X(`#3e866a`)],[1600,X(`#3a7f64`)],[1900,X(`#5a8d6b`)],[2200,X(`#86a287`)],[2500,X(`#b3c2b4`)]];function Z(e,t){let n=e[0];if(t<=n[0])return n[1];for(let n=1;n<e.length;n+=1){let[r,i]=e[n];if(t>r)continue;let[a,o]=e[n-1];return V(o,i,(t-a)/(r-a))}return e[e.length-1][1]}var p1=X(`#01abc8`),m1=X(`#8fd6e2`),h1=X(`#6ec7d9`),g1=X(`#dccfa6`),_1=X(`#0c3a3e`),Q=[255,255,255],e0=X(`#f7f0c2`),t0=X(`#ff5c93`);function n0(e){return{dark:!1,font:e,land:H(Z(f1,0)),water:H(h1),waterLabel:H(X(`#dcf6fa`)),glacier:H(X(`#f4fafa`)),outline:H(g1),province:H(X(`#134843`)),district:H(X(`#1c544b`)),municipality:H(X(`#286052`)),label:H(Q),labelMuted:H(e0),halo:H(_1,.86),accent:H(t0),accentFill:H(Q,.26),motorway:H(Q),motorwayCasing:H(X(`#2f675c`)),road:H(X(`#e2eee8`)),roadCasing:H(X(`#3b7566`)),shield:H(X(`#1e54a0`)),shieldText:H(Q),mainShield:H(Q),mainShieldText:H(X(`#1c1c1c`)),band:e=>H(Z(f1,e)),sea:{deep:H(p1),shelf:[{reach:26,colour:H(m1,.14)},{reach:15,colour:H(m1,.2)},{reach:7,colour:H(m1,.32)},{reach:2.5,colour:H(m1,.5)}]},motorwaySign:!0,grid:{line:H(Q),lineAlpha:.3,ruler:H(X(`#03627a`),.82),text:H(Q)}}}var r0=[[0,X(`#86b975`)],[400,X(`#b9d68a`)],[700,X(`#f3eba6`)],[1e3,X(`#f0cf7c`)],[1300,X(`#e2ab5c`)],[1600,X(`#cd8a49`)],[1900,X(`#be7c4c`)],[2200,X(`#cfae98`)],[2500,X(`#fbf8f2`)]],i0=X(`#f7f1df`),a0=X(`#2a211b`),o0=X(`#d9797f`);function s0(e){return{dark:!1,font:e,land:H(Z(r0,0)),water:H(X(`#3f8fc4`)),waterLabel:H(X(`#124a78`)),glacier:H(X(`#d3ebf5`)),outline:H(X(`#701522`)),province:H(X(`#5e3a33`)),district:H(X(`#74523f`)),municipality:H(X(`#866349`)),label:H(a0),labelMuted:H(X(`#4d3d30`)),halo:H(X(`#fbf6e6`),.8),accent:H(X(`#5c1482`)),accentFill:H(Q,.34),motorway:H(X(`#d2322d`)),motorwayCasing:H(X(`#7d1a1c`)),road:H(X(`#e0685a`)),roadCasing:H(X(`#b5473b`)),shield:H(X(`#1e54a0`)),shieldText:H(Q),mainShield:H(Q),mainShieldText:H(a0),band:e=>H(Z(r0,e)),hillshade:.6,sea:{deep:H(i0),shelf:[{reach:7,colour:H(o0,.28)},{reach:3,colour:H(o0,.4)}]},grid:{line:H(X(`#4a6a80`)),lineAlpha:.28,ruler:H(X(`#e9dfc3`),.94),text:H(a0)}}}var c0=[[0,X(`#7fae98`)],[400,X(`#9bc3b4`)],[700,X(`#a3c8d3`)],[1e3,X(`#a9cde2`)],[1300,X(`#bbd9ea`)],[1600,X(`#cfe4f1`)],[1900,X(`#e2eff7`)],[2200,X(`#f3f9fc`)],[2500,X(`#ffffff`)]],l0=X(`#e4ebf2`),u0=X(`#2f5f98`),d0=X(`#13294a`);function f0(e){return{dark:!1,font:e,land:H(Z(c0,0)),water:H(X(`#2672ad`)),waterLabel:H(X(`#0c4a80`)),glacier:H(X(`#a4dcf2`)),outline:H(X(`#1d3557`)),province:H(X(`#2c4a73`)),district:H(X(`#42618a`)),municipality:H(X(`#56749a`)),label:H(d0),labelMuted:H(X(`#33496b`)),halo:H(X(`#f6fafd`),.82),accent:H(X(`#991059`)),accentFill:H(X(`#ffdcea`),.5),motorway:H(X(`#d81f3a`)),motorwayCasing:H(X(`#7c1024`)),road:H(X(`#e8637a`)),roadCasing:H(X(`#a83248`)),shield:H(X(`#1e54a0`)),shieldText:H(Q),mainShield:H(Q),mainShieldText:H(d0),band:e=>H(Z(c0,e)),hillshade:.75,shadow:u0,sea:{deep:H(l0),shelf:[{reach:14,colour:H(u0,.07)},{reach:8,colour:H(u0,.1)},{reach:3.5,colour:H(u0,.16)}]}}}var p0=[[0,X(`#0a101d`)],[400,X(`#0c1424`)],[700,X(`#0f192c`)],[1e3,X(`#131f36`)],[1300,X(`#182641`)],[1600,X(`#1e2e4c`)],[1900,X(`#263858`)],[2200,X(`#304466`)],[2500,X(`#3d5277`)]],m0=X(`#4d9be6`);function h0(e){return{dark:!0,font:e,land:H(Z(p0,0)),water:H(X(`#1d4672`)),waterLabel:H(X(`#8dbbe8`)),glacier:H(X(`#61779f`)),outline:H(X(`#4f7db5`)),province:H(X(`#4a6493`)),district:H(X(`#3f5580`)),municipality:H(X(`#34476a`)),label:H(X(`#fbf1da`)),labelMuted:H(X(`#b4c2da`)),halo:H(X(`#05080f`),.8),accent:H(X(`#4fe0ff`)),accentFill:H(X(`#4fe0ff`),.14),motorway:H(X(`#a86f2a`)),motorwayCasing:H(X(`#3a2a1a`)),road:H(X(`#7d5c33`)),roadCasing:H(X(`#2a2320`)),shield:H(X(`#1e54a0`)),shieldText:H(Q),mainShield:H(X(`#d9dfea`)),mainShieldText:H(X(`#10182a`)),band:e=>H(Z(p0,e)),hillshade:.4,lights:{core:X(`#fff0cc`),glow:X(`#ffb648`),road:X(`#ff9130`)},sea:{deep:H(X(`#04070d`)),shelf:[{reach:16,colour:H(m0,.05)},{reach:9,colour:H(m0,.08)},{reach:4,colour:H(m0,.13)}]}}}function g0(e,t){switch(e){case`leonida`:return n0(t.font);case`schulatlas`:return s0(t.font);case`winter`:return f0(t.font);case`night`:return h0(t.font);case`default`:return ap(t)}}var _0=c`
-  :host {
-    /* No color-scheme here: Home Assistant sets it on the document from the
-       active theme and the card inherits it. */
-    display: block;
-
-    container-type: inline-size;
-    container-name: austria-map-card;
-
-    --amc-background: var(--ha-card-background, var(--card-background-color, #fff));
-    --amc-text: var(--primary-text-color, #212121);
-    --amc-muted: var(--secondary-text-color, #727272);
-    --amc-accent: var(--austria-map-accent-color, var(--primary-color, #03a9f4));
-    --amc-line: var(--divider-color, rgba(0, 0, 0, 0.12));
-    --amc-pad-x: var(--ha-space-4, 16px);
-    --amc-pad-y: var(--ha-space-3, 12px);
-    --amc-control: 40px;
-  }
-
-  ha-card {
-    /* overflow: hidden keeps a card taller than its cell clipped inside its
-       own bounds instead of painting over its neighbour. */
-    overflow: hidden;
-    display: flex;
-    flex-direction: column;
-    color: var(--amc-text);
-  }
-
-  /* Fill the grid cell the dashboard hands us. A sections view gives the
-     cell WRAPPER a fixed pixel height whenever rows is numeric -- which a
-     user causes just by dragging the row handle -- and styles nothing
-     inside it. :host is display: block, so it is ha-card's containing
-     block: without the host's line, ha-card's 100% computes to auto and the
-     card paints over the card below.
-     Gated on the layout HA sets on the card ("grid" in a sections view and
-     its edit dialog, "panel" in a panel view), as Mushroom and HA's tile
-     card gate it. The add-card picker sets none and centres each preview
-     in a tile as tall as the tallest preview in its row; an ungated 100%
-     resolved against that tile and stretched the card. The pair is guarded
-     by tests/grid-cell.test.ts. */
-  :host([layout="grid"]),
-  :host([layout="panel"]) {
-    block-size: 100%;
-  }
-  :host([layout="grid"]) ha-card,
-  :host([layout="panel"]) ha-card {
-    block-size: 100%;
-  }
-
-  /* Resolves the tokens above for the canvas; never seen. */
-  .probe {
-    position: absolute;
-    inline-size: 0;
-    block-size: 0;
-    overflow: hidden;
-    visibility: hidden;
-  }
-
-  .sr-only {
-    position: absolute;
-    inline-size: 1px;
-    block-size: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-
-  .title {
-    margin: 0;
-    padding: var(--amc-pad-y) var(--amc-pad-x) 0;
-    font-size: var(--ha-font-size-l, 1.143rem);
-    font-weight: var(--ha-font-weight-medium, 500);
-    line-height: 1.3;
-  }
-
-  /* ── The map ─────────────────────────────────────────────────────────
-     The stage takes the map's own proportions where the card's height is
-     free (a masonry view) and whatever is left where it is fixed (a
-     sections cell): flex may stretch or squeeze it. An explicit
-     min-block-size is what lets it go below the height the aspect ratio
-     asks for, and it is not 0 but the height of the four buttons on the
-     map plus their margins: on a card 300 px wide the proportions alone
-     would give 159 px, and the buttons would hang out over the panel
-     below. The buttons are one row now, but a narrow card wraps it, and
-     the layer list opens under it. */
-  .stage {
-    position: relative;
-    flex: 1 1 auto;
-    min-block-size: calc(4 * var(--amc-control) + 3 * var(--ha-space-1, 4px) + var(--ha-space-5, 20px));
-    aspect-ratio: 1000 / 530;
-    margin: var(--ha-space-2, 8px) var(--ha-space-2, 8px) 0;
-    /* The relief canvas sits under the map canvas, inside the stage. */
-    isolation: isolate;
-  }
-  canvas {
-    position: absolute;
-    inset: 0;
-    inline-size: 100%;
-    block-size: 100%;
-    display: block;
-    border-radius: var(--ha-border-radius-md, 8px);
-    cursor: grab;
-    /* On the whole-country view there is nothing to drag, so a vertical
-       swipe scrolls the dashboard and the card never traps the page. */
-    touch-action: pan-y;
-    -webkit-tap-highlight-color: transparent;
-  }
-  /* The tilted map, drawn with WebGL under the canvas that takes the
-     pointer and carries the names. */
-  canvas.relief {
-    z-index: -1;
-    pointer-events: none;
-  }
-  canvas.relief[hidden] {
-    display: none;
-  }
-  canvas.zoomed,
-  canvas.tilted {
-    touch-action: none;
-  }
-  canvas.dragging {
-    cursor: grabbing;
-  }
-  canvas:focus-visible {
-    outline: 2px solid var(--amc-accent);
-    outline-offset: -2px;
-  }
-
-  /* The Leonida theme floods the canvas with a sea no theme colour is sure
-     to stand off from, so its focus ring is two rings, white inside dark:
-     one of them shows on the sea, the land and the ruler alike (WCAG
-     1.4.11). */
-  .theme-leonida canvas:focus-visible {
-    outline-color: #fff;
-  }
-  .theme-leonida:has(canvas.map:focus-visible)::after {
-    content: "";
-    position: absolute;
-    inset: calc(var(--amc-band, 0px) + 2px) 2px 2px;
-    border: 2px solid #0c3a3e;
-    border-radius: calc(var(--ha-border-radius-md, 8px) - 2px);
-    pointer-events: none;
-  }
-
-  /* Schulatlas and Winter are light all over, whatever the dashboard's theme:
-     one ring in their dark ink shows on the page and every height. */
-  .theme-schulatlas canvas:focus-visible {
-    outline-color: #2a211b;
-  }
-  .theme-winter canvas:focus-visible {
-    outline-color: #13294a;
-  }
-  /* Night is dark all over, so its ring is light. */
-  .theme-night canvas:focus-visible {
-    outline-color: #4fe0ff;
-  }
-
-  /* Marks the spot that Enter reads out, while the map has keyboard focus. */
-  .crosshair {
-    position: absolute;
-    inset-inline-start: 50%;
-    inset-block-start: 50%;
-    inline-size: 22px;
-    block-size: 22px;
-    margin: -11px 0 0 -11px;
-    pointer-events: none;
-    display: none;
-    background:
-      linear-gradient(var(--amc-accent), var(--amc-accent)) center / 2px 100% no-repeat,
-      linear-gradient(var(--amc-accent), var(--amc-accent)) center / 100% 2px no-repeat;
-  }
-  canvas:focus-visible ~ .crosshair {
-    display: block;
-  }
-  .theme-leonida .crosshair {
-    --amc-accent: #fff;
-    filter: drop-shadow(0 0 1.5px #0c3a3e);
-  }
-
-  .theme-schulatlas .crosshair {
-    --amc-accent: #2a211b;
-  }
-  .theme-winter .crosshair {
-    --amc-accent: #13294a;
-  }
-  .theme-night .crosshair {
-    --amc-accent: #4fe0ff;
-  }
-
-  /* ── Controls on the map ─────────────────────────────────────────── */
-  /* The compass. Its north half is the red of the Austrian flag, lifted a
-     little on a dark theme so it keeps 3:1 against the dial (WCAG 1.4.11);
-     the needle's shape tells north from south without the colour. */
-  .compass {
-    flex: none;
-    inline-size: var(--amc-control);
-    block-size: var(--amc-control);
-    padding: 0;
-    border: 0;
-    border-radius: 50%;
-    background: none;
-    color: var(--amc-text);
-    cursor: pointer;
-    /* Lets the rose lean back with the tilted map. */
-    perspective: 90px;
-    --amc-north: #c8102e;
-    --amc-north: light-dark(#c8102e, #ff6b6b);
-  }
-  .compass svg {
-    display: block;
-    inline-size: 100%;
-    block-size: 100%;
-    overflow: visible;
-  }
-  .compass-ring {
-    fill: var(--amc-background);
-    stroke: var(--amc-line);
-    stroke-width: 1;
-  }
-  .compass-ticks {
-    stroke: var(--amc-muted);
-    stroke-width: 1.2;
-    stroke-linecap: round;
-  }
-  .compass-north {
-    fill: var(--amc-north);
-  }
-  .compass-south {
-    fill: var(--amc-muted);
-  }
-  .compass-n {
-    fill: var(--amc-north);
-    font-size: 7.5px;
-    font-weight: var(--ha-font-weight-bold, 700);
-    text-anchor: middle;
-    dominant-baseline: central;
-  }
-  .compass:focus-visible {
-    border-radius: 50%;
-  }
-  /* The compass and the buttons, in a row along the top from the left:
-     the empty corner over Bavaria. The row wraps on a card too narrow for
-     it, and the layer list opens under it, however many lines it takes. */
-  .controls {
-    position: absolute;
-    inset-block-start: var(--ha-space-2, 8px);
-    inset-inline-start: var(--ha-space-2, 8px);
-    max-inline-size: calc(100% - var(--ha-space-4, 16px));
-    max-block-size: calc(100% - var(--ha-space-4, 16px));
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: var(--ha-space-2, 8px);
-  }
-  .toolbar {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--ha-space-1, 4px);
-  }
-  .tool,
-  .icon {
-    inline-size: var(--amc-control);
-    block-size: var(--amc-control);
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    padding: 0;
-    border: 1px solid var(--amc-line);
-    border-radius: var(--ha-border-radius-md, 8px);
-    background: var(--amc-background);
-    color: var(--amc-text);
-    cursor: pointer;
-    --mdc-icon-size: 20px;
-  }
-  .tool:disabled {
-    cursor: default;
-    color: var(--disabled-text-color, #9e9e9e);
-  }
-  .tool[aria-expanded="true"] {
-    border-color: var(--amc-accent);
-    color: var(--amc-accent);
-  }
-  .tool-gap {
-    inline-size: var(--ha-space-1, 4px);
-  }
-
-  /* Under the row of buttons; it scrolls in what is left of the stage. */
-  .layers {
-    inline-size: min(260px, 100%);
-    min-block-size: 0;
-    box-sizing: border-box;
-    overflow-y: auto;
-    padding: var(--ha-space-1, 4px);
-    border: 1px solid var(--amc-line);
-    border-radius: var(--ha-border-radius-lg, 12px);
-    background: var(--amc-background);
-    box-shadow: var(--ha-card-box-shadow, 0 2px 8px rgba(0, 0, 0, 0.2));
-  }
-  .layers h3 {
-    margin: 0;
-    padding: var(--ha-space-2, 8px) var(--ha-space-2, 8px) var(--ha-space-1, 4px);
-    font-size: var(--ha-font-size-s, 0.857rem);
-    font-weight: var(--ha-font-weight-medium, 500);
-    color: var(--amc-muted);
-  }
-  .layer {
-    inline-size: 100%;
-    min-block-size: var(--amc-control);
-    display: flex;
-    align-items: center;
-    gap: var(--ha-space-2, 8px);
-    padding: var(--ha-space-1, 4px) var(--ha-space-2, 8px);
-    border: 0;
-    border-radius: var(--ha-border-radius-md, 8px);
-    background: none;
-    color: inherit;
-    font: inherit;
-    text-align: start;
-    cursor: pointer;
-    --mdc-icon-size: 20px;
-  }
-  .layer:hover {
-    background: var(--secondary-background-color, rgba(0, 0, 0, 0.05));
-  }
-  .layer-text {
-    flex: 1;
-    min-inline-size: 0;
-    display: flex;
-    flex-direction: column;
-    line-height: 1.25;
-  }
-  .layer-note {
-    font-size: var(--ha-font-size-s, 0.857rem);
-    color: var(--amc-muted);
-  }
-  /* A switch drawn in CSS: on is told by position and by fill, not by
-     colour alone (WCAG 1.4.1). */
-  .switch {
-    flex: none;
-    inline-size: 34px;
-    block-size: 20px;
-    border-radius: 10px;
-    border: 2px solid var(--amc-muted);
-    box-sizing: border-box;
-    position: relative;
-    transition: background-color 120ms ease, border-color 120ms ease;
-  }
-  .switch::after {
-    content: "";
-    position: absolute;
-    inset-block-start: 2px;
-    inset-inline-start: 2px;
-    inline-size: 12px;
-    block-size: 12px;
-    border-radius: 50%;
-    background: var(--amc-muted);
-    transition: transform 120ms ease, background-color 120ms ease;
-  }
-  .layer[aria-checked="true"] .switch {
-    background: var(--amc-accent);
-    border-color: var(--amc-accent);
-  }
-  .layer[aria-checked="true"] .switch::after {
-    transform: translateX(14px);
-    background: var(--amc-background);
-  }
-  :host(:dir(rtl)) .layer[aria-checked="true"] .switch::after {
-    transform: translateX(-14px);
-  }
-
-  /* ── Messages on the map ─────────────────────────────────────────── */
-  .toast,
-  .notice {
-    position: absolute;
-    inset-inline: var(--ha-space-2, 8px);
-    inset-block-end: var(--ha-space-2, 8px);
-    margin-inline: auto;
-    inline-size: fit-content;
-    max-inline-size: calc(100% - var(--ha-space-4, 16px));
-    padding: var(--ha-space-2, 8px) var(--ha-space-3, 12px);
-    border: 1px solid var(--amc-line);
-    border-radius: var(--ha-border-radius-md, 8px);
-    background: var(--amc-background);
-    font-size: var(--ha-font-size-s, 0.857rem);
-    line-height: 1.35;
-  }
-  .toast {
-    pointer-events: none;
-  }
-  .notice {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: var(--ha-space-2, 8px);
-  }
-  .loading {
-    position: absolute;
-    inset: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: var(--amc-muted);
-    pointer-events: none;
-  }
-
-  .text {
-    min-block-size: var(--amc-control);
-    padding: 0 var(--ha-space-3, 12px);
-    border: 1px solid var(--amc-line);
-    border-radius: var(--ha-border-radius-md, 8px);
-    background: none;
-    color: var(--amc-accent);
-    font: inherit;
-    font-weight: var(--ha-font-weight-medium, 500);
-    cursor: pointer;
-  }
-
-  /* ── What was tapped ─────────────────────────────────────────────── */
-  /* A gazetteer entry. The trail is the address line, the name the
-     headline with the actions beside it, the facts one running line of
-     label and value, and the dates of the data one sentence under them.
-     Two columns: the text, and the actions on the name's row. */
-  .info {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-rows: auto auto;
-    column-gap: var(--ha-space-3, 12px);
-    align-items: start;
-    padding: var(--ha-space-2, 8px) var(--amc-pad-x) 0;
-    min-block-size: var(--amc-control);
-    line-height: 1.4;
-  }
-  .info-trail {
-    grid-column: 1;
-    grid-row: 1;
-  }
-  .info-live {
-    grid-column: 1;
-    grid-row: 2;
-    min-inline-size: 0;
-  }
-  .info-actions {
-    grid-column: 2;
-    grid-row: 2;
-    display: flex;
-    gap: var(--ha-space-1, 4px);
-  }
-  /* Beside the name the action needs no frame of its own. */
-  .info-actions .text {
-    padding: 0 var(--ha-space-2, 8px);
-    border-color: transparent;
-  }
-
-  /* The trail: "Steiermark › Graz(Stadt) › Graz". Every step but the last
-     is a button set like a link: text colour with a hairline underline,
-     the accent on hover and focus; the last, the selection itself, is
-     muted. The separators are drawn, so they are neither copied nor read
-     out. */
-  .info-trail ol {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    font-size: var(--ha-font-size-s, 0.857rem);
-    color: var(--amc-muted);
-  }
-  .info-trail li + li::before {
-    content: "›" / "";
-    margin: 0 var(--ha-space-1, 4px);
-  }
-  .info-trail.list li + li::before {
-    content: "," / "";
-    margin: 0 var(--ha-space-1, 4px) 0 0;
-  }
-  .link {
-    margin: 0;
-    padding: 0;
-    border: 0;
-    background: none;
-    color: var(--amc-text);
-    font: inherit;
-    text-decoration: underline;
-    text-decoration-thickness: 1px;
-    text-decoration-color: var(--amc-muted);
-    text-underline-offset: 3px;
-    cursor: pointer;
-  }
-  .link:hover,
-  .link:focus-visible {
-    color: var(--amc-accent);
-    text-decoration-color: currentColor;
-  }
-
-  /* The name sits on the actions' row, so it takes a control's height and
-     centres its line in it; the kind follows it on the same baseline. */
-  .info-name {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    align-content: center;
-    column-gap: var(--ha-space-2, 8px);
-    min-block-size: var(--amc-control);
-    margin: 0;
-    font-size: var(--ha-font-size-xl, 1.286rem);
-    font-weight: var(--ha-font-weight-medium, 500);
-    line-height: 1.25;
-    overflow-wrap: anywhere;
-  }
-  .info-name:focus-visible {
-    outline: 2px solid var(--amc-accent);
-    outline-offset: 2px;
-    border-radius: 6px;
-  }
-  .info-kind {
-    font-size: var(--ha-font-size-m, 1rem);
-    font-weight: var(--ha-font-weight-normal, 400);
-    color: var(--amc-muted);
-  }
-  .info-idle {
-    display: flex;
-    align-items: center;
-    min-block-size: var(--amc-control);
-    margin: 0;
-    color: var(--amc-muted);
-  }
-
-  /* "Einwohner 6.624   Seehöhe 321 m   Postleitzahl 3150": label, then
-     value, pair by pair along the line, wrapping as the card narrows. */
-  .facts {
-    display: flex;
-    flex-wrap: wrap;
-    column-gap: var(--ha-space-4, 16px);
-    margin: var(--ha-space-1, 4px) 0 0;
-  }
-  .facts div {
-    display: flex;
-    align-items: baseline;
-    gap: var(--ha-space-1, 4px);
-  }
-  .facts dt {
-    font-size: var(--ha-font-size-s, 0.857rem);
-    color: var(--amc-muted);
-  }
-  .facts dd {
-    margin: 0;
-    font-weight: var(--ha-font-weight-medium, 500);
-    font-variant-numeric: tabular-nums;
-  }
-  .info-stand {
-    margin: var(--ha-space-1, 4px) 0 0;
-    font-size: var(--ha-font-size-s, 0.857rem);
-    color: var(--amc-muted);
-  }
-
-  .credit {
-    margin: 0;
-    padding: var(--ha-space-2, 8px) var(--amc-pad-x) var(--amc-pad-y);
-    font-size: var(--ha-font-size-s, 0.857rem);
-    line-height: 1.4;
-    color: var(--amc-muted);
-  }
-  .credit a {
-    color: inherit;
-  }
-
-  /* A fixed-height cell (ha-card.fixed-height, set by the card's
-     _fixedHeight). The stage already gives way down to its button floor;
-     the info panel below grows with a selected place, and without these it
-     pushed the credit, the licence line, out of the cell. The credit keeps
-     its height, the info panel gives way down to one control's height and
-     scrolls past it. The 4 px at its foot is the room the focus ring (2 px
-     at a 2 px offset) of its last buttons needs inside a scroller. */
-  ha-card.fixed-height .info {
-    min-block-size: var(--amc-control);
-    overflow-y: auto;
-    padding-block-end: var(--ha-space-1, 4px);
-  }
-  ha-card.fixed-height .credit {
-    flex-shrink: 0;
-  }
-
-  /* A card too narrow for the row of buttons to fit in the empty corner
-     over Bavaria: the map starts under the row, and the stage grows by as
-     much, so the whole-country view keeps its size and nothing of Austria
-     is covered. Pointer positions are measured on the canvas, so moving it
-     down needs nothing else. Below 340 px the row wraps onto two lines. */
-  @container austria-map-card (inline-size < 760px) {
-    .stage {
-      --amc-band: calc(var(--amc-control) + var(--ha-space-3, 12px));
-      padding-block-start: var(--amc-band);
-      aspect-ratio: auto;
-      block-size: calc((100cqi - 2 * var(--ha-space-2, 8px)) * 530 / 1000 + var(--amc-band));
-    }
-    canvas {
-      inset-block-start: var(--amc-band);
-      block-size: calc(100% - var(--amc-band));
-    }
-    .crosshair {
-      inset-block-start: calc(50% + var(--amc-band) / 2);
-    }
-  }
-  @container austria-map-card (inline-size < 340px) {
-    .stage {
-      --amc-band: calc(2 * var(--amc-control) + var(--ha-space-1, 4px) + var(--ha-space-3, 12px));
-    }
-  }
-
-  @container austria-map-card (inline-size < 360px) {
-    .info {
-      grid-template-columns: minmax(0, 1fr);
-    }
-    .info-actions {
-      grid-column: 1;
-      grid-row: 3;
-      justify-self: end;
-    }
-  }
-
-  /* ── Accessibility primitives ───────────────────────────────────── */
-  a:focus-visible,
-  button:focus-visible {
-    outline: 2px solid var(--amc-accent);
-    outline-offset: 2px;
-    border-radius: 6px;
-  }
-  @media (forced-colors: active) {
-    a:focus-visible,
-    button:focus-visible,
-    canvas:focus-visible {
-      outline-color: CanvasText;
-    }
-    .layer[aria-checked="true"] .switch {
-      background: Highlight;
-      border-color: Highlight;
-    }
-    .crosshair {
-      forced-color-adjust: none;
-    }
-    .compass-ring {
-      fill: Canvas;
-      stroke: CanvasText;
-    }
-    .compass-north,
-    .compass-n {
-      fill: Highlight;
-    }
-    .compass-south {
-      fill: CanvasText;
-    }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    *,
-    *::before,
-    *::after {
-      animation-duration: 0.01ms !important;
-      animation-iteration-count: 1 !important;
-      transition-duration: 0.01ms !important;
-      scroll-behavior: auto !important;
-    }
-  }
-`;console.info(`%c AUSTRIA-MAP-CARD %c ${lr} `,`color:#fff;background:#c8102e;font-weight:600`,`color:#c8102e;background:#fff`);var ev=28,tv=14,nv=1800,rv=`https://creativecommons.org/licenses/by/4.0/`,iv=3072,av=[`terrain`,`glaciers`],ov=[`lakes`],sv=450,cv=.75,lv=()=>typeof WebGL2RenderingContext<`u`,uv,dv=()=>uv??={columns:P,rows:530,metres:new Float32Array(P*530),peak:0},$=class extends gt{constructor(...e){super(...e),this._config=or({type:`custom:${ur}`}),this._layers=new Set(this._config.layers),this._selection=null,this._layersOpen=!1,this._toast=!1,this._nothingHere=!1,this._orientation=hu,this._canTilt=lv(),this._device=null,this._camera=null,this._loader=il({base:import.meta.url,version:`${lr}-5bdca516`}),this._gesture=new ef,this._raf=0,this._hassKey=``,this._paletteKey=``,this._viewKey=``,this._locationKey=``,this._watch=null,this._gl=null,this._tiltRaf=0,this._turning=!1,this._frame=()=>{this._raf=0,this._drawNow()},this._onData=()=>{this.requestUpdate(),this._requestDraw()},this._onPointerDown=e=>{let t=e.currentTarget;t.setPointerCapture?.(e.pointerId),this._stopTilt(),this._turning=this._canTilt&&(e.button===2||e.shiftKey),this._gesture.down(e.pointerId,...this._local(e)),t.classList.add(`dragging`)},this._onPointerMove=e=>{let t=this._renderer?.size;if(!this._camera||!t)return;if(this._canTilt){let n={camera:this._camera,orientation:this._orientation},r=this._gesture.movePose(e.pointerId,...this._local(e),n,t,this._turning);r!==null&&(r.camera!==n.camera||r.orientation!==n.orientation)&&this._setPose(r);return}let n=this._gesture.move(e.pointerId,...this._local(e),this._camera,t);n!==null&&n!==this._camera&&this._setCamera(n)},this._onContextMenu=e=>{this._canTilt&&e.preventDefault()},this._onPointerUp=e=>{let[t,n]=this._local(e),r=this._gesture.up(e.pointerId,e.type!==`pointerup`,performance.now());this._gesture.active||e.currentTarget.classList.remove(`dragging`);let i=this._renderer;if(i&&this._camera){if(r===`double-tap`&&!this._flat){let e=new cd(this._camera,this._orientation,i.size,this._loader.store.relief).pick(t,n,this._loader.store.relief),r=e===null?this._camera:{...this._camera,x:e[0],y:e[1]};this._setCamera(ud(r,i.size,B*B))}else r===`double-tap`?this._setCamera(io(this._camera,i.size,t,n,B*B)):r===`tap`&&this._select(i.hit(this._state(this._camera),t,n))}},this._wheel={handleEvent:e=>{if(!(e.ctrlKey||e.metaKey)){this._toast=!0,clearTimeout(this._toastTimer),this._toastTimer=setTimeout(()=>this._toast=!1,nv);return}e.preventDefault();let t=this._renderer?.size;this._camera&&t&&(this._flat?this._setCamera(io(this._camera,t,...this._local(e),sf(e.deltaY))):this._setCamera(ud(this._camera,t,sf(e.deltaY))))},passive:!1},this._onKeyDown=e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;let t=of(e.key,e.shiftKey,this._canTilt),n=this._renderer;if(!t||!n||!this._camera)return;e.preventDefault();let r=n.size;if(t.kind===`pan`)this._setCamera(this._flat?ao(this._camera,r,t.dx,t.dy):ld(this._camera,this._orientation,r,t.dx,t.dy));else if(t.kind===`orient`)this._orientBy(t.pitch,t.bearing);else if(t.kind===`zoom`)this._zoomBy(t.factor);else if(t.kind===`reset`)this._resetView();else{this._drawNow();let e=n.hit(this._state(this._camera),r.width/2,r.height/2);this._select(e),this._nothingHere=e===null}},this._zoomToSelection=()=>{let e=this._renderer;if(!e||this._selection===null)return;let t=e.boxOf(this._selection);t&&this._setCamera(eo(t,e.size,ev))},this._onDocumentPointer=e=>{this._layersOpen&&(e.composedPath().some(e=>e instanceof HTMLElement&&(e.classList.contains(`layers`)||e.classList.contains(`layers-button`)))||this._closeLayers(!1))},this._onLayersKeyDown=e=>{e.key===`Escape`&&(e.stopPropagation(),this._closeLayers(!0))}}static{this.styles=_0}setConfig(e){let t=or(e),n=this._config;this._config=t,t.layers.join()!==n.layers.join()&&(this._layers=new Set(t.layers)),t.view!==n.view&&(this._camera=this._openingCamera()),t.theme!==n.theme&&this._refreshPalette(!1),t.show_layer_control||(this._layersOpen=!1),this.isConnected&&this._syncDeviceWatch(),this._requestDraw()}getCardSize(){return 8}getGridOptions(){return{columns:12,rows:7,min_columns:6,min_rows:7}}static getStubConfig(){return{}}static getConfigElement(){return document.createElement(`${ur}-editor`)}connectedCallback(){super.connectedCallback(),this._unsubscribe=this._loader.subscribe(this._onData),document.addEventListener(`pointerdown`,this._onDocumentPointer,!0),this._syncDeviceWatch(),this._renderer&&(this._observe(),this.updateComplete.then(()=>this._refreshPalette(!0)))}disconnectedCallback(){super.disconnectedCallback(),this._unsubscribe?.(),document.removeEventListener(`pointerdown`,this._onDocumentPointer,!0),this._resizeObserver?.disconnect(),cancelAnimationFrame(this._raf),this._raf=0,clearTimeout(this._toastTimer),this._gesture.reset(),this._stopDeviceWatch(),cancelAnimationFrame(this._tiltRaf),this._tiltRaf=0}shouldUpdate(e){return e.size===1&&e.has(`hass`)?this._hassFingerprint()!==this._hassKey||this._currentLocationKey()!==this._locationKey:!0}firstUpdated(){let e=this._canvas;if(e){try{this._renderer=new d1(e,this._loader.store,()=>new Path2D)}catch(e){console.error(`[austria-map-card] no canvas to draw on`,e);return}this._observe(),this._loader.request([`base`])}}updated(e){let t=e.has(`hass`)&&this._hassFingerprint()!==this._hassKey;e.has(`hass`)&&(this._hassKey=this._hassFingerprint()),this._refreshPalette(!1),t&&requestAnimationFrame(()=>this._refreshPalette(!0));let n=this._currentLocationKey();n!==this._locationKey&&(this._locationKey=n,this._requestDraw())}_observe(){let e=this._stage;e&&(this._resizeObserver?.disconnect(),this._resizeObserver=new ResizeObserver(e=>this._onResize(e[0]?.contentRect)),this._resizeObserver.observe(e))}_onResize(e){let t=this._renderer;if(!e||!t)return;let n={width:Math.floor(e.width),height:Math.floor(e.height)};if(n.width<=0||n.height<=0)return;let r=t.size;(n.width!==r.width||n.height!==r.height)&&(t.resize(n.width,n.height,window.devicePixelRatio),this._gl&&this._reliefCanvas&&this._gl.resize(this._reliefCanvas,n.width,n.height,window.devicePixelRatio),t.hasPalette||this._refreshPalette(!0),this._camera=this._camera!==null&&r.width>0?oo(this._camera,r,n):this._openingCamera(),this._drawNow())}_isDark(){return this.hass?.themes?.darkMode??window.matchMedia(`(prefers-color-scheme: dark)`).matches}_hassFingerprint(){let e=this.hass;return[gi(e),e?.themes?.darkMode,e?.themes?.theme,e?.selectedTheme?.theme].join(`|`)}_refreshPalette(e){let t=this._renderer,n=this._probe;if(!t||!n)return;let r=`${this._hassFingerprint()}|${this._config.theme}`;if(!e&&r===this._paletteKey&&t.hasPalette)return;let i=sp(n,this._isDark());i===null?this._paletteKey=``:(this._paletteKey=r,this._palette=g0(this._config.theme,i),t.setPalette(this._palette),this._requestDraw())}_currentLocationKey(){let e=this._config;return e.show_location?mu(this.hass,e.location,this._device):``}_here(){let e=this._config;if(!e.show_location)return null;let t=pu(this.hass,e.location,this._device);return t===null?null:pa(t.latitude,t.longitude)}_syncDeviceWatch(){if(!(this._config.show_location&&this._config.location===`device`)){this._stopDeviceWatch();return}let e=typeof navigator>`u`?void 0:navigator.geolocation;this._watch===null&&e!==void 0&&(this._watch=e.watchPosition(e=>this._device={latitude:e.coords.latitude,longitude:e.coords.longitude},e=>console.warn(`[austria-map-card] no device position:`,e.message),{maximumAge:6e4,timeout:3e4}))}_stopDeviceWatch(){this._watch!==null&&(navigator.geolocation?.clearWatch(this._watch),this._watch=null)}_goHere(){let e=this._here(),t=this._renderer?.size;if(e===null||!t)return;let[n,r]=e;this._setCamera(eo([n-tv,r-tv,n+tv,r+tv],t,0))}_openingCamera(){let e=this._renderer?.size;if(!e||e.width===0)return null;let t=this._config.view;if(t===`austria`)return _a(e);let n=this._loader.store.overview;return n===void 0?null:eo(n.index.box(dn.indexOf(t)),e,16)}_setCamera(e){this._camera=e,this._requestDraw()}_zoomBy(e){let t=this._renderer?.size;this._camera&&t&&(this._flat?this._setCamera(io(this._camera,t,t.width/2,t.height/2,e)):this._setCamera(ud(this._camera,t,e)))}_resetView(){let e=this._openingCamera();this._stopTilt(),this._orientation=hu,e&&this._setCamera(e)}get _flat(){return rd(this._orientation)||!this._canTilt}_relief(){if(this._gl!==null||!this._canTilt)return this._gl;let e=this._reliefCanvas,t=this._renderer?.size;return!e||!t?null:(this._gl=nm.create(e),this._gl===null?(this._canTilt=!1,this._orientation=hu,null):(this._gl.resize(e,t.width,t.height,window.devicePixelRatio),this._gl))}_setPose(e){let t=this._renderer?.size;if(!t)return;let{orientation:n}=e;n.pitch===0&&Math.abs(n.bearing)<.05&&(n=hu),this._orientation=n,this._setCamera(rd(n)?ga(e.camera,t):dd(e.camera,t))}_orientBy(e,t){this._camera&&this._canTilt&&(this._stopTilt(),this._setPose({camera:this._camera,orientation:ad(this._orientation,e,t)}))}_stopTilt(){cancelAnimationFrame(this._tiltRaf),this._tiltRaf=0}_tiltTo(e){this._stopTilt();let t=this._orientation,n=id(e.bearing-t.bearing);if(window.matchMedia?.(`(prefers-reduced-motion: reduce)`).matches){this._camera&&this._setPose({camera:this._camera,orientation:e});return}let r=performance.now(),i=a=>{let o=Math.min(1,(a-r)/sv),s=o<.5?2*o*o:1-(-2*o+2)**2/2,c=this._camera;c&&(this._setPose({camera:c,orientation:o>=1?e:{pitch:t.pitch+(e.pitch-t.pitch)*s,bearing:id(t.bearing+n*s)}}),this._tiltRaf=o<1?requestAnimationFrame(i):0)};this._tiltRaf=requestAnimationFrame(i)}_toggleTilt(){this._tiltTo(this._orientation.pitch>0?hu:{pitch:ed,bearing:this._orientation.bearing})}_faceNorth(){this._tiltTo({pitch:this._orientation.pitch,bearing:0})}_drapeLayers(){return new Set(av.filter(e=>this._layers.has(e)))}_updateDrape(e){let t=this._palette;if(t===void 0)return;if(this._drape===void 0){let e=document.createElement(`canvas`);this._drape={canvas:e,renderer:new d1(e,this._loader.store,()=>new Path2D),key:``},this._drape.renderer.resize(iv,Math.round(iv*530/P),1,iv)}let n=this._drape,r=this._drapeLayers(),i=this._selection?.kind===`city`||this._selection?.kind===`peak`?null:this._selection,a=t.lights!==void 0&&this._layers.has(`cities`),o=[this._loader.store.revision,[...r].join(),a,this._paletteKey,JSON.stringify(i)].join(`|`);o!==n.key&&(n.key=o,n.renderer.setPalette(t),n.renderer.draw({camera:{x:P/2,y:265,k:iv/P},layers:r,showLabels:!1,selection:i,here:null,fillsOnly:!0,lights:a}),e.setDrape(n.canvas,o))}_state(e){return{camera:e,layers:this._layers,showLabels:this._config.show_labels,selection:this._selection,here:this._here()}}_requestDraw(){!this._raf&&this.isConnected&&(this._raf=requestAnimationFrame(this._frame))}_drawNow(){let e=this._renderer;if(!e)return;this._camera??=this._openingCamera();let t=this._camera??_a(e.size);this._loader.request(cu(this._layers,t.k)),this._palette?.hillshade!==void 0&&this._layers.has(`terrain`)&&this._loader.request([`relief`]),this._palette?.lights!==void 0&&this._layers.has(`cities`)&&this._loader.request([`lights`]);let n=this._flat?null:this._relief();if(n===null||n.lost)this._reliefCanvas&&(this._reliefCanvas.hidden=!0),n?.lost&&(this._canTilt=!1,this._orientation=hu),e.draw(this._state(t));else{this._reliefCanvas&&(this._reliefCanvas.hidden=!1);let r=/* @__PURE__ */ new Set([...this._drapeLayers(),...ov.filter(e=>this._layers.has(e))]);this._loader.request([`relief`,...cu(r,iv/P)]);let i=this._loader.store;n.setRelief(i.relief??dv()),this._updateDrape(n);let a=new cd(t,this._orientation,e.size,i.relief);n.draw(a,this._palette?mm(i,this._layers,t.k,this._selection,this._palette):[],this._palette?gm(i,this._layers,this._palette):[],this._palette?.sea?df(this._palette.sea.deep):null,this._palette?.shadow),e.drawTilted(this._state(t),a)}this._syncView(t,e.size)}_syncView(e,t){let n=ha(e,t),r=[n<=1.0001,n>=39.9999,...su.map(t=>e.k>=t.minScale)].join();r!==this._viewKey&&(this._viewKey=r,this.requestUpdate())}_local(e){let t=e.currentTarget.getBoundingClientRect();return[e.clientX-t.left,e.clientY-t.top]}_select(e){this._selection=e,this._nothingHere=!1,e?.kind===`city`&&this._loader.request([`borders`]),e?.kind===`peak`&&this._loader.request([`borders`,`gemeinden`]),this._requestDraw()}_toggleLayer(e){let t=new Set(this._layers);t.delete(e)||t.add(e),this._layers=t,this._requestDraw()}_layerNote(e){if(!this._layers.has(e.id))return null;let t=this._camera?.k??0;if(t<e.minScale)return`zoom`;let n=[`base`,...e.chunks(t)].map(e=>this._loader.state(e));return n.includes(`failed`)||n.includes(`outdated`)?`failed`:n.includes(`loading`)?`loading`:null}_closeLayers(e){this._layersOpen&&(this._layersOpen=!1,e&&this._layersButton?.focus())}_t(e,t){return hi(e,gi(this.hass),t)}get _fixedHeight(){let e=this._config.grid_options?.rows??this.getGridOptions().rows;return this.layout===`grid`&&typeof e==`number`}render(){let e=this._config,t=this._loader.state(`base`)===`ready`,n=this._renderer?.size,r=this._camera&&n?ha(this._camera,n):1;return k`
+${n}`,a=c_.get(i);return a===void 0&&(c_.size>6e3&&c_.clear(),e.font=t,a=e.measureText(n).width,c_.set(i,a)),a}var u_=/* @__PURE__ */ new WeakMap;function d_(e){let t=u_.get(e);if(t===void 0){t=[];for(let n=0;n<e.count;n+=1)eu(e,n)<=1&&t.push(n);u_.set(e,t)}return t}var f_=/* @__PURE__ */ new WeakMap;function p_(e){let t=f_.get(e);if(t===void 0){let{xy:n,start:r}=e.lines,i=e=>{let t=0;for(let i=r[e]+1;i<r[e+1];i+=1)t+=Math.hypot(n[i*2]-n[i*2-2],n[i*2+1]-n[i*2-1]);return t},a=Array.from({length:e.lines.count},(e,t)=>i(t));t=lg(a.map((e,t)=>t),(e,t)=>a[t]-a[e]||e-t),f_.set(e,t)}return t}var m_=/* @__PURE__ */ new WeakMap;function h_(e){let t=m_.get(e);if(t===void 0){let n=t=>Math.hypot(e.labelBoxes[t*4+2]-e.labelBoxes[t*4],e.labelBoxes[t*4+3]-e.labelBoxes[t*4+1]);t=lg(Array.from({length:e.labels.count},(e,t)=>t),(t,r)=>e.labelOrder[r]-e.labelOrder[t]||n(r)-n(t)||t-r),m_.set(e,t)}return t}var g_=/* @__PURE__ */ new WeakMap;function __(e){let t=g_.get(e);if(t===void 0){t=new Float32Array(e.names.length*4);for(let n=0;n<e.names.length;n+=1)t.set([1/0,1/0,-1/0,-1/0],n*4);e.lake.forEach((n,r)=>{let i=n*4,a=r*4,o=t;o[i]=Math.min(o[i],e.boxes[a]),o[i+1]=Math.min(o[i+1],e.boxes[a+1]),o[i+2]=Math.max(o[i+2],e.boxes[a+2]),o[i+3]=Math.max(o[i+3],e.boxes[a+3])}),g_.set(e,t)}return t}function e1(e){let{ctx:t,store:n,palette:r,camera:i,size:a,box:o,layers:s,showLabels:c,selection:l}=e,u=i.k,d=r.font,f=new gh(e.bounds??{x:0,y:0,w:a.width,h:a.height},3),p=[],m=e.project??((e,t)=>to(i,a,e,t)),h=(e,t)=>{if(e<o[0]||e>o[2]||t<o[1]||t>o[3])return null;let n=m(e,t);return n!==null&&n[0]>=0&&n[0]<=a.width&&n[1]>=0&&n[1]<=a.height?n:null};t.textBaseline=`middle`,t.lineJoin=`round`;let g=(e,n,i,a,o,s)=>{t.font=n,t.textAlign=s,t.lineWidth=3,t.strokeStyle=r.halo,t.strokeText(e,a,o),t.fillStyle=i,t.fillText(e,a,o)},_=s.has(`cities`)?n.places:void 0,v=/* @__PURE__ */ new Set,y=_?.facts.find(e=>e.key===`municipality_population`)?.values,b=/* @__PURE__ */ new Set,x=(e,n)=>{if(_===void 0||v.has(e))return!1;let i=_.at[e*2],a=_.at[e*2+1],o=h(i,a);if(o===null)return!1;let[s,l]=o,m=s_[eu(_,e)],x=`${m.font} ${d}`,S={x:s-m.radius-1,y:l-m.radius-1,w:m.radius*2+2,h:m.radius*2+2},C=null,w=eu(_,e)<=1&&u<q.shortNamesBelow?dg(_.names[e]):_.names[e];if(c){let e=_h(s,l,m.radius,l_(t,x,w),m.size+2);if(f.fits([S])){let t=f.placeFirst(e);if(t>=0)C=e[t];else if(!n)return!1}else if(!n)return!1}else if(!n&&!f.fits([S]))return!1;return f.take([S]),v.add(e),t.beginPath(),t.arc(s,l,m.radius+1.2,0,Math.PI*2),t.fillStyle=r.halo,t.fill(),t.beginPath(),t.arc(s,l,m.radius,0,Math.PI*2),t.fillStyle=r.label,t.fill(),m.ringed&&(t.beginPath(),t.arc(s,l,m.radius*.42,0,Math.PI*2),t.fillStyle=r.land,t.fill()),C!==null&&(g(w,x,r.label,C.x,C.y+C.h/2,`left`),y?.[e]>0&&b.add(_.municipality[e])),p.push({kind:`city`,row:e,x:s,y:l,radius:m.radius,label:C}),!0};if(_!==void 0){l?.kind===`city`&&x(l.row,!0);for(let e of d_(_))x(e,!0)}let S=(e,n,r,i,a,o,s,c)=>{let l=s>0&&`letterSpacing`in t;l&&(t.letterSpacing=`${s}px`);let p=`${r} ${d}`;for(let r=0;r<e.count;r+=1){if(c?.has(r))continue;let d=e.at[r*2],m=e.at[r*2+1],_=h(d,m);if(_===null)continue;let v=o?e.names[r].toUpperCase():e.names[r],y=l_(t,p,v,l?`spaced ${s}`:``);if(n!==void 0){let[e,,t]=n.box(r);if((t-e)*u<y*.7)continue}let[b,x]=_,S=[0,-1.3,1.3,-2.6,2.6].map(e=>e*(i+2)),C=f.placeFirst(S.map(e=>eg(b,x+e,y,i+2)));C<0||g(v,p,a,b,x+S[C],`center`)}l&&(t.letterSpacing=`0px`)};if(c&&s.has(`provinces`)&&u<q.provincesBelow&&n.overview!==void 0&&S(n.overview.provinces,void 0,`600 11px`,11,r.labelMuted,!0,1.2),_!==void 0){let e=function(e){return e<.75?4e4:e<1.2?25e3:e<2?12e3:e<3.5?5e3:e<6?2e3:e<10?800:0}(u);for(let t=0;t<_.count&&p.length<fg&&!(_.rank[t]<e);t+=1)x(t,!1)}let C=`700 10px ${d}`;for(let e of[`motorway`,`main`]){let i=s.has(_o[e])?es(n,e):void 0,o=mg[e];if(!c||i===void 0||u<o.from)continue;let l=e===`motorway`?r.shield:r.mainShield,d=e===`motorway`?r.shieldText:r.mainShieldText,p=[],{xy:h,start:g}=i.lines;for(let n of p_(i)){if(p.length>=o.most)break;let s=i.refs[i.route[n]],c=[];for(let e=g[n];e<g[n+1];e+=1){let t=m(h[e*2],h[e*2+1]);t!==null&&c.push(t[0],t[1])}if(c.length<4)continue;let u=tg(c),_=u.along[u.along.length-1],v=e===`motorway`&&r.motorwaySign===!0&&s.startsWith(`A`),y=Math.max(l_(t,C,s)+8,v?24:0),b=v?gg:hg;for(let n=_g/2;n<_&&p.length<o.most;n+=_g){let[i,o]=ng(u,n);if(i<0||o<0||i>a.width||o>a.height||p.some(e=>e.ref===s&&Math.hypot(e.x-i,e.y-o)<e_))continue;let c=eg(i,o,y,b);f.place([c])&&(p.push({ref:s,x:i,y:o}),t.beginPath(),t.roundRect(c.x,c.y,c.w,c.h,v?4:3),t.lineWidth=2,t.strokeStyle=v||e!==`motorway`?d:r.halo,t.stroke(),t.fillStyle=l,t.fill(),v&&cg(t,i-8,c.y+3.5,d,l),t.font=C,t.textAlign=`center`,t.fillStyle=d,t.fillText(s,i,v?c.y+3.5+11+8:o+.5))}}}let w=s.has(`peaks`)?n.peaks:void 0;if(w!==void 0){let e=`italic 500 11px ${d}`,n=`400 10px ${d}`,i=(i,a)=>{let o=h(w.at[i*2],w.at[i*2+1]);if(o===null)return!1;let[s,l]=o,u={x:s-J-1,y:l-J-1,w:11,h:10},d=w.names[i],m=`${w.height[i]}`,_=l_(t,e,d),v=_+4+l_(t,n,m),y=null;if(!f.fits([u])&&!a)return!1;if(c){let e=_h(s,l,J,v,13),t=f.placeFirst(e);if(t>=0)y=e[t];else if(!a)return!1}if(f.take([u]),t.beginPath(),t.moveTo(s,l-J),t.lineTo(s+J,l+J*.75),t.lineTo(s-J,l+J*.75),t.closePath(),t.lineWidth=2,t.strokeStyle=r.halo,t.stroke(),t.fillStyle=r.label,t.fill(),y!==null){let t=y.y+y.h/2;g(d,e,r.label,y.x,t,`left`),g(m,n,r.labelMuted,y.x+_+4,t,`left`)}return p.push({kind:`peak`,row:i,x:s,y:l,radius:J,label:y}),!0};l?.kind===`peak`&&i(l.row,!0);let a=0;for(let e=0;e<w.count&&a<pg&&!(w.isolation[e]/10*(w.major[e]>0?2:1)*u<t_);e+=1)(l?.kind!==`peak`||l.row!==e)&&i(e,!1)&&(a+=1)}if(c&&s.has(`rivers`)&&n.overview!==void 0){let e=nu(n,u),i=[n.overview.rivers];e?.set===`detail`&&i.push(e.rivers);let s={x:6,y:6,w:a.width-12,h:a.height-12},c=[],l=function(e){return e<q.riverSweep[0]?2:+(e<q.riverSweep[1])}(u),p=0;for(let e of i)for(let i of h_(e)){if(p>=n_)break;let a=e.labelOrder[i];if(u<(q.rivers[a]??1/0)||e===n.overview.rivers&&e.labelLevel[i]!==l)continue;let h=i*4,g=e.labelBoxes;if(g[h]>o[2]||g[h+2]<o[0]||g[h+1]>o[3]||g[h+3]<o[1])continue;let _=e.labels.start[i],v=e.labels.start[i+1],y=new Float32Array((v-_)*2),b=!0;for(let t=_;t<v&&b;t+=1){let n=m(e.labels.xy[t*2],e.labels.xy[t*2+1]);n===null?b=!1:(y[(t-_)*2]=n[0],y[(t-_)*2+1]=n[1])}if(!b)continue;let x=tg(y),S=rg(x,s);if(S===null)continue;let C=e.labelName[i],w=ug(e.names[C]),T=a>=7?12:11,E=`italic 400 ${T}px ${d}`,D=Array.from(w),ee=D.map(e=>l_(t,E,e)),te=1.2,ne=ee.reduce((e,t)=>e+t,0)+te*(D.length-1),O=(S[1]-S[0]-ne)/2-8;if(O<0)continue;let re=(S[0]+S[1])/2,ie=null;for(let t of[0,-.45,.45,-.9,.9]){let n=og(x,re+t*O,D,ee,te),r=n?.[Math.floor(n.length/2)];if(n!==null&&r!==void 0&&!c.some(t=>t.set===e&&t.name===C&&Math.hypot(t.x-r.x,t.y-r.y)<o_)&&f.place(sg(n,T))){ie=n,c.push({name:C,set:e,x:r.x,y:r.y});break}}if(ie!==null){t.font=E,t.textAlign=`center`,t.lineWidth=3,t.strokeStyle=r.halo,t.fillStyle=r.waterLabel;for(let e of[`halo`,`ink`])for(let n of ie)t.save(),t.translate(n.x,n.y),t.rotate(n.angle),e===`halo`?t.strokeText(n.char,0,0):t.fillText(n.char,0,0),t.restore();p+=1}}}let T=(e,n,i,a)=>{let o=h(e,n);if(o===null)return!1;let[s,c]=o,l=`italic 400 ${a}px ${d}`,u=l_(t,l,i),p=[0,-1.2,1.2].map(e=>e*(a+2)),m=f.placeFirst(p.map(e=>eg(s,c+e,u,a+2)));return m<0?!1:(g(i,l,r.waterLabel,s,c+p[m],`center`),!0)},E=s.has(`lakes`)?n.lakes:void 0;if(c&&E!==void 0){let e=__(E),t=0;for(let n=0;n<E.names.length&&t<i_;n+=1){let r=E.names[n];if(r===``)continue;let i=n*4;Math.max(e[i+2]-e[i],e[i+3]-e[i+1])*u<r_||T(E.at[n*2],E.at[n*2+1],r,11)&&(t+=1)}}let D=s.has(`glaciers`)?n.glaciers:void 0;if(c&&D!==void 0){let e=0;for(let t=0;t<D.names.length&&e<a_;t+=1){let n=D.size[t];if(u<(q.glaciers[n]??1/0))break;let r=D.names[t];T(D.at[t*2],D.at[t*2+1],r,10.5)&&(e+=1)}}if(c&&n.detail!==void 0){s.has(`districts`)&&u>=q.districtsFrom&&S(n.detail.districts,n.detail.districtIndex,`500 9.5px`,9.5,r.labelMuted,!0,.7);let e=n.municipalityIndex;s.has(`municipalities`)&&u>=q.municipalitiesFrom&&e!==void 0&&S(n.detail.municipalities,e,`400 10px`,10,r.labelMuted,!1,0,b)}return p}var t1=2.5;function n1(e,t,n=[0,0,0]){let{columns:r,rows:i,metres:a}=e,o=new Uint8ClampedArray(r*i*4),[s,c,l]=gp,u=t1/585*.5;for(let e=0;e<i;e+=1){let d=Math.max(e-1,0)*r,f=Math.min(e+1,i-1)*r,p=e*r;for(let e=0;e<r;e+=1){let i=(a[p+Math.max(e-1,0)]-a[p+Math.min(e+1,r-1)])*u,m=(a[d+e]-a[f+e])*u,h=t*((i*s+m*c+l)/Math.sqrt(i*i+m*m+1)-l),g=(p+e)*4;h>0?o.fill(255,g,g+3):h<0&&o.set(n,g),o[g+3]=Math.abs(h)*255}}return o}var r1=30,i1=20;function a1(e,t,n,r){let i=r1/i1;e.save(),e.translate(t-12*i,n-22*i),e.scale(i,i),e.beginPath(),e.moveTo(12,22),e.bezierCurveTo(12,22,5,14.25,5,9),e.arc(12,9,7,Math.PI,Math.PI*2),e.bezierCurveTo(19,14.25,12,22,12,22),e.closePath(),e.lineJoin=`round`,e.lineWidth=3/i,e.strokeStyle=r.land,e.stroke(),e.fillStyle=r.accent,e.fill(),e.beginPath(),e.arc(12,9,2.5,0,Math.PI*2),e.fillStyle=r.land,e.fill(),e.restore()}var o1=(e,t)=>Object.assign(document.createElement(`canvas`),{width:e,height:t}),s1=150,c1=2,l1=12,u1=7,Y=14,d1=class{constructor(e,t,n,r=o1){this.width=0,this.height=0,this.dpr=1,this.cities=[],this.tilted=null;let i=e.getContext(`2d`);if(i===null)throw Error(`no 2D context`);this.canvas=e,this.ctx=i,this.store=t,this.shapes=new co(n),this.createCanvas=r}get hasPalette(){return this.palette!==void 0}setPalette(e){this.palette=e}get size(){return{width:this.width,height:this.height}}resize(e,t,n,r=2400){let i=Math.min(n||1,2,r/Math.max(e,1));this.width=e,this.height=t,this.dpr=i,this.canvas.width=Math.max(1,Math.round(e*i)),this.canvas.height=Math.max(1,Math.round(t*i))}draw(e){let{ctx:t,store:n,palette:r,dpr:i}=this;t.setTransform(1,0,0,1,0,0),t.clearRect(0,0,this.canvas.width,this.canvas.height),this.cities=[],this.tilted=null;let a=n.overview;if(r===void 0||a===void 0||this.width===0)return;let{camera:o,layers:s}=e,c=this.size,l=o.k,u=lu(n,s,l),d={ctx:t,store:n,palette:r,shapes:this.shapes,camera:o,size:c,scale:l,box:ro(o,c),fine:u},f=(e,t)=>s.has(e)&&l>=t,p=e.fillsOnly===!0?void 0:r.sea,m=e.fillsOnly===!0?void 0:r.grid;p!==void 0&&(t.fillStyle=p.deep,t.fillRect(0,0,this.canvas.width,this.canvas.height)),t.setTransform(i*l,0,0,i*l,i*(c.width/2-o.x*l),i*(c.height/2-o.y*l));let h=u&&n.detail!==void 0?this.shapes.get(`country:fine`,e=>fo(e,n.detail.country)):this.shapes.get(`country:coarse`,e=>fo(e,a.country));p!==void 0&&this.shallows(p,l),t.fillStyle=r.land,t.fill(h,`evenodd`),t.save(),t.clip(h,`evenodd`);let g=e.fillsOnly!==!0&&s.has(`terrain`);for(let e of su)e.id===`lakes`&&g&&this.shadeSlopes(r,l),e.clipped&&f(e.id,e.minScale)&&e.draw(d);if((e.lights??s.has(`cities`))&&this.lightTowns(r,d.box,l),t.restore(),e.fillsOnly!==!0){for(let e of su)!e.clipped&&f(e.id,e.minScale)&&e.draw(d);cl(d,0)}e.selection!==null&&this.highlight(d,e.selection,e.fillsOnly!==!0),t.setTransform(i,0,0,i,0,0),m!==void 0&&sm(t,o,c,d.box,m),this.cities=e1({ctx:t,store:n,palette:r,camera:o,size:c,box:d.box,layers:s,showLabels:e.showLabels,selection:e.selection,...m===void 0?{}:{bounds:lm(c)}}),this.ringSelected(e.selection,r),m!==void 0&&cm(t,o,c,d.box,m,r.font),e.here!==null&&a1(t,...to(o,c,...e.here),r)}shallows(e,t){let{ctx:n,store:r}=this,i=r.overview;if(i===void 0)return;let a=this.shapes.get(`country:coarse`,e=>fo(e,i.country));n.lineJoin=`round`,n.lineCap=`round`;for(let r of e.shelf)n.strokeStyle=r.colour,n.lineWidth=Math.min(r.reach*2,s1/t),n.stroke(a)}lightTowns(e,t,n){let r=this.store.lights;e.lights!==void 0&&r!==void 0&&((this.lights?.grid!==r||this.lights.lights!==e.lights)&&(this.lights=new mh(r,e.lights,this.createCanvas)),this.lights.draw(this.ctx,t,n*this.dpr))}shadeSlopes(e,t){let n=this.store.relief,r=e.hillshade;if(r===void 0||n===void 0)return;if(this.shading?.relief!==n||this.shading.palette!==e){let t=this.createCanvas(n.columns,n.rows),i=t.getContext(`2d`);if(i===null)return;let a=i.createImageData(n.columns,n.rows);a.data.set(n1(n,r,e.shadow)),i.putImageData(a,0,0),this.shading={relief:n,palette:e,image:t}}let{ctx:i}=this;i.globalAlpha=Math.min(1,Math.max(.5,Math.sqrt(c1/t))),i.imageSmoothingQuality=`high`,i.drawImage(this.shading.image,0,0),i.globalAlpha=1}ringSelected(e,t){if(e?.kind!==`city`&&e?.kind!==`peak`)return;let{ctx:n}=this,r=this.cities.find(t=>t.kind===e.kind&&t.row===e.row);r!==void 0&&(n.beginPath(),n.arc(r.x,r.y,r.radius+4.5,0,Math.PI*2),n.lineWidth=2,n.strokeStyle=t.accent,n.stroke())}drawTilted(e,t){let{ctx:n,store:r,palette:i,dpr:a}=this;if(n.setTransform(1,0,0,1,0,0),n.clearRect(0,0,this.canvas.width,this.canvas.height),this.cities=[],this.tilted=t,i===void 0||r.overview===void 0||this.width===0)return;let o=r.relief,s=(e,n)=>t.projectGround(o,e,n);if(n.setTransform(a,0,0,a,0,0),this.cities=e1({ctx:n,store:r,palette:i,camera:e.camera,size:this.size,box:[0,0,P,530],layers:e.layers,showLabels:e.showLabels,selection:e.selection,project:s}),this.ringSelected(e.selection,i),e.here!==null){let t=s(...e.here);t!==null&&a1(n,t[0],t[1],i)}}highlight(e,t,n){let{ctx:r,store:i,palette:a,scale:o}=e;if(r.lineJoin=`round`,r.lineCap=`round`,t.kind===`road`){if(!n)return;let e=rs(i,t.ref);if(e===void 0)return;let s=this.shapes.get(`selected:road:${t.ref}`,t=>lo(t,e.lines,e.which));r.strokeStyle=a.accent,r.lineWidth=I(3.2,o)/o,r.stroke(s);return}if(t.kind===`river`){if(!n)return;let e=iu(i,o,t.name);if(e===void 0)return;let s=this.shapes.get(`selected:river:${t.name}:${o>=2?`detail`:`overview`}:${e.which.length}`,t=>lo(t,e.lines,e.which));r.strokeStyle=a.accent,r.lineWidth=I(2.6,o)/o,r.stroke(s);return}let s=this.ringsOf(t,e.fine);if(s===void 0)return;let c=this.shapes.get(`selected:${t.kind}:${t.row}:${s.set}`,e=>fo(e,s.rings()));r.fillStyle=a.accentFill,r.fill(c,`evenodd`),n&&(r.strokeStyle=a.accent,r.lineWidth=2/o,r.stroke(c))}ringsOf(e,t){let{store:n}=this;if(e.kind===`province`){let r=t&&n.detail!==void 0?n.detail.provinceIndex:n.overview?.index;return r===void 0?void 0:{set:t?`fine`:`coarse`,rings:()=>r.rings(e.row)}}if(e.kind===`district`&&n.detail!==void 0){let t=n.detail.districtIndex;return{set:`fine`,rings:()=>t.rings(e.row)}}if(e.kind===`municipality`){let t=n.municipalityIndex;return t===void 0?void 0:{set:`fine`,rings:()=>t.rings(e.row)}}}hit(e,t,n){let{store:r}=this,{camera:i,layers:a}=e,o=i.k,s,c=1/0,l,u;for(let e of this.cities){let r=e.label!==null&&t>=e.label.x&&t<=e.label.x+e.label.w&&n>=e.label.y&&n<=e.label.y+e.label.h?0:Math.hypot(t-e.x,n-e.y);r<=Math.max(l1,e.radius+8)&&r<c&&(c=r,s=e)}if(s!==void 0)return{kind:s.kind,row:s.row};if(this.tilted!==null){let e=this.tilted.pick(t,n,r.relief);if(e===null)return null;[l,u]=e}else[l,u]=no(i,this.size,t,n);let d=os(r,a,l,u,u1/o);if(d!==void 0)return{kind:`road`,ref:d};if(a.has(`rivers`)){let e=ou(r,o,l,u,u1/o);if(e!==void 0)return{kind:`river`,name:e.name,order:e.order}}let f=r.municipalityIndex,p=su.find(e=>e.id===`municipalities`);if(a.has(`municipalities`)&&f!==void 0&&o>=(p?.minScale??0)){let e=f.locate(l,u);if(e>=0)return{kind:`municipality`,row:e}}if(a.has(`districts`)&&r.detail!==void 0){let e=r.detail.districtIndex.locate(l,u);if(e>=0)return{kind:`district`,row:e}}if(a.has(`provinces`)){let e=(lu(r,a,o)&&r.detail!==void 0?r.detail.provinceIndex:r.overview?.index)?.locate(l,u)??-1;if(e>=0)return{kind:`province`,row:e}}return null}boxOf(e){let{store:t}=this;switch(e.kind){case`province`:return(t.detail?.provinceIndex??t.overview?.index)?.box(e.row);case`district`:return t.detail?.districtIndex.box(e.row);case`municipality`:return t.municipalityIndex?.box(e.row);case`city`:{let n=t.places;if(n===void 0)return;let r=n.at[e.row*2],i=n.at[e.row*2+1];return[r-Y,i-Y,r+Y,i+Y]}case`peak`:{let n=t.peaks;if(n===void 0)return;let r=n.at[e.row*2],i=n.at[e.row*2+1];return[r-Y,i-Y,r+Y,i+Y]}case`river`:return au(t,e.name);case`road`:return is(t,e.ref)}}},X=e=>[Number.parseInt(e.slice(1,3),16),Number.parseInt(e.slice(3,5),16),Number.parseInt(e.slice(5,7),16)],f1=[[0,X(`#5a9c88`)],[400,X(`#52987f`)],[700,X(`#4b9377`)],[1e3,X(`#448d70`)],[1300,X(`#3e866a`)],[1600,X(`#3a7f64`)],[1900,X(`#5a8d6b`)],[2200,X(`#86a287`)],[2500,X(`#b3c2b4`)]];function Z(e,t){let n=e[0];if(t<=n[0])return n[1];for(let n=1;n<e.length;n+=1){let[r,i]=e[n];if(t>r)continue;let[a,o]=e[n-1];return V(o,i,(t-a)/(r-a))}return e[e.length-1][1]}var p1=X(`#01abc8`),m1=X(`#8fd6e2`),h1=X(`#6ec7d9`),g1=X(`#dccfa6`),_1=X(`#0c3a3e`),Q=[255,255,255],e0=X(`#f7f0c2`),t0=X(`#ff5c93`);function n0(e){return{dark:!1,font:e,land:H(Z(f1,0)),water:H(h1),waterLabel:H(X(`#dcf6fa`)),glacier:H(X(`#f4fafa`)),outline:H(g1),province:H(X(`#134843`)),district:H(X(`#1c544b`)),municipality:H(X(`#286052`)),label:H(Q),labelMuted:H(e0),halo:H(_1,.86),accent:H(t0),accentFill:H(Q,.26),motorway:H(Q),motorwayCasing:H(X(`#2f675c`)),road:H(X(`#e2eee8`)),roadCasing:H(X(`#3b7566`)),shield:H(X(`#1e54a0`)),shieldText:H(Q),mainShield:H(Q),mainShieldText:H(X(`#1c1c1c`)),band:e=>H(Z(f1,e)),sea:{deep:H(p1),shelf:[{reach:26,colour:H(m1,.14)},{reach:15,colour:H(m1,.2)},{reach:7,colour:H(m1,.32)},{reach:2.5,colour:H(m1,.5)}]},motorwaySign:!0,grid:{line:H(Q),lineAlpha:.3,ruler:H(X(`#03627a`),.82),text:H(Q)}}}var r0=[[0,X(`#86b975`)],[400,X(`#b9d68a`)],[700,X(`#f3eba6`)],[1e3,X(`#f0cf7c`)],[1300,X(`#e2ab5c`)],[1600,X(`#cd8a49`)],[1900,X(`#be7c4c`)],[2200,X(`#cfae98`)],[2500,X(`#fbf8f2`)]],i0=X(`#f7f1df`),a0=X(`#2a211b`),o0=X(`#d9797f`);function s0(e){return{dark:!1,font:e,land:H(Z(r0,0)),water:H(X(`#3f8fc4`)),waterLabel:H(X(`#124a78`)),glacier:H(X(`#d3ebf5`)),outline:H(X(`#701522`)),province:H(X(`#5e3a33`)),district:H(X(`#74523f`)),municipality:H(X(`#866349`)),label:H(a0),labelMuted:H(X(`#4d3d30`)),halo:H(X(`#fbf6e6`),.8),accent:H(X(`#5c1482`)),accentFill:H(Q,.34),motorway:H(X(`#d2322d`)),motorwayCasing:H(X(`#7d1a1c`)),road:H(X(`#e0685a`)),roadCasing:H(X(`#b5473b`)),shield:H(X(`#1e54a0`)),shieldText:H(Q),mainShield:H(Q),mainShieldText:H(a0),band:e=>H(Z(r0,e)),hillshade:.6,sea:{deep:H(i0),shelf:[{reach:7,colour:H(o0,.28)},{reach:3,colour:H(o0,.4)}]},grid:{line:H(X(`#4a6a80`)),lineAlpha:.28,ruler:H(X(`#e9dfc3`),.94),text:H(a0)}}}var c0=[[0,X(`#7fae98`)],[400,X(`#9bc3b4`)],[700,X(`#a3c8d3`)],[1e3,X(`#a9cde2`)],[1300,X(`#bbd9ea`)],[1600,X(`#cfe4f1`)],[1900,X(`#e2eff7`)],[2200,X(`#f3f9fc`)],[2500,X(`#ffffff`)]],l0=X(`#e4ebf2`),u0=X(`#2f5f98`),d0=X(`#13294a`);function f0(e){return{dark:!1,font:e,land:H(Z(c0,0)),water:H(X(`#2672ad`)),waterLabel:H(X(`#0c4a80`)),glacier:H(X(`#a4dcf2`)),outline:H(X(`#1d3557`)),province:H(X(`#2c4a73`)),district:H(X(`#42618a`)),municipality:H(X(`#56749a`)),label:H(d0),labelMuted:H(X(`#33496b`)),halo:H(X(`#f6fafd`),.82),accent:H(X(`#991059`)),accentFill:H(X(`#ffdcea`),.5),motorway:H(X(`#d81f3a`)),motorwayCasing:H(X(`#7c1024`)),road:H(X(`#e8637a`)),roadCasing:H(X(`#a83248`)),shield:H(X(`#1e54a0`)),shieldText:H(Q),mainShield:H(Q),mainShieldText:H(d0),band:e=>H(Z(c0,e)),hillshade:.75,shadow:u0,sea:{deep:H(l0),shelf:[{reach:14,colour:H(u0,.07)},{reach:8,colour:H(u0,.1)},{reach:3.5,colour:H(u0,.16)}]}}}var p0=[[0,X(`#0a101d`)],[400,X(`#0c1424`)],[700,X(`#0f192c`)],[1e3,X(`#131f36`)],[1300,X(`#182641`)],[1600,X(`#1e2e4c`)],[1900,X(`#263858`)],[2200,X(`#304466`)],[2500,X(`#3d5277`)]],m0=X(`#4d9be6`);function h0(e){return{dark:!0,font:e,land:H(Z(p0,0)),water:H(X(`#1d4672`)),waterLabel:H(X(`#8dbbe8`)),glacier:H(X(`#61779f`)),outline:H(X(`#4f7db5`)),province:H(X(`#4a6493`)),district:H(X(`#3f5580`)),municipality:H(X(`#34476a`)),label:H(X(`#fbf1da`)),labelMuted:H(X(`#b4c2da`)),halo:H(X(`#05080f`),.8),accent:H(X(`#4fe0ff`)),accentFill:H(X(`#4fe0ff`),.14),motorway:H(X(`#a86f2a`)),motorwayCasing:H(X(`#3a2a1a`)),road:H(X(`#7d5c33`)),roadCasing:H(X(`#2a2320`)),shield:H(X(`#1e54a0`)),shieldText:H(Q),mainShield:H(X(`#d9dfea`)),mainShieldText:H(X(`#10182a`)),band:e=>H(Z(p0,e)),hillshade:.4,lights:{core:X(`#fff0cc`),glow:X(`#ffb648`),road:X(`#ff9130`)},sea:{deep:H(X(`#04070d`)),shelf:[{reach:16,colour:H(m0,.05)},{reach:9,colour:H(m0,.08)},{reach:4,colour:H(m0,.13)}]}}}function g0(e,t){switch(e){case`leonida`:return n0(t.font);case`schulatlas`:return s0(t.font);case`winter`:return f0(t.font);case`night`:return h0(t.font);case`default`:return ap(t)}}var _0=c`:host {
+display: block;
+container-type: inline-size;
+container-name: austria-map-card;
+--amc-background: var(--ha-card-background, var(--card-background-color, #fff));
+--amc-text: var(--primary-text-color, #212121);
+--amc-muted: var(--secondary-text-color, #727272);
+--amc-accent: var(--austria-map-accent-color, var(--primary-color, #03a9f4));
+--amc-line: var(--divider-color, rgba(0, 0, 0, 0.12));
+--amc-pad-x: var(--ha-space-4, 16px);
+--amc-pad-y: var(--ha-space-3, 12px);
+--amc-control: 40px;
+}
+ha-card {
+overflow: hidden;
+display: flex;
+flex-direction: column;
+color: var(--amc-text);
+}
+:host([layout="grid"]),
+:host([layout="panel"]) {
+block-size: 100%;
+}
+:host([layout="grid"]) ha-card,
+:host([layout="panel"]) ha-card {
+block-size: 100%;
+}
+.probe {
+position: absolute;
+inline-size: 0;
+block-size: 0;
+overflow: hidden;
+visibility: hidden;
+}
+.sr-only {
+position: absolute;
+inline-size: 1px;
+block-size: 1px;
+overflow: hidden;
+clip-path: inset(50%);
+white-space: nowrap;
+}
+.title {
+margin: 0;
+padding: var(--amc-pad-y) var(--amc-pad-x) 0;
+font-size: var(--ha-font-size-l, 1.143rem);
+font-weight: var(--ha-font-weight-medium, 500);
+line-height: 1.3;
+}
+.stage {
+position: relative;
+flex: 1 1 auto;
+min-block-size: calc(4 * var(--amc-control) + 3 * var(--ha-space-1, 4px) + var(--ha-space-5, 20px));
+aspect-ratio: 1000 / 530;
+margin: var(--ha-space-2, 8px) var(--ha-space-2, 8px) 0;
+isolation: isolate;
+}
+canvas {
+position: absolute;
+inset: 0;
+inline-size: 100%;
+block-size: 100%;
+display: block;
+border-radius: var(--ha-border-radius-md, 8px);
+cursor: grab;
+touch-action: pan-y;
+-webkit-tap-highlight-color: transparent;
+}
+canvas.relief {
+z-index: -1;
+pointer-events: none;
+}
+canvas.relief[hidden] {
+display: none;
+}
+canvas.zoomed,
+canvas.tilted {
+touch-action: none;
+}
+canvas.dragging {
+cursor: grabbing;
+}
+canvas:focus-visible {
+outline: 2px solid var(--amc-accent);
+outline-offset: -2px;
+}
+.theme-leonida canvas:focus-visible {
+outline-color: #fff;
+}
+.theme-leonida:has(canvas.map:focus-visible)::after {
+content: "";
+position: absolute;
+inset: calc(var(--amc-band, 0px) + 2px) 2px 2px;
+border: 2px solid #0c3a3e;
+border-radius: calc(var(--ha-border-radius-md, 8px) - 2px);
+pointer-events: none;
+}
+.theme-schulatlas canvas:focus-visible {
+outline-color: #2a211b;
+}
+.theme-winter canvas:focus-visible {
+outline-color: #13294a;
+}
+.theme-night canvas:focus-visible {
+outline-color: #4fe0ff;
+}
+.crosshair {
+position: absolute;
+inset-inline-start: 50%;
+inset-block-start: 50%;
+inline-size: 22px;
+block-size: 22px;
+margin: -11px 0 0 -11px;
+pointer-events: none;
+display: none;
+background:
+linear-gradient(var(--amc-accent), var(--amc-accent)) center / 2px 100% no-repeat,
+linear-gradient(var(--amc-accent), var(--amc-accent)) center / 100% 2px no-repeat;
+}
+canvas:focus-visible ~ .crosshair {
+display: block;
+}
+.theme-leonida .crosshair {
+--amc-accent: #fff;
+filter: drop-shadow(0 0 1.5px #0c3a3e);
+}
+.theme-schulatlas .crosshair {
+--amc-accent: #2a211b;
+}
+.theme-winter .crosshair {
+--amc-accent: #13294a;
+}
+.theme-night .crosshair {
+--amc-accent: #4fe0ff;
+}
+.compass {
+flex: none;
+inline-size: var(--amc-control);
+block-size: var(--amc-control);
+padding: 0;
+border: 0;
+border-radius: 50%;
+background: none;
+color: var(--amc-text);
+cursor: pointer;
+perspective: 90px;
+--amc-north: #c8102e;
+--amc-north: light-dark(#c8102e, #ff6b6b);
+}
+.compass svg {
+display: block;
+inline-size: 100%;
+block-size: 100%;
+overflow: visible;
+}
+.compass-ring {
+fill: var(--amc-background);
+stroke: var(--amc-line);
+stroke-width: 1;
+}
+.compass-ticks {
+stroke: var(--amc-muted);
+stroke-width: 1.2;
+stroke-linecap: round;
+}
+.compass-north {
+fill: var(--amc-north);
+}
+.compass-south {
+fill: var(--amc-muted);
+}
+.compass-n {
+fill: var(--amc-north);
+font-size: 7.5px;
+font-weight: var(--ha-font-weight-bold, 700);
+text-anchor: middle;
+dominant-baseline: central;
+}
+.compass:focus-visible {
+border-radius: 50%;
+}
+.controls {
+position: absolute;
+inset-block-start: var(--ha-space-2, 8px);
+inset-inline-start: var(--ha-space-2, 8px);
+max-inline-size: calc(100% - var(--ha-space-4, 16px));
+max-block-size: calc(100% - var(--ha-space-4, 16px));
+display: flex;
+flex-direction: column;
+align-items: flex-start;
+gap: var(--ha-space-2, 8px);
+}
+.toolbar {
+display: flex;
+flex-wrap: wrap;
+align-items: center;
+gap: var(--ha-space-1, 4px);
+}
+.tool,
+.icon {
+inline-size: var(--amc-control);
+block-size: var(--amc-control);
+display: inline-flex;
+align-items: center;
+justify-content: center;
+padding: 0;
+border: 1px solid var(--amc-line);
+border-radius: var(--ha-border-radius-md, 8px);
+background: var(--amc-background);
+color: var(--amc-text);
+cursor: pointer;
+--mdc-icon-size: 20px;
+}
+.tool:disabled {
+cursor: default;
+color: var(--disabled-text-color, #9e9e9e);
+}
+.tool[aria-expanded="true"] {
+border-color: var(--amc-accent);
+color: var(--amc-accent);
+}
+.tool-gap {
+inline-size: var(--ha-space-1, 4px);
+}
+.layers {
+inline-size: min(260px, 100%);
+min-block-size: 0;
+box-sizing: border-box;
+overflow-y: auto;
+padding: var(--ha-space-1, 4px);
+border: 1px solid var(--amc-line);
+border-radius: var(--ha-border-radius-lg, 12px);
+background: var(--amc-background);
+box-shadow: var(--ha-card-box-shadow, 0 2px 8px rgba(0, 0, 0, 0.2));
+}
+.layers h3 {
+margin: 0;
+padding: var(--ha-space-2, 8px) var(--ha-space-2, 8px) var(--ha-space-1, 4px);
+font-size: var(--ha-font-size-s, 0.857rem);
+font-weight: var(--ha-font-weight-medium, 500);
+color: var(--amc-muted);
+}
+.layer {
+inline-size: 100%;
+min-block-size: var(--amc-control);
+display: flex;
+align-items: center;
+gap: var(--ha-space-2, 8px);
+padding: var(--ha-space-1, 4px) var(--ha-space-2, 8px);
+border: 0;
+border-radius: var(--ha-border-radius-md, 8px);
+background: none;
+color: inherit;
+font: inherit;
+text-align: start;
+cursor: pointer;
+--mdc-icon-size: 20px;
+}
+.layer:hover {
+background: var(--secondary-background-color, rgba(0, 0, 0, 0.05));
+}
+.layer-text {
+flex: 1;
+min-inline-size: 0;
+display: flex;
+flex-direction: column;
+line-height: 1.25;
+}
+.layer-note {
+font-size: var(--ha-font-size-s, 0.857rem);
+color: var(--amc-muted);
+}
+.switch {
+flex: none;
+inline-size: 34px;
+block-size: 20px;
+border-radius: 10px;
+border: 2px solid var(--amc-muted);
+box-sizing: border-box;
+position: relative;
+transition: background-color 120ms ease, border-color 120ms ease;
+}
+.switch::after {
+content: "";
+position: absolute;
+inset-block-start: 2px;
+inset-inline-start: 2px;
+inline-size: 12px;
+block-size: 12px;
+border-radius: 50%;
+background: var(--amc-muted);
+transition: transform 120ms ease, background-color 120ms ease;
+}
+.layer[aria-checked="true"] .switch {
+background: var(--amc-accent);
+border-color: var(--amc-accent);
+}
+.layer[aria-checked="true"] .switch::after {
+transform: translateX(14px);
+background: var(--amc-background);
+}
+:host(:dir(rtl)) .layer[aria-checked="true"] .switch::after {
+transform: translateX(-14px);
+}
+.toast,
+.notice {
+position: absolute;
+inset-inline: var(--ha-space-2, 8px);
+inset-block-end: var(--ha-space-2, 8px);
+margin-inline: auto;
+inline-size: fit-content;
+max-inline-size: calc(100% - var(--ha-space-4, 16px));
+padding: var(--ha-space-2, 8px) var(--ha-space-3, 12px);
+border: 1px solid var(--amc-line);
+border-radius: var(--ha-border-radius-md, 8px);
+background: var(--amc-background);
+font-size: var(--ha-font-size-s, 0.857rem);
+line-height: 1.35;
+}
+.toast {
+pointer-events: none;
+}
+.notice {
+display: flex;
+align-items: center;
+flex-wrap: wrap;
+gap: var(--ha-space-2, 8px);
+}
+.loading {
+position: absolute;
+inset: 0;
+display: flex;
+align-items: center;
+justify-content: center;
+color: var(--amc-muted);
+pointer-events: none;
+}
+.text {
+min-block-size: var(--amc-control);
+padding: 0 var(--ha-space-3, 12px);
+border: 1px solid var(--amc-line);
+border-radius: var(--ha-border-radius-md, 8px);
+background: none;
+color: var(--amc-accent);
+font: inherit;
+font-weight: var(--ha-font-weight-medium, 500);
+cursor: pointer;
+}
+.info {
+display: grid;
+grid-template-columns: minmax(0, 1fr) auto;
+grid-template-rows: auto auto;
+column-gap: var(--ha-space-3, 12px);
+align-items: start;
+padding: var(--ha-space-2, 8px) var(--amc-pad-x) 0;
+min-block-size: var(--amc-control);
+line-height: 1.4;
+}
+.info-trail {
+grid-column: 1;
+grid-row: 1;
+}
+.info-live {
+grid-column: 1;
+grid-row: 2;
+min-inline-size: 0;
+}
+.info-actions {
+grid-column: 2;
+grid-row: 2;
+display: flex;
+gap: var(--ha-space-1, 4px);
+}
+.info-actions .text {
+padding: 0 var(--ha-space-2, 8px);
+border-color: transparent;
+}
+.info-trail ol {
+display: flex;
+flex-wrap: wrap;
+align-items: baseline;
+margin: 0;
+padding: 0;
+list-style: none;
+font-size: var(--ha-font-size-s, 0.857rem);
+color: var(--amc-muted);
+}
+.info-trail li + li::before {
+content: "›" / "";
+margin: 0 var(--ha-space-1, 4px);
+}
+.info-trail.list li + li::before {
+content: "," / "";
+margin: 0 var(--ha-space-1, 4px) 0 0;
+}
+.link {
+margin: 0;
+padding: 0;
+border: 0;
+background: none;
+color: var(--amc-text);
+font: inherit;
+text-decoration: underline;
+text-decoration-thickness: 1px;
+text-decoration-color: var(--amc-muted);
+text-underline-offset: 3px;
+cursor: pointer;
+}
+.link:hover,
+.link:focus-visible {
+color: var(--amc-accent);
+text-decoration-color: currentColor;
+}
+.info-name {
+display: flex;
+flex-wrap: wrap;
+align-items: baseline;
+align-content: center;
+column-gap: var(--ha-space-2, 8px);
+min-block-size: var(--amc-control);
+margin: 0;
+font-size: var(--ha-font-size-xl, 1.286rem);
+font-weight: var(--ha-font-weight-medium, 500);
+line-height: 1.25;
+overflow-wrap: anywhere;
+}
+.info-name:focus-visible {
+outline: 2px solid var(--amc-accent);
+outline-offset: 2px;
+border-radius: 6px;
+}
+.info-kind {
+font-size: var(--ha-font-size-m, 1rem);
+font-weight: var(--ha-font-weight-normal, 400);
+color: var(--amc-muted);
+}
+.info-idle {
+display: flex;
+align-items: center;
+min-block-size: var(--amc-control);
+margin: 0;
+color: var(--amc-muted);
+}
+.facts {
+display: flex;
+flex-wrap: wrap;
+column-gap: var(--ha-space-4, 16px);
+margin: var(--ha-space-1, 4px) 0 0;
+}
+.facts div {
+display: flex;
+align-items: baseline;
+gap: var(--ha-space-1, 4px);
+}
+.facts dt {
+font-size: var(--ha-font-size-s, 0.857rem);
+color: var(--amc-muted);
+}
+.facts dd {
+margin: 0;
+font-weight: var(--ha-font-weight-medium, 500);
+font-variant-numeric: tabular-nums;
+}
+.info-stand {
+margin: var(--ha-space-1, 4px) 0 0;
+font-size: var(--ha-font-size-s, 0.857rem);
+color: var(--amc-muted);
+}
+.credit {
+margin: 0;
+padding: var(--ha-space-2, 8px) var(--amc-pad-x) var(--amc-pad-y);
+font-size: var(--ha-font-size-s, 0.857rem);
+line-height: 1.4;
+color: var(--amc-muted);
+}
+.credit a {
+color: inherit;
+}
+ha-card.fixed-height .info {
+min-block-size: var(--amc-control);
+overflow-y: auto;
+padding-block-end: var(--ha-space-1, 4px);
+}
+ha-card.fixed-height .credit {
+flex-shrink: 0;
+}
+@container austria-map-card (inline-size < 760px) {
+.stage {
+--amc-band: calc(var(--amc-control) + var(--ha-space-3, 12px));
+padding-block-start: var(--amc-band);
+aspect-ratio: auto;
+block-size: calc((100cqi - 2 * var(--ha-space-2, 8px)) * 530 / 1000 + var(--amc-band));
+}
+canvas {
+inset-block-start: var(--amc-band);
+block-size: calc(100% - var(--amc-band));
+}
+.crosshair {
+inset-block-start: calc(50% + var(--amc-band) / 2);
+}
+}
+@container austria-map-card (inline-size < 340px) {
+.stage {
+--amc-band: calc(2 * var(--amc-control) + var(--ha-space-1, 4px) + var(--ha-space-3, 12px));
+}
+}
+@container austria-map-card (inline-size < 360px) {
+.info {
+grid-template-columns: minmax(0, 1fr);
+}
+.info-actions {
+grid-column: 1;
+grid-row: 3;
+justify-self: end;
+}
+}
+a:focus-visible,
+button:focus-visible {
+outline: 2px solid var(--amc-accent);
+outline-offset: 2px;
+border-radius: 6px;
+}
+@media (forced-colors: active) {
+a:focus-visible,
+button:focus-visible,
+canvas:focus-visible {
+outline-color: CanvasText;
+}
+.layer[aria-checked="true"] .switch {
+background: Highlight;
+border-color: Highlight;
+}
+.crosshair {
+forced-color-adjust: none;
+}
+.compass-ring {
+fill: Canvas;
+stroke: CanvasText;
+}
+.compass-north,
+.compass-n {
+fill: Highlight;
+}
+.compass-south {
+fill: CanvasText;
+}
+}
+@media (prefers-reduced-motion: reduce) {
+*,
+*::before,
+*::after {
+animation-duration: 0.01ms !important;
+animation-iteration-count: 1 !important;
+transition-duration: 0.01ms !important;
+scroll-behavior: auto !important;
+}
+}`;console.info(`%c AUSTRIA-MAP-CARD %c ${lr} `,`color:#fff;background:#c8102e;font-weight:600`,`color:#c8102e;background:#fff`);var ev=28,tv=14,nv=1800,rv=`https://creativecommons.org/licenses/by/4.0/`,iv=3072,av=[`terrain`,`glaciers`],ov=[`lakes`],sv=450,cv=.75,lv=()=>typeof WebGL2RenderingContext<`u`,uv,dv=()=>uv??={columns:P,rows:530,metres:new Float32Array(P*530),peak:0},$=class extends gt{constructor(...e){super(...e),this._config=or({type:`custom:${ur}`}),this._layers=new Set(this._config.layers),this._selection=null,this._layersOpen=!1,this._toast=!1,this._nothingHere=!1,this._orientation=hu,this._canTilt=lv(),this._device=null,this._camera=null,this._loader=il({base:import.meta.url,version:`${lr}-5bdca516`}),this._gesture=new ef,this._raf=0,this._hassKey=``,this._paletteKey=``,this._viewKey=``,this._locationKey=``,this._watch=null,this._gl=null,this._tiltRaf=0,this._turning=!1,this._frame=()=>{this._raf=0,this._drawNow()},this._onData=()=>{this.requestUpdate(),this._requestDraw()},this._onPointerDown=e=>{let t=e.currentTarget;t.setPointerCapture?.(e.pointerId),this._stopTilt(),this._turning=this._canTilt&&(e.button===2||e.shiftKey),this._gesture.down(e.pointerId,...this._local(e)),t.classList.add(`dragging`)},this._onPointerMove=e=>{let t=this._renderer?.size;if(!this._camera||!t)return;if(this._canTilt){let n={camera:this._camera,orientation:this._orientation},r=this._gesture.movePose(e.pointerId,...this._local(e),n,t,this._turning);r!==null&&(r.camera!==n.camera||r.orientation!==n.orientation)&&this._setPose(r);return}let n=this._gesture.move(e.pointerId,...this._local(e),this._camera,t);n!==null&&n!==this._camera&&this._setCamera(n)},this._onContextMenu=e=>{this._canTilt&&e.preventDefault()},this._onPointerUp=e=>{let[t,n]=this._local(e),r=this._gesture.up(e.pointerId,e.type!==`pointerup`,performance.now());this._gesture.active||e.currentTarget.classList.remove(`dragging`);let i=this._renderer;if(i&&this._camera){if(r===`double-tap`&&!this._flat){let e=new cd(this._camera,this._orientation,i.size,this._loader.store.relief).pick(t,n,this._loader.store.relief),r=e===null?this._camera:{...this._camera,x:e[0],y:e[1]};this._setCamera(ud(r,i.size,B*B))}else r===`double-tap`?this._setCamera(io(this._camera,i.size,t,n,B*B)):r===`tap`&&this._select(i.hit(this._state(this._camera),t,n))}},this._wheel={handleEvent:e=>{if(!(e.ctrlKey||e.metaKey)){this._toast=!0,clearTimeout(this._toastTimer),this._toastTimer=setTimeout(()=>this._toast=!1,nv);return}e.preventDefault();let t=this._renderer?.size;this._camera&&t&&(this._flat?this._setCamera(io(this._camera,t,...this._local(e),sf(e.deltaY))):this._setCamera(ud(this._camera,t,sf(e.deltaY))))},passive:!1},this._onKeyDown=e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;let t=of(e.key,e.shiftKey,this._canTilt),n=this._renderer;if(!t||!n||!this._camera)return;e.preventDefault();let r=n.size;if(t.kind===`pan`)this._setCamera(this._flat?ao(this._camera,r,t.dx,t.dy):ld(this._camera,this._orientation,r,t.dx,t.dy));else if(t.kind===`orient`)this._orientBy(t.pitch,t.bearing);else if(t.kind===`zoom`)this._zoomBy(t.factor);else if(t.kind===`reset`)this._resetView();else{this._drawNow();let e=n.hit(this._state(this._camera),r.width/2,r.height/2);this._select(e),this._nothingHere=e===null}},this._zoomToSelection=()=>{let e=this._renderer;if(!e||this._selection===null)return;let t=e.boxOf(this._selection);t&&this._setCamera(eo(t,e.size,ev))},this._onDocumentPointer=e=>{this._layersOpen&&(e.composedPath().some(e=>e instanceof HTMLElement&&(e.classList.contains(`layers`)||e.classList.contains(`layers-button`)))||this._closeLayers(!1))},this._onLayersKeyDown=e=>{e.key===`Escape`&&(e.stopPropagation(),this._closeLayers(!0))}}static{this.styles=_0}setConfig(e){let t=or(e),n=this._config;this._config=t,t.layers.join()!==n.layers.join()&&(this._layers=new Set(t.layers)),t.view!==n.view&&(this._camera=this._openingCamera()),t.theme!==n.theme&&this._refreshPalette(!1),t.show_layer_control||(this._layersOpen=!1),this.isConnected&&this._syncDeviceWatch(),this._requestDraw()}getCardSize(){return 8}getGridOptions(){return{columns:12,rows:7,min_columns:6,min_rows:7}}static getStubConfig(){return{}}static getConfigElement(){return document.createElement(`${ur}-editor`)}connectedCallback(){super.connectedCallback(),this._unsubscribe=this._loader.subscribe(this._onData),document.addEventListener(`pointerdown`,this._onDocumentPointer,!0),this._syncDeviceWatch(),this._renderer&&(this._observe(),this.updateComplete.then(()=>this._refreshPalette(!0)))}disconnectedCallback(){super.disconnectedCallback(),this._unsubscribe?.(),document.removeEventListener(`pointerdown`,this._onDocumentPointer,!0),this._resizeObserver?.disconnect(),cancelAnimationFrame(this._raf),this._raf=0,clearTimeout(this._toastTimer),this._gesture.reset(),this._stopDeviceWatch(),cancelAnimationFrame(this._tiltRaf),this._tiltRaf=0}shouldUpdate(e){return e.size===1&&e.has(`hass`)?this._hassFingerprint()!==this._hassKey||this._currentLocationKey()!==this._locationKey:!0}firstUpdated(){let e=this._canvas;if(e){try{this._renderer=new d1(e,this._loader.store,()=>new Path2D)}catch(e){console.error(`[austria-map-card] no canvas to draw on`,e);return}this._observe(),this._loader.request([`base`])}}updated(e){let t=e.has(`hass`)&&this._hassFingerprint()!==this._hassKey;e.has(`hass`)&&(this._hassKey=this._hassFingerprint()),this._refreshPalette(!1),t&&requestAnimationFrame(()=>this._refreshPalette(!0));let n=this._currentLocationKey();n!==this._locationKey&&(this._locationKey=n,this._requestDraw())}_observe(){let e=this._stage;e&&(this._resizeObserver?.disconnect(),this._resizeObserver=new ResizeObserver(e=>this._onResize(e[0]?.contentRect)),this._resizeObserver.observe(e))}_onResize(e){let t=this._renderer;if(!e||!t)return;let n={width:Math.floor(e.width),height:Math.floor(e.height)};if(n.width<=0||n.height<=0)return;let r=t.size;(n.width!==r.width||n.height!==r.height)&&(t.resize(n.width,n.height,window.devicePixelRatio),this._gl&&this._reliefCanvas&&this._gl.resize(this._reliefCanvas,n.width,n.height,window.devicePixelRatio),t.hasPalette||this._refreshPalette(!0),this._camera=this._camera!==null&&r.width>0?oo(this._camera,r,n):this._openingCamera(),this._drawNow())}_isDark(){return this.hass?.themes?.darkMode??window.matchMedia(`(prefers-color-scheme: dark)`).matches}_hassFingerprint(){let e=this.hass;return[gi(e),e?.themes?.darkMode,e?.themes?.theme,e?.selectedTheme?.theme].join(`|`)}_refreshPalette(e){let t=this._renderer,n=this._probe;if(!t||!n)return;let r=`${this._hassFingerprint()}|${this._config.theme}`;if(!e&&r===this._paletteKey&&t.hasPalette)return;let i=sp(n,this._isDark());i===null?this._paletteKey=``:(this._paletteKey=r,this._palette=g0(this._config.theme,i),t.setPalette(this._palette),this._requestDraw())}_currentLocationKey(){let e=this._config;return e.show_location?mu(this.hass,e.location,this._device):``}_here(){let e=this._config;if(!e.show_location)return null;let t=pu(this.hass,e.location,this._device);return t===null?null:pa(t.latitude,t.longitude)}_syncDeviceWatch(){if(!(this._config.show_location&&this._config.location===`device`)){this._stopDeviceWatch();return}let e=typeof navigator>`u`?void 0:navigator.geolocation;this._watch===null&&e!==void 0&&(this._watch=e.watchPosition(e=>this._device={latitude:e.coords.latitude,longitude:e.coords.longitude},e=>console.warn(`[austria-map-card] no device position:`,e.message),{maximumAge:6e4,timeout:3e4}))}_stopDeviceWatch(){this._watch!==null&&(navigator.geolocation?.clearWatch(this._watch),this._watch=null)}_goHere(){let e=this._here(),t=this._renderer?.size;if(e===null||!t)return;let[n,r]=e;this._setCamera(eo([n-tv,r-tv,n+tv,r+tv],t,0))}_openingCamera(){let e=this._renderer?.size;if(!e||e.width===0)return null;let t=this._config.view;if(t===`austria`)return _a(e);let n=this._loader.store.overview;return n===void 0?null:eo(n.index.box(dn.indexOf(t)),e,16)}_setCamera(e){this._camera=e,this._requestDraw()}_zoomBy(e){let t=this._renderer?.size;this._camera&&t&&(this._flat?this._setCamera(io(this._camera,t,t.width/2,t.height/2,e)):this._setCamera(ud(this._camera,t,e)))}_resetView(){let e=this._openingCamera();this._stopTilt(),this._orientation=hu,e&&this._setCamera(e)}get _flat(){return rd(this._orientation)||!this._canTilt}_relief(){if(this._gl!==null||!this._canTilt)return this._gl;let e=this._reliefCanvas,t=this._renderer?.size;return!e||!t?null:(this._gl=nm.create(e),this._gl===null?(this._canTilt=!1,this._orientation=hu,null):(this._gl.resize(e,t.width,t.height,window.devicePixelRatio),this._gl))}_setPose(e){let t=this._renderer?.size;if(!t)return;let{orientation:n}=e;n.pitch===0&&Math.abs(n.bearing)<.05&&(n=hu),this._orientation=n,this._setCamera(rd(n)?ga(e.camera,t):dd(e.camera,t))}_orientBy(e,t){this._camera&&this._canTilt&&(this._stopTilt(),this._setPose({camera:this._camera,orientation:ad(this._orientation,e,t)}))}_stopTilt(){cancelAnimationFrame(this._tiltRaf),this._tiltRaf=0}_tiltTo(e){this._stopTilt();let t=this._orientation,n=id(e.bearing-t.bearing);if(window.matchMedia?.(`(prefers-reduced-motion: reduce)`).matches){this._camera&&this._setPose({camera:this._camera,orientation:e});return}let r=performance.now(),i=a=>{let o=Math.min(1,(a-r)/sv),s=o<.5?2*o*o:1-(-2*o+2)**2/2,c=this._camera;c&&(this._setPose({camera:c,orientation:o>=1?e:{pitch:t.pitch+(e.pitch-t.pitch)*s,bearing:id(t.bearing+n*s)}}),this._tiltRaf=o<1?requestAnimationFrame(i):0)};this._tiltRaf=requestAnimationFrame(i)}_toggleTilt(){this._tiltTo(this._orientation.pitch>0?hu:{pitch:ed,bearing:this._orientation.bearing})}_faceNorth(){this._tiltTo({pitch:this._orientation.pitch,bearing:0})}_drapeLayers(){return new Set(av.filter(e=>this._layers.has(e)))}_updateDrape(e){let t=this._palette;if(t===void 0)return;if(this._drape===void 0){let e=document.createElement(`canvas`);this._drape={canvas:e,renderer:new d1(e,this._loader.store,()=>new Path2D),key:``},this._drape.renderer.resize(iv,Math.round(iv*530/P),1,iv)}let n=this._drape,r=this._drapeLayers(),i=this._selection?.kind===`city`||this._selection?.kind===`peak`?null:this._selection,a=t.lights!==void 0&&this._layers.has(`cities`),o=[this._loader.store.revision,[...r].join(),a,this._paletteKey,JSON.stringify(i)].join(`|`);o!==n.key&&(n.key=o,n.renderer.setPalette(t),n.renderer.draw({camera:{x:P/2,y:265,k:iv/P},layers:r,showLabels:!1,selection:i,here:null,fillsOnly:!0,lights:a}),e.setDrape(n.canvas,o))}_state(e){return{camera:e,layers:this._layers,showLabels:this._config.show_labels,selection:this._selection,here:this._here()}}_requestDraw(){!this._raf&&this.isConnected&&(this._raf=requestAnimationFrame(this._frame))}_drawNow(){let e=this._renderer;if(!e)return;this._camera??=this._openingCamera();let t=this._camera??_a(e.size);this._loader.request(cu(this._layers,t.k)),this._palette?.hillshade!==void 0&&this._layers.has(`terrain`)&&this._loader.request([`relief`]),this._palette?.lights!==void 0&&this._layers.has(`cities`)&&this._loader.request([`lights`]);let n=this._flat?null:this._relief();if(n===null||n.lost)this._reliefCanvas&&(this._reliefCanvas.hidden=!0),n?.lost&&(this._canTilt=!1,this._orientation=hu),e.draw(this._state(t));else{this._reliefCanvas&&(this._reliefCanvas.hidden=!1);let r=/* @__PURE__ */ new Set([...this._drapeLayers(),...ov.filter(e=>this._layers.has(e))]);this._loader.request([`relief`,...cu(r,iv/P)]);let i=this._loader.store;n.setRelief(i.relief??dv()),this._updateDrape(n);let a=new cd(t,this._orientation,e.size,i.relief);n.draw(a,this._palette?mm(i,this._layers,t.k,this._selection,this._palette):[],this._palette?gm(i,this._layers,this._palette):[],this._palette?.sea?df(this._palette.sea.deep):null,this._palette?.shadow),e.drawTilted(this._state(t),a)}this._syncView(t,e.size)}_syncView(e,t){let n=ha(e,t),r=[n<=1.0001,n>=39.9999,...su.map(t=>e.k>=t.minScale)].join();r!==this._viewKey&&(this._viewKey=r,this.requestUpdate())}_local(e){let t=e.currentTarget.getBoundingClientRect();return[e.clientX-t.left,e.clientY-t.top]}_select(e){this._selection=e,this._nothingHere=!1,e?.kind===`city`&&this._loader.request([`borders`]),e?.kind===`peak`&&this._loader.request([`borders`,`gemeinden`]),this._requestDraw()}_toggleLayer(e){let t=new Set(this._layers);t.delete(e)||t.add(e),this._layers=t,this._requestDraw()}_layerNote(e){if(!this._layers.has(e.id))return null;let t=this._camera?.k??0;if(t<e.minScale)return`zoom`;let n=[`base`,...e.chunks(t)].map(e=>this._loader.state(e));return n.includes(`failed`)||n.includes(`outdated`)?`failed`:n.includes(`loading`)?`loading`:null}_closeLayers(e){this._layersOpen&&(this._layersOpen=!1,e&&this._layersButton?.focus())}_t(e,t){return hi(e,gi(this.hass),t)}get _fixedHeight(){let e=this._config.grid_options?.rows??this.getGridOptions().rows;return this.layout===`grid`&&typeof e==`number`}render(){let e=this._config,t=this._loader.state(`base`)===`ready`,n=this._renderer?.size,r=this._camera&&n?ha(this._camera,n):1;return k`
       <ha-card class=${this._fixedHeight?`fixed-height`:``}>
         <span class="probe" aria-hidden="true"></span>
         ${e.title?k`<h2 class="title">${e.title}</h2>`:A}

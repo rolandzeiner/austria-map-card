@@ -16,6 +16,7 @@ import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import { defineConfig } from "vite-plus";
 
+import stripCssComments from "./scripts/strip-css-comments.mjs";
 import { CHUNK_IDS, chunkFile } from "./src/data/format.ts";
 
 // A fingerprint of the committed data chunks, baked into the card as
@@ -41,9 +42,12 @@ const banner =
 
 // Dev vs prod comes from Vite's mode: `npm run dev` passes `--mode
 // development`. `vp build --watch` alone still builds production.
-export default defineConfig(({ mode }) => {
+export default defineConfig(({ command, mode }) => {
   const dev = mode === "development";
   return {
+    // Production builds only: the comments and indentation inside Lit css
+    // templates are string data, which no minifier touches.
+    plugins: [command === "build" && !dev && stripCssComments()].filter(Boolean),
     define: { __DATA_ID__: JSON.stringify(dataId()) },
     build: {
       // Library mode: one ES module, no index.html, no hashed file name.

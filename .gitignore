@@ -151,6 +151,8 @@ scripts/*
 !scripts/build-data.mjs
 !scripts/preview.mjs
 !scripts/lib/
+!scripts/strip-css-comments.mjs
+!scripts/strip-css-comments.d.mts
 !scripts/data/
 dev-push.sh
 dev/

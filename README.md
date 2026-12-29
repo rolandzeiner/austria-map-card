@@ -134,7 +134,7 @@ The panel under the map announces a new selection to screen readers. Controls ar
 | `theme` | Looks like | Good to know |
 | --- | --- | --- |
 | `default` | Your Home Assistant theme | The map takes its colours from your theme, with its own terrain shading for light and dark. Abroad stays clear, so the card shows through. |
-| `leonida` | A tourist poster of an island | Turquoise sea round Austria with shallow water along the coast, green land, white roads and names. The same in light and dark. A grid of ten columns and five rows lies over the map, numbered along the bottom and lettered along the right edge, so `C4` names a square about 62 km across. Motorways (A) carry the Autobahn sign over their number. The 3D view shows the sea plain, without the shallows. |
+| `leonida` | A tourist poster of an island | Turquoise sea round Austria with shallow water along the coast, green land, white roads and names. The same in light and dark. A grid of ten columns and five rows lies over the map, numbered along the bottom and lettered along the right edge, so `C4` names a square about 62 km across. Motorways (A) carry the Autobahn sign over their number. The 3D view shows the sea plain, without the shallows, and the grid without its numbers and letters. |
 | `schulatlas` | The physical map in a school atlas | Green lowland, yellow foothills, brown mountains and white summits on cream paper, with blue rivers, red roads and shaded slopes. The same in light and dark, with the same grid as Leonida. For the shading, the flat map loads the height data of the 3D view too. A red ribbon follows the national border, on the flat map only. |
 | `winter` | The painted panorama on a ski map | Green lowland and snow from the foothills up, with blue shadows on the slopes, ice-blue glaciers and red roads, in pale haze. The same in light and dark, and it loads the height data like Schulatlas. No grid. |
 | `night` | Austria from orbit on a clear night | Every settlement shines with the lamps of its streets, brightest where they are densest, with a soft glow round it, and the land between stays dark. Where there is light comes from the official road network, in squares of 146 m; close up, the single streets and lamps are made up. The lights belong to the `cities` layer and go out with it. Mountains in moonlight, motorways in faint amber. The same in light and dark, and it loads the height data like Schulatlas. No grid. |
@@ -153,7 +153,7 @@ On the default theme, one variable is the card's own:
 | --- | --- | --- |
 | `--austria-map-accent-color` | The selection, the location pin and the focus ring | Your theme's primary colour |
 
-The others ignore it. Leonida's selection and pin are pink, and its focus ring is white inside dark. Schulatlas has a purple selection and pin, Winter a crimson one, and both have a dark focus ring. Night has all three in light blue.
+The others ignore it. Leonida's selection and pin are pink, and its focus ring is white round dark. Schulatlas has a purple selection and pin, Winter a crimson one, and both have a dark focus ring. Night has all three in light blue.
 
 ## Examples
 

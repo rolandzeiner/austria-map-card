@@ -18,7 +18,7 @@ Before a PR, run the gate in *Verification gate*. It is what CI runs, so failing
 - For anything bigger than a fix, open an issue first so the shape is agreed before the code is written.
 - Conventional commits: `feat:`, `fix:`, `chore:`, `docs:`, `refactor:`, `test:`. A subject line, then bullets that say what changed and why.
 - The built bundle is committed and travels with the `src/` change that produced it: users install through the Marketplace and never run `npm`, and CI fails when the committed bundle differs from a fresh build by a byte.
-- Releases are the maintainer's: a `dev → main` PR, squash-merged, then a tag from `main`. Publishing the release runs `release.yml`, which attaches every `dist/*.js`: thirteen assets, not one (see *Two builds, fourteen files*). The Marketplace downloads exactly the assets of a release, so one that carried only the card would install a map with no data. If the job fails, `gh workflow run release.yml -f tag=vX.Y.Z` re-runs it against the existing tag. The workflow refuses a tag that disagrees with `package.json`.
+- Releases are the maintainer's: a `dev → main` PR, squash-merged, then a tag from `main`. Publishing the release runs `release.yml`, which attaches every `dist/*.js`: fourteen assets, not one (see *Two builds, fourteen files*). The Marketplace downloads exactly the assets of a release, so one that carried only the card would install a map with no data. If the job fails, `gh workflow run release.yml -f tag=vX.Y.Z` re-runs it against the existing tag. The workflow refuses a tag that disagrees with `package.json`.
 - Contributions are accepted under the repo's MIT licence.
 
 ## Card toolchain

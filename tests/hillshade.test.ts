@@ -37,6 +37,20 @@ describe("the hill shading", () => {
     expect(facing[1]).toBeGreaterThan(20);
   });
 
+  it("turns a slope in shadow towards the theme's shadow colour, and lights it white", () => {
+    const at = Math.floor((SIDE * SIDE) / 2) * 4;
+    const pixel = (rise: number) =>
+      [
+        ...shadePixels(
+          relief((x, y) => 2000 + (x + y) * rise),
+          0.6,
+          [47, 95, 152],
+        ),
+      ].slice(at, at + 3);
+    expect(pixel(-100)).toEqual([47, 95, 152]);
+    expect(pixel(100)).toEqual([255, 255, 255]);
+  });
+
   it("shades a steeper slope and a higher strength more", () => {
     const slope = (rise: number): Relief => relief((x, y) => 4000 - (x + y) * rise);
     expect(middle(slope(200))[1]).toBeGreaterThan(middle(slope(50))[1]);

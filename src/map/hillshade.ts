@@ -3,11 +3,12 @@
  * the slopes of the tilted map (relief-gl.ts), worked out once per relief
  * into a picture of one pixel per cell that is laid over the terrain.
  *
- * A pixel is black or white, and its alpha says how much: black at alpha a
- * multiplies the colour under it by 1 − a, as the shader does. Flat ground
+ * A pixel is white or the shadow's colour, and its alpha says how much:
+ * black at alpha a multiplies the colour under it by 1 − a. Flat ground
  * is clear, so the plains keep the theme's exact colours.
  */
 import type { Relief } from "../layers/store.ts";
+import type { Rgb } from "./palette.ts";
 import { LIGHT } from "./relief-gl.ts";
 import { METRES_PER_UNIT } from "./view3d.ts";
 
@@ -16,7 +17,11 @@ import { METRES_PER_UNIT } from "./view3d.ts";
 const STRETCH = 2.5;
 
 /** RGBA pixels, one per cell of the relief, at a strength from 0 to 1. */
-export function shadePixels(relief: Relief, strength: number): Uint8ClampedArray<ArrayBuffer> {
+export function shadePixels(
+  relief: Relief,
+  strength: number,
+  shadow: Rgb = [0, 0, 0],
+): Uint8ClampedArray<ArrayBuffer> {
   const { columns, rows, metres } = relief;
   const pixels = new Uint8ClampedArray(columns * rows * 4);
   const [lx, ly, lz] = LIGHT as unknown as readonly [number, number, number];
@@ -35,6 +40,7 @@ export function shadePixels(relief: Relief, strength: number): Uint8ClampedArray
       const shade = strength * (light - lz);
       const at = (here + column) * 4;
       if (shade > 0) pixels.fill(255, at, at + 3);
+      else if (shade < 0) pixels.set(shadow, at);
       pixels[at + 3] = Math.abs(shade) * 255;
     }
   }

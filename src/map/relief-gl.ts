@@ -61,6 +61,7 @@ precision mediump float;
 uniform sampler2D u_drape;
 uniform vec3 u_light;
 uniform float u_shade;
+uniform vec3 u_shadow;
 in vec2 v_uv;
 in vec3 v_normal;
 out vec4 colour;
@@ -71,9 +72,9 @@ void main() {
   if (map.a < 0.5) discard;
   float light = dot(normalize(v_normal), u_light);
   // Flat ground keeps its colour; slopes facing the light brighten, the
-  // others darken.
+  // others turn towards the shadow colour, black unless the theme says.
   float shade = 1.0 + u_shade * (light - u_light.z);
-  colour = vec4(map.rgb / map.a * shade, 1.0);
+  colour = vec4(map.rgb / map.a * shade + u_shadow * max(1.0 - shade, 0.0), 1.0);
 }
 `;
 
@@ -302,6 +303,7 @@ export class ReliefGL {
       "u_drape",
       "u_light",
       "u_shade",
+      "u_shadow",
     ]);
     this.lineProgram = link(gl, LINE_VERTEX, LINE_FRAGMENT);
     this.lineUniforms = locations(gl, this.lineProgram, [
@@ -549,6 +551,7 @@ export class ReliefGL {
     lines: readonly LineSet[] = [],
     fills: readonly FillSet[] = [],
     backdrop: Rgb | null = null,
+    shadow: Rgb = [0, 0, 0],
   ): void {
     const { gl, relief, uniforms: u } = this;
     gl.viewport(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight);
@@ -570,6 +573,7 @@ export class ReliefGL {
     gl.uniform2f(u.u_map!, MAP_WIDTH, MAP_HEIGHT);
     gl.uniform3fv(u.u_light!, LIGHT);
     gl.uniform1f(u.u_shade!, 0.45);
+    gl.uniform3f(u.u_shadow!, shadow[0] / 255, shadow[1] / 255, shadow[2] / 255);
     const across = Math.ceil((relief.columns - 1) / stride) + 1;
     const strips = Math.ceil((relief.rows - 1) / stride);
     gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, across * 2, strips);

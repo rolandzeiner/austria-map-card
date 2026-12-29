@@ -1,6 +1,6 @@
 /**
  * The themes: the default is the palette mixed from Home Assistant's
- * colours, untouched; Leonida and Schulatlas are looks of their own.
+ * colours, untouched; the others are looks of their own.
  */
 import { describe, expect, it } from "vite-plus/test";
 
@@ -12,7 +12,7 @@ import {
   type Rgb,
 } from "../src/map/palette.ts";
 import { sorted } from "../src/sorted.ts";
-import { LEONIDA_LUT, SCHULATLAS_LUT, lookUp, paletteFor } from "../src/map/themes.ts";
+import { LEONIDA_LUT, SCHULATLAS_LUT, WINTER_LUT, lookUp, paletteFor } from "../src/map/themes.ts";
 import { THEME_IDS } from "../src/types.ts";
 import { storeWith } from "./chunks.ts";
 
@@ -65,6 +65,7 @@ describe("the look-up table", () => {
   it.each([
     ["Leonida", LEONIDA_LUT],
     ["Schulatlas", SCHULATLAS_LUT],
+    ["Winter", WINTER_LUT],
   ] as const)(
     "lists %s's heights in rising order, up to the highest band in the data",
     (_, lut) => {
@@ -150,12 +151,15 @@ describe("the Leonida theme", () => {
   });
 });
 
-describe("the Schulatlas theme", () => {
-  const atlas = paletteFor("schulatlas", LIGHT_THEME);
-  const heights = SCHULATLAS_LUT.map(([, colour]) => colour);
+describe.each([
+  ["schulatlas", SCHULATLAS_LUT],
+  ["winter", WINTER_LUT],
+] as const)("the %s theme", (id, lut) => {
+  const atlas = paletteFor(id, LIGHT_THEME);
+  const heights = lut.map(([, colour]) => colour);
 
   it("brings its own colours whatever the dashboard's theme, and keeps its font", () => {
-    const onDark = paletteFor("schulatlas", { ...DARK_THEME, font: "Inter, sans-serif" });
+    const onDark = paletteFor(id, { ...DARK_THEME, font: "Inter, sans-serif" });
     expect(JSON.stringify({ ...onDark, font: atlas.font })).toBe(JSON.stringify(atlas));
     expect(onDark.font).toBe("Inter, sans-serif");
   });
@@ -184,7 +188,6 @@ describe("the Schulatlas theme", () => {
     for (const name of [atlas.labelMuted, atlas.waterLabel]) {
       expect(contrast(rgb(name), edge), name).toBeGreaterThan(4.5);
     }
-    expect(contrast(rgb(atlas.grid!.text), rgb(atlas.grid!.ruler))).toBeGreaterThan(4.5);
   });
 
   it("gives every colour the tilted map reads as a solid one it can parse", () => {
@@ -199,10 +202,18 @@ describe("the Schulatlas theme", () => {
       atlas.road,
       atlas.roadCasing,
       atlas.accent,
-      atlas.grid!.line,
+      ...(atlas.grid === undefined ? [] : [atlas.grid.line]),
       atlas.sea!.deep,
     ]) {
       expect(parseColour(colour), colour).not.toBeNull();
     }
+  });
+});
+
+describe("the grids of the light themes", () => {
+  it("names the squares of Schulatlas readably, and leaves Winter without one", () => {
+    const grid = paletteFor("schulatlas", LIGHT_THEME).grid!;
+    expect(contrast(rgb(grid.text), rgb(grid.ruler))).toBeGreaterThan(4.5);
+    expect(paletteFor("winter", LIGHT_THEME).grid).toBeUndefined();
   });
 });

@@ -602,6 +602,7 @@ export class AustriaMapCard extends LitElement {
         this._palette ? reliefFills(store, this._layers, this._palette) : [],
         // Abroad the relief has no colour: a theme's sea shows there.
         this._palette?.sea ? parseColour(this._palette.sea.deep) : null,
+        this._palette?.shadow,
       );
       renderer.drawTilted(this._state(camera), view);
     }

@@ -360,6 +360,70 @@ const scenes = [
     zoom: 10,
     look: "schulatlas",
   },
+  {
+    name: "winter",
+    width: 760,
+    height: 403,
+    theme: LIGHT_THEME,
+    layers: standard,
+    look: "winter",
+  },
+  {
+    name: "winter-phone",
+    width: 400,
+    height: 212,
+    theme: DARK_THEME,
+    layers: standard,
+    look: "winter",
+  },
+  {
+    name: "winter-roads",
+    width: 760,
+    height: 403,
+    theme: LIGHT_THEME,
+    layers: [...standard, "glaciers", "main_roads", "motorways", "peaks"],
+    look: "winter",
+  },
+  {
+    name: "winter-tirol",
+    width: 760,
+    height: 403,
+    theme: LIGHT_THEME,
+    layers: [...standard, "districts", "glaciers", "motorways", "peaks"],
+    fit: "AT-7",
+    look: "winter",
+  },
+  {
+    name: "winter-selected",
+    width: 760,
+    height: 403,
+    theme: LIGHT_THEME,
+    layers: [...standard, "districts"],
+    fit: "AT-6",
+    select: "AT-6",
+    here: [47.0707, 15.4395],
+    look: "winter",
+  },
+  {
+    name: "winter-municipalities",
+    width: 760,
+    height: 403,
+    theme: LIGHT_THEME,
+    layers: [...everything, "main_roads", "motorways"],
+    at: "40709",
+    zoom: 9,
+    look: "winter",
+  },
+  {
+    name: "winter-bodensee",
+    width: 760,
+    height: 403,
+    theme: LIGHT_THEME,
+    layers: standard,
+    at: "80207",
+    zoom: 10,
+    look: "winter",
+  },
 ];
 
 function cameraFor(scene, size) {
@@ -429,6 +493,7 @@ if (process.argv.includes("--readme")) {
     ["preview-dark.webp", DARK_THEME],
     ["preview-leonida.webp", LIGHT_THEME, "leonida"],
     ["preview-schulatlas.webp", LIGHT_THEME, "schulatlas"],
+    ["preview-winter.webp", LIGHT_THEME, "winter"],
   ]) {
     const image = new URL(file, SCREENSHOTS);
     writeFileSync(image, render({ ...readme, theme, look }, 2).toBuffer("image/webp", 88));

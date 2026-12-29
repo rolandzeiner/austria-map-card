@@ -154,10 +154,13 @@ export const cardStyles = css`
     pointer-events: none;
   }
 
-  /* The Schulatlas theme is light all over, whatever the dashboard's theme:
-     one ring in its dark ink shows on the paper and every height. */
+  /* Schulatlas and Winter are light all over, whatever the dashboard's theme:
+     one ring in their dark ink shows on the page and every height. */
   .theme-schulatlas canvas:focus-visible {
     outline-color: #2a211b;
+  }
+  .theme-winter canvas:focus-visible {
+    outline-color: #13294a;
   }
 
   /* Marks the spot that Enter reads out, while the map has keyboard focus. */
@@ -184,6 +187,9 @@ export const cardStyles = css`
 
   .theme-schulatlas .crosshair {
     --amc-accent: #2a211b;
+  }
+  .theme-winter .crosshair {
+    --amc-accent: #13294a;
   }
 
   /* ── Controls on the map ─────────────────────────────────────────── */

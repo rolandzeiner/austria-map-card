@@ -84,6 +84,8 @@ export interface Palette {
   /** Set by a theme that shades the slopes on the flat map too: how strongly,
    *  from 0 to 1. The tilted map always shades its own. */
   readonly hillshade?: number;
+  /** What a slope in shadow turns towards, flat and tilted. Black without it. */
+  readonly shadow?: Rgb;
   /** True where a motorway's shield carries the pictogram of the Autobahn
    *  sign over its number. */
   readonly motorwaySign?: boolean;

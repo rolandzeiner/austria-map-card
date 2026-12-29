@@ -188,6 +188,69 @@ function schulatlasPalette(font: string): Palette {
   };
 }
 
+// ── Winter ────────────────────────────────────────────────────────────────
+// The painted panorama on a ski map: dark firs in the lowland, snow from the
+// foothills up, blue shadows on the slopes, roads in the red of a piste, and
+// pale frosty haze all round. No grid: a panorama has none.
+
+/** Ground height to colour: fir green turns blue-grey, then ever whiter snow. */
+export const WINTER_LUT: ReadonlyArray<readonly [metres: number, colour: Rgb]> = [
+  [0, hex("#7fae98")],
+  [400, hex("#9bc3b4")],
+  [700, hex("#a3c8d3")],
+  [1000, hex("#a9cde2")],
+  [1300, hex("#bbd9ea")],
+  [1600, hex("#cfe4f1")],
+  [1900, hex("#e2eff7")],
+  [2200, hex("#f3f9fc")],
+  [2500, hex("#ffffff")],
+];
+
+const WINTER_HAZE = hex("#e4ebf2");
+const WINTER_SHADOW = hex("#2f5f98");
+const WINTER_INK = hex("#13294a");
+
+function winterPalette(font: string): Palette {
+  return {
+    dark: false,
+    font,
+    land: css(lookUp(WINTER_LUT, 0)),
+    water: css(hex("#2672ad")),
+    waterLabel: css(hex("#0c4a80")),
+    glacier: css(hex("#a4dcf2")),
+    outline: css(hex("#1d3557")),
+    province: css(hex("#2c4a73")),
+    district: css(hex("#42618a")),
+    municipality: css(hex("#56749a")),
+    label: css(WINTER_INK),
+    labelMuted: css(hex("#33496b")),
+    halo: css(hex("#f6fafd"), 0.82),
+    accent: css(hex("#991059")),
+    // A pale pink that lifts the firs and still shows on the snow.
+    accentFill: css(hex("#ffdcea"), 0.5),
+    motorway: css(hex("#d81f3a")),
+    motorwayCasing: css(hex("#7c1024")),
+    road: css(hex("#e8637a")),
+    roadCasing: css(hex("#a83248")),
+    shield: css(hex("#1e54a0")),
+    shieldText: css(WHITE),
+    mainShield: css(WHITE),
+    mainShieldText: css(WINTER_INK),
+    band: (level) => css(lookUp(WINTER_LUT, level)),
+    hillshade: 0.75,
+    shadow: WINTER_SHADOW,
+    // No sea: frosty haze, with the shadow of the country on it.
+    sea: {
+      deep: css(WINTER_HAZE),
+      shelf: [
+        { reach: 14, colour: css(WINTER_SHADOW, 0.07) },
+        { reach: 8, colour: css(WINTER_SHADOW, 0.1) },
+        { reach: 3.5, colour: css(WINTER_SHADOW, 0.16) },
+      ],
+    },
+  };
+}
+
 /** The palette a theme draws with. `theme` is what the card read from Home Assistant. */
 export function paletteFor(id: ThemeId, theme: Theme): Palette {
   switch (id) {
@@ -195,6 +258,8 @@ export function paletteFor(id: ThemeId, theme: Theme): Palette {
       return leonidaPalette(theme.font);
     case "schulatlas":
       return schulatlasPalette(theme.font);
+    case "winter":
+      return winterPalette(theme.font);
     case "default":
       return derivePalette(theme);
   }

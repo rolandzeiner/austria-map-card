@@ -74,8 +74,8 @@ export class MapRenderer {
   private readonly shapes: ShapeCache;
   private readonly createCanvas: CanvasFactory;
   private palette: Palette | undefined;
-  /** The hill shading, and the relief and strength it was made from. */
-  private shading: { relief: Relief; strength: number; image: CanvasImageSource } | undefined;
+  /** The hill shading, and the relief and palette it was made from. */
+  private shading: { relief: Relief; palette: Palette; image: CanvasImageSource } | undefined;
   private width = 0;
   private height = 0;
   private dpr = 1;
@@ -185,7 +185,7 @@ export class MapRenderer {
     // into the picture for the tilted map, which is lit there.
     const shaded = state.fillsOnly !== true && layers.has("terrain");
     for (const layer of LAYERS) {
-      if (layer.id === "lakes" && shaded) this.shadeSlopes(palette.hillshade, scale);
+      if (layer.id === "lakes" && shaded) this.shadeSlopes(palette, scale);
       if (layer.clipped && on(layer.id, layer.minScale)) layer.draw(dc);
     }
     ctx.restore();
@@ -243,17 +243,18 @@ export class MapRenderer {
 
   /** Lay the hill shading over the terrain, once the relief is there. The
    *  context is in map units, and a cell of the relief is one of them. */
-  private shadeSlopes(strength: number | undefined, scale: number): void {
+  private shadeSlopes(palette: Palette, scale: number): void {
     const relief = this.store.relief;
+    const strength = palette.hillshade;
     if (strength === undefined || relief === undefined) return;
-    if (this.shading?.relief !== relief || this.shading.strength !== strength) {
+    if (this.shading?.relief !== relief || this.shading.palette !== palette) {
       const image = this.createCanvas(relief.columns, relief.rows);
       const ctx = image.getContext("2d");
       if (ctx === null) return;
       const pixels = ctx.createImageData(relief.columns, relief.rows);
-      pixels.data.set(shadePixels(relief, strength));
+      pixels.data.set(shadePixels(relief, strength, palette.shadow));
       ctx.putImageData(pixels, 0, 0);
-      this.shading = { relief, strength, image };
+      this.shading = { relief, palette, image };
     }
     const { ctx } = this;
     // Close up a cell is many pixels wide and its shadow a soft blot, so the

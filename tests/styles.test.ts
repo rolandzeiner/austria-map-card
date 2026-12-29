@@ -50,6 +50,10 @@ describe("focus", () => {
     expect(css).toMatch(/\.theme-schulatlas canvas:focus-visible\s*{[^}]*outline-color:\s*#2a211b/);
   });
 
+  it("rings the Winter map in its dark ink too", () => {
+    expect(css).toMatch(/\.theme-winter canvas:focus-visible\s*{[^}]*outline-color:\s*#13294a/);
+  });
+
   it("rings the Leonida map twice, white inside dark, so one ring shows on sea and land alike", () => {
     expect(css).toMatch(/\.theme-leonida canvas:focus-visible\s*{[^}]*outline-color:\s*#fff/);
     expect(css).toMatch(

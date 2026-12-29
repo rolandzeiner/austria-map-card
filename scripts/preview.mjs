@@ -424,6 +424,70 @@ const scenes = [
     zoom: 10,
     look: "winter",
   },
+  {
+    name: "night",
+    width: 760,
+    height: 403,
+    theme: LIGHT_THEME,
+    layers: standard,
+    look: "night",
+  },
+  {
+    name: "night-phone",
+    width: 400,
+    height: 212,
+    theme: DARK_THEME,
+    layers: standard,
+    look: "night",
+  },
+  {
+    name: "night-roads",
+    width: 760,
+    height: 403,
+    theme: LIGHT_THEME,
+    layers: [...standard, "glaciers", "main_roads", "motorways", "peaks"],
+    look: "night",
+  },
+  {
+    name: "night-tirol",
+    width: 760,
+    height: 403,
+    theme: LIGHT_THEME,
+    layers: [...standard, "districts", "glaciers", "motorways", "peaks"],
+    fit: "AT-7",
+    look: "night",
+  },
+  {
+    name: "night-selected",
+    width: 760,
+    height: 403,
+    theme: LIGHT_THEME,
+    layers: [...standard, "districts"],
+    fit: "AT-6",
+    select: "AT-6",
+    here: [47.0707, 15.4395],
+    look: "night",
+  },
+  {
+    name: "night-municipalities",
+    width: 760,
+    height: 403,
+    theme: LIGHT_THEME,
+    layers: [...everything, "main_roads", "motorways"],
+    at: "40709",
+    zoom: 9,
+    look: "night",
+  },
+  {
+    name: "night-bodensee",
+    width: 760,
+    height: 403,
+    theme: LIGHT_THEME,
+    layers: standard,
+    at: "80207",
+    zoom: 10,
+    look: "night",
+  },
 ];
 
 function cameraFor(scene, size) {
@@ -494,6 +558,7 @@ if (process.argv.includes("--readme")) {
     ["preview-leonida.webp", LIGHT_THEME, "leonida"],
     ["preview-schulatlas.webp", LIGHT_THEME, "schulatlas"],
     ["preview-winter.webp", LIGHT_THEME, "winter"],
+    ["preview-night.webp", LIGHT_THEME, "night"],
   ]) {
     const image = new URL(file, SCREENSHOTS);
     writeFileSync(image, render({ ...readme, theme, look }, 2).toBuffer("image/webp", 88));

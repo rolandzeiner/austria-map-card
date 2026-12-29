@@ -251,6 +251,66 @@ function winterPalette(font: string): Palette {
   };
 }
 
+// ── Night ─────────────────────────────────────────────────────────────────
+// The country from orbit on a clear night: the towns are its light, the
+// motorways faint amber threads between them, the mountains just visible
+// under the moon, and a thin blue glow of air round the edge.
+
+/** Ground height to colour: nearly black, a little more moonlight higher up. */
+export const NIGHT_LUT: ReadonlyArray<readonly [metres: number, colour: Rgb]> = [
+  [0, hex("#0a101d")],
+  [400, hex("#0c1424")],
+  [700, hex("#0f192c")],
+  [1000, hex("#131f36")],
+  [1300, hex("#182641")],
+  [1600, hex("#1e2e4c")],
+  [1900, hex("#263858")],
+  [2200, hex("#304466")],
+  [2500, hex("#3d5277")],
+];
+
+const NIGHT_AIR = hex("#4d9be6");
+
+function nightPalette(font: string): Palette {
+  return {
+    dark: true,
+    font,
+    land: css(lookUp(NIGHT_LUT, 0)),
+    water: css(hex("#1d4672")),
+    waterLabel: css(hex("#8dbbe8")),
+    glacier: css(hex("#61779f")),
+    outline: css(hex("#4f7db5")),
+    province: css(hex("#4a6493")),
+    district: css(hex("#3f5580")),
+    municipality: css(hex("#34476a")),
+    label: css(hex("#fbf1da")),
+    labelMuted: css(hex("#b4c2da")),
+    halo: css(hex("#05080f"), 0.8),
+    accent: css(hex("#4fe0ff")),
+    accentFill: css(hex("#4fe0ff"), 0.14),
+    motorway: css(hex("#a86f2a")),
+    motorwayCasing: css(hex("#3a2a1a")),
+    road: css(hex("#7d5c33")),
+    roadCasing: css(hex("#2a2320")),
+    shield: css(hex("#1e54a0")),
+    shieldText: css(WHITE),
+    mainShield: css(hex("#d9dfea")),
+    mainShieldText: css(hex("#10182a")),
+    band: (level) => css(lookUp(NIGHT_LUT, level)),
+    hillshade: 0.4,
+    lights: { core: hex("#fff3cf"), glow: hex("#ffa63d") },
+    // No sea: the dark, with the glow of the air along the border.
+    sea: {
+      deep: css(hex("#04070d")),
+      shelf: [
+        { reach: 16, colour: css(NIGHT_AIR, 0.05) },
+        { reach: 9, colour: css(NIGHT_AIR, 0.08) },
+        { reach: 4, colour: css(NIGHT_AIR, 0.13) },
+      ],
+    },
+  };
+}
+
 /** The palette a theme draws with. `theme` is what the card read from Home Assistant. */
 export function paletteFor(id: ThemeId, theme: Theme): Palette {
   switch (id) {
@@ -260,6 +320,8 @@ export function paletteFor(id: ThemeId, theme: Theme): Palette {
       return schulatlasPalette(theme.font);
     case "winter":
       return winterPalette(theme.font);
+    case "night":
+      return nightPalette(theme.font);
     case "default":
       return derivePalette(theme);
   }

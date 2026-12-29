@@ -162,6 +162,10 @@ export const cardStyles = css`
   .theme-winter canvas:focus-visible {
     outline-color: #13294a;
   }
+  /* Night is dark all over, so its ring is light. */
+  .theme-night canvas:focus-visible {
+    outline-color: #4fe0ff;
+  }
 
   /* Marks the spot that Enter reads out, while the map has keyboard focus. */
   .crosshair {
@@ -190,6 +194,9 @@ export const cardStyles = css`
   }
   .theme-winter .crosshair {
     --amc-accent: #13294a;
+  }
+  .theme-night .crosshair {
+    --amc-accent: #4fe0ff;
   }
 
   /* ── Controls on the map ─────────────────────────────────────────── */

@@ -19,6 +19,7 @@ import type { MapStore, Relief } from "../layers/store.ts";
 import type { LayerId } from "../types.ts";
 import { toMap, toScreen, visibleBox, type Box, type Camera, type Size } from "./camera.ts";
 import { drawGrid, drawRuler, rulerInset } from "./grid.ts";
+import { GLOW_SIZE, drawLights, paintGlow } from "./lights.ts";
 import { drawLabels, type DrawnCity, type Feature } from "./labels.ts";
 import { shadePixels } from "./hillshade.ts";
 import type { Palette, Sea } from "./palette.ts";
@@ -39,6 +40,9 @@ export interface RenderState {
    * picture laid over the tilted map, which draws its lines itself.
    */
   readonly fillsOnly?: boolean;
+  /** Whether a theme that lights the towns does so. Follows the towns layer
+   *  unless given: the picture for the tilted map has no towns of its own. */
+  readonly lights?: boolean;
 }
 
 /** The part of a canvas element the renderer uses. */
@@ -74,6 +78,8 @@ export class MapRenderer {
   private readonly shapes: ShapeCache;
   private readonly createCanvas: CanvasFactory;
   private palette: Palette | undefined;
+  /** The painted glow of a town, and the palette it was made from. */
+  private glow: { palette: Palette; image: CanvasImageSource } | undefined;
   /** The hill shading, and the relief and palette it was made from. */
   private shading: { relief: Relief; palette: Palette; image: CanvasImageSource } | undefined;
   private width = 0;
@@ -188,6 +194,7 @@ export class MapRenderer {
       if (layer.id === "lakes" && shaded) this.shadeSlopes(palette, scale);
       if (layer.clipped && on(layer.id, layer.minScale)) layer.draw(dc);
     }
+    if (state.lights ?? layers.has("cities")) this.lightTowns(palette, dc.box, scale);
     ctx.restore();
 
     if (state.fillsOnly !== true) {
@@ -239,6 +246,20 @@ export class MapRenderer {
       ctx.lineWidth = Math.min(band.reach * 2, SHELF_MOST / scale);
       ctx.stroke(coast);
     }
+  }
+
+  /** Light the towns, on a theme that does. The context is in map units. */
+  private lightTowns(palette: Palette, box: Box, scale: number): void {
+    const places = this.store.places;
+    if (palette.lights === undefined || places === undefined) return;
+    if (this.glow?.palette !== palette) {
+      const image = this.createCanvas(GLOW_SIZE, GLOW_SIZE);
+      const ctx = image.getContext("2d");
+      if (ctx === null) return;
+      paintGlow(ctx, palette.lights);
+      this.glow = { palette, image };
+    }
+    drawLights(this.ctx, this.glow.image, places, box, scale);
   }
 
   /** Lay the hill shading over the terrain, once the relief is there. The

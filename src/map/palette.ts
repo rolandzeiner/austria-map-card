@@ -43,6 +43,12 @@ export interface GridStyle {
   readonly text: string;
 }
 
+/** The light of a town at night: its bright middle, and the glow round it. */
+export interface Lights {
+  readonly core: Rgb;
+  readonly glow: Rgb;
+}
+
 export interface Palette {
   readonly dark: boolean;
   readonly font: string;
@@ -86,6 +92,8 @@ export interface Palette {
   readonly hillshade?: number;
   /** What a slope in shadow turns towards, flat and tilted. Black without it. */
   readonly shadow?: Rgb;
+  /** Set by a theme that lights the towns, as far as the towns layer is on. */
+  readonly lights?: Lights;
   /** True where a motorway's shield carries the pictogram of the Autobahn
    *  sign over its number. */
   readonly motorwaySign?: boolean;

@@ -54,6 +54,10 @@ describe("focus", () => {
     expect(css).toMatch(/\.theme-winter canvas:focus-visible\s*{[^}]*outline-color:\s*#13294a/);
   });
 
+  it("rings the Night map in its light blue", () => {
+    expect(css).toMatch(/\.theme-night canvas:focus-visible\s*{[^}]*outline-color:\s*#4fe0ff/);
+  });
+
   it("rings the Leonida map twice, white inside dark, so one ring shows on sea and land alike", () => {
     expect(css).toMatch(/\.theme-leonida canvas:focus-visible\s*{[^}]*outline-color:\s*#fff/);
     expect(css).toMatch(

@@ -524,9 +524,11 @@ export class AustriaMapCard extends LitElement {
     const layers = this._drapeLayers();
     const selection =
       this._selection?.kind === "city" || this._selection?.kind === "peak" ? null : this._selection;
+    const lights = palette.lights !== undefined && this._layers.has("cities");
     const key = [
       this._loader.store.revision,
       [...layers].join(),
+      lights,
       this._paletteKey,
       JSON.stringify(selection),
     ].join("|");
@@ -540,6 +542,7 @@ export class AustriaMapCard extends LitElement {
       selection,
       here: null,
       fillsOnly: true,
+      lights,
     });
     gl.setDrape(drape.canvas, key);
   }

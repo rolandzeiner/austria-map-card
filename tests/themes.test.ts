@@ -12,7 +12,14 @@ import {
   type Rgb,
 } from "../src/map/palette.ts";
 import { sorted } from "../src/sorted.ts";
-import { LEONIDA_LUT, SCHULATLAS_LUT, WINTER_LUT, lookUp, paletteFor } from "../src/map/themes.ts";
+import {
+  LEONIDA_LUT,
+  NIGHT_LUT,
+  SCHULATLAS_LUT,
+  WINTER_LUT,
+  lookUp,
+  paletteFor,
+} from "../src/map/themes.ts";
 import { THEME_IDS } from "../src/types.ts";
 import { storeWith } from "./chunks.ts";
 
@@ -66,6 +73,7 @@ describe("the look-up table", () => {
     ["Leonida", LEONIDA_LUT],
     ["Schulatlas", SCHULATLAS_LUT],
     ["Winter", WINTER_LUT],
+    ["Night", NIGHT_LUT],
   ] as const)(
     "lists %s's heights in rising order, up to the highest band in the data",
     (_, lut) => {
@@ -215,5 +223,37 @@ describe("the grids of the light themes", () => {
     const grid = paletteFor("schulatlas", LIGHT_THEME).grid!;
     expect(contrast(rgb(grid.text), rgb(grid.ruler))).toBeGreaterThan(4.5);
     expect(paletteFor("winter", LIGHT_THEME).grid).toBeUndefined();
+  });
+});
+
+describe("the Night theme", () => {
+  const night = paletteFor("night", LIGHT_THEME);
+  const heights = NIGHT_LUT.map(([, colour]) => colour);
+
+  it("brings its own colours whatever the dashboard's theme, and keeps its font", () => {
+    const onDark = paletteFor("night", { ...DARK_THEME, font: "Inter, sans-serif" });
+    expect(JSON.stringify({ ...onDark, font: night.font })).toBe(JSON.stringify(night));
+    expect(onDark.font).toBe("Inter, sans-serif");
+  });
+
+  it("gets lighter with every height, and stays far darker than the lights", () => {
+    const light = heights.map(luminance);
+    expect(light).toEqual(sorted(light, (a, b) => a - b));
+    for (const ground of heights) expect(contrast(night.lights!.glow, ground)).toBeGreaterThan(3);
+  });
+
+  it("keeps names readable on every height and on the glow's dark edge", () => {
+    for (const ground of [...heights, rgb(night.sea!.deep)]) {
+      expect(contrast(rgb(night.label), ground)).toBeGreaterThan(4.5);
+      expect(contrast(rgb(night.accent), ground)).toBeGreaterThan(3);
+    }
+    const edge = parseColour(night.halo) as Rgb;
+    for (const name of [night.labelMuted, night.waterLabel])
+      expect(contrast(rgb(name), edge), name).toBeGreaterThan(4.5);
+  });
+
+  it("is the only theme that lights the towns", () => {
+    const lit = THEME_IDS.filter((id) => paletteFor(id, LIGHT_THEME).lights !== undefined);
+    expect(lit).toEqual(["night"]);
   });
 });

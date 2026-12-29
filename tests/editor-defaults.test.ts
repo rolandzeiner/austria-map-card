@@ -84,7 +84,7 @@ describe("config validation", () => {
     ],
     [{ layers: "terrain" }, /"layers" must be a list of/],
     [{ view: "AT-10" }, /"view" must be one of: austria, AT-1/],
-    [{ theme: "vice" }, /"theme" must be one of: default, leonida, schulatlas, winter/],
+    [{ theme: "vice" }, /"theme" must be one of: default, leonida, schulatlas, winter, night/],
     [{ show_labels: "yes" }, /"show_labels" must be true or false/],
     [{ show_layer_control: 1 }, /"show_layer_control" must be true or false/],
     [{ title: 42 }, /"title" must be text/],

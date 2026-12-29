@@ -53,7 +53,7 @@ export type ProvinceId = (typeof PROVINCE_IDS)[number];
 
 /** How the map is drawn. `default` takes its colours from the Home
  *  Assistant theme; the others bring their own (src/map/themes.ts). */
-export const THEME_IDS = ["default", "leonida", "schulatlas", "winter"] as const;
+export const THEME_IDS = ["default", "leonida", "schulatlas", "winter", "night"] as const;
 export type ThemeId = (typeof THEME_IDS)[number];
 
 /** What the card opens on: the whole country or one province. */
@@ -74,7 +74,7 @@ export interface AustriaMapCardConfig extends LovelaceCardConfig {
   show_layer_control?: boolean;
   /** `austria` or a province code, `AT-1` to `AT-9`. Default `austria`. */
   view?: MapView;
-  /** `default`, `leonida`, `schulatlas` or `winter`. Default `default`. */
+  /** `default`, `leonida`, `schulatlas`, `winter` or `night`. Default `default`. */
   theme?: ThemeId;
   /** Mark where you are with a pin. Default false. */
   show_location?: boolean;

@@ -1,6 +1,6 @@
 {
   "name": "austria-map-card",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "private": true,
   "description": "Standalone Lovelace custom card — a zoomable layer map of Austria, drawn from official open data.",
   "type": "module",
@@ -18,12 +18,12 @@
     "lit": "^3.3.3"
   },
   "devDependencies": {
-    "@napi-rs/canvas": "1.1.0",
+    "@napi-rs/canvas": "1.2.1",
     "happy-dom": "21.0.4",
-    "vite-plus": "1.8.0"
+    "vite-plus": "1.12.0"
   },
   "overrides": {
-    "vite": "npm:@voidzero-dev/vite-plus-core@8.3.8001"
+    "vite": "npm:@voidzero-dev/vite-plus-core@8.4.5000"
   },
   "devEngines": {
     "packageManager": {

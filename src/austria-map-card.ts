@@ -24,11 +24,12 @@ import {
 } from "./map/camera.ts";
 import { MapGesture, ZOOM_STEP, keyCommand, wheelFactor, type Pose } from "./map/gestures.ts";
 import type { Feature } from "./map/labels.ts";
-import { derivePalette, readTheme, type Palette } from "./map/palette.ts";
+import { parseColour, readTheme, type Palette } from "./map/palette.ts";
 import { project, type MapPoint } from "./map/projection.ts";
 import { ReliefGL } from "./map/relief-gl.ts";
 import { reliefFills, reliefLines } from "./map/relief-lines.ts";
 import { MapRenderer, type RenderState } from "./map/renderer.ts";
+import { paletteFor } from "./map/themes.ts";
 import {
   FLAT,
   TILT_PITCH,
@@ -61,6 +62,8 @@ const LICENCE_URL = "https://creativecommons.org/licenses/by/4.0/";
 
 /** Pixels across of the flat map laid over the relief. */
 const DRAPE_WIDTH = 3072;
+/** Milliseconds a frame may spend painting the lights of a theme that has them. */
+const LIGHT_BUDGET = 10;
 /** The layers that fill an area, in the registry's drawing order. They are
  *  painted into the drape; everything else is a line or a label and is drawn
  *  sharp over the relief. */
@@ -106,8 +109,6 @@ export class AustriaMapCard extends LitElement {
   @state() private _toast = false;
   /** What Enter found nothing under; cleared by the next selection. */
   @state() private _nothingHere = false;
-  /** Bumped when something the template shows changed outside Lit's view. */
-  @state() private _revision = 0;
   /** Tilt and compass heading; FLAT is the plain map. Lasts for the session. */
   @state() private _orientation: Orientation = FLAT;
   /** False once WebGL 2 turned out not to be there. */
@@ -156,6 +157,7 @@ export class AustriaMapCard extends LitElement {
     // list of layers replaces the session's, a new opening view moves the map.
     if (next.layers.join() !== previous.layers.join()) this._layers = new Set(next.layers);
     if (next.view !== previous.view) this._camera = this._openingCamera();
+    if (next.theme !== previous.theme) this._refreshPalette(false);
     if (!next.show_layer_control) this._layersOpen = false;
     if (this.isConnected) this._syncDeviceWatch();
     this._requestDraw();
@@ -302,7 +304,7 @@ export class AustriaMapCard extends LitElement {
     const renderer = this._renderer;
     const probe = this._probe;
     if (!renderer || !probe) return;
-    const key = this._hassFingerprint();
+    const key = `${this._hassFingerprint()}|${this._config.theme}`;
     if (!force && key === this._paletteKey && renderer.hasPalette) return;
     const theme = readTheme(probe, this._isDark());
     if (theme === null) {
@@ -310,7 +312,7 @@ export class AustriaMapCard extends LitElement {
       return;
     }
     this._paletteKey = key;
-    this._palette = derivePalette(theme);
+    this._palette = paletteFor(this._config.theme, theme);
     renderer.setPalette(this._palette);
     this._requestDraw();
   }
@@ -524,9 +526,11 @@ export class AustriaMapCard extends LitElement {
     const layers = this._drapeLayers();
     const selection =
       this._selection?.kind === "city" || this._selection?.kind === "peak" ? null : this._selection;
+    const lights = palette.lights !== undefined && this._layers.has("cities");
     const key = [
       this._loader.store.revision,
       [...layers].join(),
+      lights,
       this._paletteKey,
       JSON.stringify(selection),
     ].join("|");
@@ -540,6 +544,7 @@ export class AustriaMapCard extends LitElement {
       selection,
       here: null,
       fillsOnly: true,
+      lights,
     });
     gl.setDrape(drape.canvas, key);
   }
@@ -572,6 +577,11 @@ export class AustriaMapCard extends LitElement {
     const camera = this._camera ?? homeCamera(renderer.size);
     // Ask for whatever this view needs; what is already there costs nothing.
     this._loader.request(chunksFor(this._layers, camera.k));
+    // A theme that shades the flat map reads the slopes off the 3D relief.
+    if (this._palette?.hillshade !== undefined && this._layers.has("terrain"))
+      this._loader.request(["relief"]);
+    if (this._palette?.lights !== undefined && this._layers.has("cities"))
+      this._loader.request(["lights"]);
     const gl = this._flat ? null : this._relief();
     if (gl === null || gl.lost) {
       if (this._reliefCanvas) this._reliefCanvas.hidden = true;
@@ -579,7 +589,9 @@ export class AustriaMapCard extends LitElement {
         this._canTilt = false;
         this._orientation = FLAT;
       }
-      renderer.draw(this._state(camera));
+      this._drape?.renderer.dropLights();
+      renderer.draw({ ...this._state(camera), lightBudget: LIGHT_BUDGET });
+      if (renderer.unfinished) this._requestDraw();
     } else {
       if (this._reliefCanvas) this._reliefCanvas.hidden = false;
       const tilted = new Set([
@@ -597,6 +609,9 @@ export class AustriaMapCard extends LitElement {
           ? reliefLines(store, this._layers, camera.k, this._selection, this._palette)
           : [],
         this._palette ? reliefFills(store, this._layers, this._palette) : [],
+        // Abroad the relief has no colour: a theme's sea shows there.
+        this._palette?.sea ? parseColour(this._palette.sea.deep) : null,
+        this._palette?.shadow,
       );
       renderer.drawTilted(this._state(camera), view);
     }
@@ -614,11 +629,11 @@ export class AustriaMapCard extends LitElement {
     ].join();
     if (key === this._viewKey) return;
     this._viewKey = key;
-    this._revision += 1;
+    this.requestUpdate();
   }
 
   private readonly _onData = (): void => {
-    this._revision += 1;
+    this.requestUpdate();
     this._requestDraw();
   };
 
@@ -816,8 +831,6 @@ export class AustriaMapCard extends LitElement {
   }
 
   protected override render(): TemplateResult {
-    // Read so the template is rebuilt when the loader or the view changes.
-    void this._revision;
     const config = this._config;
     const loader = this._loader;
     const ready = loader.state("base") === "ready";
@@ -827,7 +840,7 @@ export class AustriaMapCard extends LitElement {
       <ha-card class=${this._fixedHeight ? "fixed-height" : ""}>
         <span class="probe" aria-hidden="true"></span>
         ${config.title ? html`<h2 class="title">${config.title}</h2>` : nothing}
-        <div class="stage">
+        <div class="stage theme-${config.theme}">
           <canvas
             class=${classMap({ map: true, zoomed: zoom > 1.0001, tilted: !this._flat })}
             tabindex="0"

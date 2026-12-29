@@ -17,11 +17,11 @@ import { MapStore } from "./store.ts";
  * - `outdated`: the file is not in the format this card reads. The browser
  *   holds files of two versions; only reloading the page fixes that.
  */
-export type ChunkState = "idle" | "loading" | "ready" | "failed" | "outdated";
+type ChunkState = "idle" | "loading" | "ready" | "failed" | "outdated";
 
 export type Importer = (url: string) => Promise<unknown>;
 
-export interface LoaderOptions {
+interface LoaderOptions {
   /** URL of the card's own module; the chunks lie beside it. */
   readonly base: string;
   /** The card version and the data's fingerprint, as a cache key: a new

@@ -24,7 +24,7 @@ export interface ElevationGrid {
 // The BEV's grid: Esri ASCII tiles in MGI / Austria Lambert (EPSG:31287)
 // ---------------------------------------------------------------------------
 
-export interface AsciiGrid {
+interface AsciiGrid {
   readonly columns: number;
   readonly rows: number;
   /** Outer corner of the lower-left cell, in metres. */

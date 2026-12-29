@@ -10,7 +10,7 @@
  * second cell for the whole-country view is a uniform.
  *
  * The "cloth" is the flat map's fills, drawn by the 2D renderer into a
- * canvas of its own: land, terrain, the glaciers. Borders and rivers are
+ * canvas of its own: land, terrain, the glaciers, a theme's town lights. Borders and rivers are
  * lines of their own (relief-lines.ts), drawn a constant number of pixels
  * wide however far the cloth is magnified, and the lakes are fills of
  * their own on the ground, counted out with the stencil buffer so an
@@ -21,6 +21,7 @@
  */
 import type { Relief } from "../layers/store.ts";
 import type { FillSet, LineSet } from "./relief-lines.ts";
+import type { Rgb } from "./palette.ts";
 import { MAP_HEIGHT, MAP_WIDTH } from "./projection.ts";
 import { METRES_PER_UNIT, type View3D } from "./view3d.ts";
 
@@ -60,6 +61,7 @@ precision mediump float;
 uniform sampler2D u_drape;
 uniform vec3 u_light;
 uniform float u_shade;
+uniform vec3 u_shadow;
 in vec2 v_uv;
 in vec3 v_normal;
 out vec4 colour;
@@ -70,9 +72,9 @@ void main() {
   if (map.a < 0.5) discard;
   float light = dot(normalize(v_normal), u_light);
   // Flat ground keeps its colour; slopes facing the light brighten, the
-  // others darken.
+  // others turn towards the shadow colour, black unless the theme says.
   float shade = 1.0 + u_shade * (light - u_light.z);
-  colour = vec4(map.rgb / map.a * shade, 1.0);
+  colour = vec4(map.rgb / map.a * shade + u_shadow * max(1.0 - shade, 0.0), 1.0);
 }
 `;
 
@@ -156,13 +158,14 @@ const LINE_FRAGMENT = `#version 300 es
 precision highp float;
 uniform vec3 u_colour;
 uniform float u_width;
+uniform float u_alpha;
 in float v_across;
 out vec4 colour;
 
 void main() {
   // Full inside the line, fading over the last pixel: lines thinner than a
   // pixel come out fainter, not jagged.
-  float cover = clamp(u_width * 0.5 + 0.5 - abs(v_across), 0.0, 1.0) * min(u_width, 1.0);
+  float cover = clamp(u_width * 0.5 + 0.5 - abs(v_across), 0.0, 1.0) * min(u_width, 1.0) * u_alpha;
   if (cover <= 0.0) discard;
   colour = vec4(u_colour * cover, cover);
 }
@@ -206,7 +209,7 @@ interface LineBuffer {
 }
 
 /** Light from the north-west, 40° above the horizon: the hill-shading of every atlas. */
-const LIGHT = (() => {
+export const LIGHT = (() => {
   const altitude = (40 * Math.PI) / 180;
   const v = [
     -Math.cos(altitude) / Math.SQRT2,
@@ -300,6 +303,7 @@ export class ReliefGL {
       "u_drape",
       "u_light",
       "u_shade",
+      "u_shadow",
     ]);
     this.lineProgram = link(gl, LINE_VERTEX, LINE_FRAGMENT);
     this.lineUniforms = locations(gl, this.lineProgram, [
@@ -312,6 +316,7 @@ export class ReliefGL {
       "u_half",
       "u_width",
       "u_colour",
+      "u_alpha",
     ]);
     this.fillProgram = link(gl, FILL_VERTEX, FILL_FRAGMENT);
     this.fillUniforms = locations(gl, this.fillProgram, [
@@ -398,9 +403,11 @@ export class ReliefGL {
     if (canvas.height !== h) canvas.height = h;
   }
 
-  public clear(): void {
+  /** Clear to nothing, or to a theme's sea: the colour behind the relief. */
+  public clear(backdrop: Rgb | null = null): void {
     const { gl } = this;
-    gl.clearColor(0, 0, 0, 0);
+    if (backdrop === null) gl.clearColor(0, 0, 0, 0);
+    else gl.clearColor(backdrop[0] / 255, backdrop[1] / 255, backdrop[2] / 255, 1);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT | gl.STENCIL_BUFFER_BIT);
   }
 
@@ -523,6 +530,7 @@ export class ReliefGL {
       const buffer = this.lineBuffer(set);
       if (buffer === null) continue;
       gl.uniform1f(u.u_width!, set.width * dpr);
+      gl.uniform1f(u.u_alpha!, set.alpha ?? 1);
       gl.uniform3f(u.u_colour!, set.colour[0] / 255, set.colour[1] / 255, set.colour[2] / 255);
       gl.bindVertexArray(buffer.vao);
       gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, buffer.count);
@@ -533,11 +541,21 @@ export class ReliefGL {
     gl.disable(gl.DEPTH_TEST);
   }
 
-  /** Draw a frame. Nothing until both the relief and a drape are there. */
-  public draw(view: View3D, lines: readonly LineSet[] = [], fills: readonly FillSet[] = []): void {
+  /**
+   * Draw a frame. Nothing but the backdrop until both the relief and a
+   * drape are there. `backdrop` is what shows abroad, where the relief has
+   * no colour: nothing, so the card shows through, or a theme's sea.
+   */
+  public draw(
+    view: View3D,
+    lines: readonly LineSet[] = [],
+    fills: readonly FillSet[] = [],
+    backdrop: Rgb | null = null,
+    shadow: Rgb = [0, 0, 0],
+  ): void {
     const { gl, relief, uniforms: u } = this;
     gl.viewport(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight);
-    this.clear();
+    this.clear(backdrop);
     if (relief === undefined || this.drapeKey === "" || this.lost) return;
     gl.enable(gl.DEPTH_TEST);
     gl.useProgram(this.program);
@@ -555,6 +573,7 @@ export class ReliefGL {
     gl.uniform2f(u.u_map!, MAP_WIDTH, MAP_HEIGHT);
     gl.uniform3fv(u.u_light!, LIGHT);
     gl.uniform1f(u.u_shade!, 0.45);
+    gl.uniform3f(u.u_shadow!, shadow[0] / 255, shadow[1] / 255, shadow[2] / 255);
     const across = Math.ceil((relief.columns - 1) / stride) + 1;
     const strips = Math.ceil((relief.rows - 1) / stride);
     gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, across * 2, strips);

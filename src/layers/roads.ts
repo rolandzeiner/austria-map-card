@@ -17,7 +17,7 @@ import type { MapStore, Roads } from "./store.ts";
 export type RoadClass = "motorway" | "main";
 
 /** How a class of road is drawn: widths in pixels, colours from the palette. */
-export interface RoadStyle {
+interface RoadStyle {
   readonly width: number;
   readonly casing: number;
   readonly fill: (palette: Palette) => string;

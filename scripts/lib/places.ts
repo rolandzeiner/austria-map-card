@@ -7,7 +7,7 @@
 
 /** The BEV's settlement classes that the map keeps, by their F_CODE. */
 export const PLACE_KINDS = { 7101: 0, 7102: 1, 7103: 2 } as const;
-export type PlaceKind = 0 | 1 | 2;
+type PlaceKind = 0 | 1 | 2;
 
 /**
  * The lowest number of residents the BEV's size class stands for.
@@ -38,7 +38,7 @@ export function nameKey(name: string): string {
     .replace(/[^a-z0-9äöüß]/g, "");
 }
 
-export interface RawPlace {
+interface RawPlace {
   readonly name: string;
   readonly kind: PlaceKind;
   /** The BEV's EINWOHNER_KLASSE, as written. */
@@ -47,7 +47,7 @@ export interface RawPlace {
   readonly y: number;
 }
 
-export interface RankedPlace extends RawPlace {
+interface RankedPlace extends RawPlace {
   /** Row of the municipality the point lies in. */
   readonly municipality: number;
   /** True when the place gives its municipality its name. */
@@ -149,7 +149,7 @@ export function shorterNames(name: string): string[] {
   return out;
 }
 
-export interface Named {
+interface Named {
   readonly key: string;
 }
 
@@ -250,7 +250,7 @@ export function namedLike<T extends Named>(
   return [];
 }
 
-export interface Seat {
+interface Seat {
   readonly x: number;
   readonly y: number;
   /** Residents, or whatever says which of two candidates is the likelier. */

@@ -8,6 +8,7 @@
 //   node scripts/build-data.mjs --refresh-borders | --refresh-terrain | --refresh-rivers
 //                               | --refresh-places | --refresh-peaks | --refresh-motorways | --refresh-main-roads
 //                               | --refresh-population | --refresh-lakes | --refresh-glaciers
+//                               | --refresh-streets
 //                               | --refresh-postcodes | --refresh-area-codes | --refresh-plates
 //                               | --refresh-areas
 //                               add --download to fetch a file again that is already in .cache/
@@ -90,6 +91,7 @@ import {
   parseAsciiGrid,
   smooth,
 } from "./lib/terrain.ts";
+import { TOWN_LEVELS, lightLevels, packLevels } from "./lib/town-lights.ts";
 import {
   borderEdges,
   chain,
@@ -251,6 +253,7 @@ const POPULATION_FILE = input("statistik_population.txt.gz");
 const AREAS_FILE = input("bev_areas.txt.gz");
 const LAKES_FILE = input("bev_lakes.txt.gz");
 const GLACIERS_FILE = input("bev_glaciers.txt.gz");
+const TOWN_STREETS_FILE = input("bev_town_streets.txt.gz");
 const POSTCODES_FILE = input("rtr_postcodes.txt.gz");
 const AREA_CODES_FILE = input("rtr_area_codes.txt.gz");
 const PLATES_FILE = input("kdv_plates.txt.gz");
@@ -1994,6 +1997,137 @@ async function readWaterSurfaces(code, keep) {
   );
 }
 
+/** The light of the towns at night: metres of street per cell, a cell being
+ *  a quarter of a map unit, 146 m. Halving it makes four times the cells. */
+const STREETS = {
+  perUnit: 4,
+  /** "Ortsgasse": the streets inside a settlement. */
+  town: 1131,
+  /** Autobahn, Schnellstraße, Landesstraße B and L, Regionalstraße. */
+  through: [1101, 1102, 1103, 1104, 1105],
+};
+/**
+ * Streets by class that no lamp stands on: the avenues of the
+ * Zentralfriedhof in Vienna, which the source counts as town streets. As a
+ * polygon in view-box units.
+ */
+const UNLIT = [
+  [895.4, 171.4],
+  [896.3, 170.8],
+  [897.6, 171.4],
+  [899.1, 172.6],
+  [899.1, 173.85],
+  [896.8, 173.95],
+];
+
+const isUnlit = (x, y) => {
+  let inside = false;
+  for (let i = 0, j = UNLIT.length - 1; i < UNLIT.length; j = i, i += 1) {
+    const [ax, ay] = UNLIT[i];
+    const [bx, by] = UNLIT[j];
+    if (ay > y !== by > y && x < ((bx - ax) * (y - ay)) / (by - ay) + ax) inside = !inside;
+  }
+  return inside;
+};
+
+/** Metres of town street and of through road in every cell of the grid. */
+async function refreshStreets() {
+  await download(ROADS_URL, ROADS_CACHE, "BEV");
+  const { DatabaseSync } = await import("node:sqlite");
+  const database = new DatabaseSync(fileURLToPath(ROADS_CACHE), { readOnly: true });
+  const { perUnit } = STREETS;
+  const columns = MAP_WIDTH * perUnit;
+  const rows = MAP_HEIGHT * perUnit;
+  const town = new Float64Array(columns * rows);
+  const through = new Float64Array(columns * rows);
+  const streets = database
+    .prepare(
+      `select F_CODE as code, geom from "${ROADS_TABLE}" ` +
+        `where F_CODE in (${[STREETS.town, ...STREETS.through].join(",")}) order by OBJECTID`,
+    )
+    .iterate();
+  let count = 0;
+  for (const { code, geom } of streets) {
+    const grid = code === STREETS.town ? town : through;
+    if (code === STREETS.town) count += 1;
+    for (const line of parseGeoPackageLines(geom)) {
+      let before;
+      line.forEach(([e, n], index) => {
+        const here = project(...gaussKruegerToGeographic(e, n));
+        if (before !== undefined) {
+          const metres = Math.hypot(e - line[index - 1][0], n - line[index - 1][1]);
+          const [dx, dy] = [here[0] - before[0], here[1] - before[1]];
+          // Steps of a third of a cell, each counted where its middle lies.
+          const steps = Math.max(1, Math.ceil(Math.hypot(dx, dy) * perUnit * 3));
+          for (let step = 0; step < steps; step += 1) {
+            const x = before[0] + (dx * (step + 0.5)) / steps;
+            const y = before[1] + (dy * (step + 0.5)) / steps;
+            const column = Math.floor(x * perUnit);
+            const row = Math.floor(y * perUnit);
+            if (column < 0 || row < 0 || column >= columns || row >= rows || isUnlit(x, y))
+              continue;
+            grid[row * columns + column] += metres / steps;
+          }
+        }
+        before = here;
+      });
+    }
+  }
+  database.close();
+  if (count < 300_000) throw new Error(`only ${count} town streets; expected over 300 000`);
+  const lines = header(
+    ROADS,
+    [
+      `Metres of street per cell of a grid with ${perUnit} cells along a view-box unit (src/map/projection.ts),`,
+      `${columns} columns by ${rows} rows: the row, then per cell the columns skipped since the last one, the`,
+      `streets inside settlements ("Ortsgasse") and the through roads, both in tens of metres. Cells`,
+      `without a town street in them or beside them are left out, and the Zentralfriedhof in Vienna.`,
+    ],
+    "--refresh-streets",
+  );
+  const tens = (value) => Math.round(value / 10);
+  const nearTown = (column, row) => {
+    for (let y = Math.max(row - 1, 0); y <= Math.min(row + 1, rows - 1); y += 1)
+      for (let x = Math.max(column - 1, 0); x <= Math.min(column + 1, columns - 1); x += 1)
+        if (tens(town[y * columns + x]) > 0) return true;
+    return false;
+  };
+  for (let row = 0; row < rows; row += 1) {
+    const cells = [];
+    let last = -1;
+    for (let column = 0; column < columns; column += 1) {
+      const own = tens(town[row * columns + column]);
+      const passing = tens(through[row * columns + column]);
+      if ((own === 0 && passing === 0) || !nearTown(column, row)) continue;
+      cells.push(`${column - last - 1},${own}${passing > 0 ? `,${passing}` : ""}`);
+      last = column;
+    }
+    if (cells.length > 0) lines.push(`${row}\t${cells.join(" ")}`);
+  }
+  writeInput(TOWN_STREETS_FILE, lines);
+  console.log(`  kept the streets of ${count} town street pieces`);
+}
+
+function packLights() {
+  const { perUnit } = STREETS;
+  const columns = MAP_WIDTH * perUnit;
+  const rows = MAP_HEIGHT * perUnit;
+  const town = new Float32Array(columns * rows);
+  const through = new Float32Array(columns * rows);
+  for (const line of readInput(TOWN_STREETS_FILE)) {
+    const [row, cells] = line.split("\t");
+    let cell = Number(row) * columns - 1;
+    for (const entry of cells.split(" ")) {
+      const [skipped, own, passing = 0] = entry.split(",").map(Number);
+      cell += skipped + 1;
+      town[cell] = own * 10;
+      through[cell] = passing * 10;
+    }
+  }
+  const lit = lightLevels({ columns, rows, town, through });
+  return { perUnit, columns, rows, town: TOWN_LEVELS, d: encodeInts(packLevels(lit)) };
+}
+
 /** One polygon as a line of a committed input: name, area, then its rings separated by "|". */
 const surfaceLine = (surface) =>
   [
@@ -2660,6 +2794,7 @@ function build(settings = {}) {
       ...head("glaciers", [LAND_COVER, PLACES]),
       glaciers: packGlaciers(readGlaciers(), glaciersDrawn),
     },
+    lights: { ...head("lights", [ROADS]), lights: packLights() },
   };
 
   const files = new Map();
@@ -2776,6 +2911,7 @@ if (everything || args.has("--refresh-places")) await refreshPlaces();
 if (everything || args.has("--refresh-peaks")) await refreshPeaks();
 if (everything || args.has("--refresh-motorways")) await refreshRoads("motorways");
 if (everything || args.has("--refresh-main-roads")) await refreshRoads("main-roads");
+if (everything || args.has("--refresh-streets")) await refreshStreets();
 if (everything || args.has("--refresh-lakes")) await refreshLakes();
 if (everything || args.has("--refresh-glaciers")) await refreshGlaciers();
 // Both read the committed mesh and the names file, so after the borders.

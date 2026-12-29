@@ -14,14 +14,31 @@ A map of Austria for your Home Assistant dashboard, drawn from official Austrian
   <img src="https://raw.githubusercontent.com/rolandzeiner/austria-map-card/main/screenshots/preview.webp" alt="Map of Austria with terrain, glaciers, lakes, rivers, province borders, motorways with route shields, named peaks and the largest towns" />
 </picture>
 
+<table>
+  <tr>
+    <td align="center" valign="top">
+      <img src="https://raw.githubusercontent.com/rolandzeiner/austria-map-card/main/screenshots/card.webp" height="290" alt="The card on a dark dashboard with Innsbruck selected: population, height, postal code, area code and number plate code below the map" />
+      <br/><em>Card</em>
+    </td>
+    <td align="center" valign="top">
+      <img src="https://raw.githubusercontent.com/rolandzeiner/austria-map-card/main/screenshots/card-2.webp" height="290" alt="Tyrol tilted in the 3D view, in the Winter theme, with snowy mountains, named peaks and red motorways" />
+      <br/><em>3D view, Winter theme</em>
+    </td>
+    <td align="center" valign="top">
+      <img src="https://raw.githubusercontent.com/rolandzeiner/austria-map-card/main/screenshots/card-config.webp" height="290" alt="The visual card editor with the opening view, the theme and the layers, next to a preview in the Schulatlas theme" />
+      <br/><em>Card editor</em>
+    </td>
+  </tr>
+</table>
+
 ## Features
 
 - **Eleven layers**: terrain, glaciers, lakes, rivers, provinces, districts, municipalities, towns, peaks, motorways and main roads, switched from a button on the map.
-- **Zoom from 1× to 40×**: finer borders, smaller streams and more names appear as you zoom in.
+- **Zoom from 1× to 40×**: open on Austria or on one province. Finer borders, smaller streams and more names appear as you zoom in.
 - **Select a town, river, road, peak or area**: the panel says what and where it is, with population, area, height, postal, area and plate codes.
 - **3D view, experimental**: tilt and turn the map to see the mountains in relief. A compass turns you back to north.
 - **Mark where you are**: a pin for your home, the device you're on, or a person or tracker as they move.
-- **Open on one province**: start on all of Austria or on a single province.
+- **Four more looks**: an island (Leonida), a school atlas (Schulatlas), a snowy ski map (Winter), and town lights from orbit (Night).
 - **Loads only what you look at**: the card is small, and each layer's data arrives the first time you need it.
 - **Theme, keyboard and language**: follows your light or dark theme, every gesture has a button and a key, in English and German.
 
@@ -43,11 +60,11 @@ The Marketplace is HACS, built into Home Assistant since 2026.11.
 
 On Home Assistant older than 2026.11, add the repository in HACS under ⋮ → **Custom repositories** with type **Dashboard**, then download it and reload the browser.
 
-The download is thirteen files: the card and twelve data files. Keep them together.
+The download is fourteen files: the card and thirteen data files. Keep them together.
 
 ### Manual
 
-1. Download **all thirteen** `.js` files from the [latest release](https://github.com/rolandzeiner/austria-map-card/releases).
+1. Download **all fourteen** `.js` files from the [latest release](https://github.com/rolandzeiner/austria-map-card/releases).
 2. Copy them to `<config>/www/community/austria-map-card/`.
 3. Add a dashboard resource: `/local/community/austria-map-card/austria-map-card.js`, type **JavaScript module**.
 
@@ -61,6 +78,7 @@ Every option is optional. Use the visual editor or YAML.
 | --- | --- | --- | --- |
 | `title` | string | none | Heading above the map. |
 | `view` | `austria`, or `AT-1` to `AT-9` | `austria` | What the card opens on, and what **Reset view** returns to. See *Province codes*. |
+| `theme` | `default`, `leonida`, `schulatlas`, `winter`, `night` | `default` | How the map is drawn. See *Theming*. |
 | `layers` | list | `terrain`, `lakes`, `rivers`, `provinces`, `cities` | The layers that are on when the card opens. See *Layers*. An empty list shows only the country's outline. |
 | `show_labels` | boolean | `true` | Names on the map. |
 | `show_layer_control` | boolean | `true` | The layer button. Turn it off to lock the layers, for example on a wall display. |
@@ -128,11 +146,31 @@ The panel under the map announces a new selection to screen readers. Controls ar
 
 ### Theming
 
-The map takes its colours from your theme, with its own terrain shading for light and dark. One variable is the card's own:
+`theme` picks how the map is drawn:
+
+| `theme` | Looks like | Good to know |
+| --- | --- | --- |
+| `default` | Your Home Assistant theme | The map takes its colours from your theme, with its own terrain shading for light and dark. Abroad stays clear, so the card shows through. |
+| `leonida` | A tourist poster of an island | Turquoise sea round Austria with shallow water along the coast, green land, white roads and names. The same in light and dark. A grid of ten columns and five rows lies over the map, numbered along the bottom and lettered along the right edge, so `C4` names a square about 62 km across. Motorways (A) carry the Autobahn sign over their number. The 3D view shows the sea plain, without the shallows, and the grid without its numbers and letters. |
+| `schulatlas` | The physical map in a school atlas | Green lowland, yellow foothills, brown mountains and white summits on cream paper, with blue rivers, red roads and shaded slopes. The same in light and dark, with the same grid as Leonida. For the shading, the flat map loads the height data of the 3D view too. A red ribbon follows the national border, on the flat map only. |
+| `winter` | The painted panorama on a ski map | Green lowland and snow from the foothills up, with blue shadows on the slopes, ice-blue glaciers and red roads, in pale haze. The same in light and dark, and it loads the height data like Schulatlas. No grid. |
+| `night` | Austria from orbit on a clear night | Every settlement shines with the lamps of its streets, brightest where they are densest, with a soft glow round it, and the land between stays dark. Where there is light comes from the official road network, in squares of 146 m; close up, the single streets and lamps are made up. The lights belong to the `cities` layer and go out with it. Mountains in moonlight, motorways in faint amber. The same in light and dark, and it loads the height data like Schulatlas. No grid. |
+
+<img src="https://raw.githubusercontent.com/rolandzeiner/austria-map-card/main/screenshots/preview-leonida.webp" alt="The Leonida theme: Austria as a green island in a turquoise sea, under a grid numbered 1 to 10 and lettered A to E" />
+
+<img src="https://raw.githubusercontent.com/rolandzeiner/austria-map-card/main/screenshots/preview-schulatlas.webp" alt="The Schulatlas theme: Austria on cream paper, green in the lowlands, brown in the Alps and white on the summits, with red motorways" />
+
+<img src="https://raw.githubusercontent.com/rolandzeiner/austria-map-card/main/screenshots/preview-winter.webp" alt="The Winter theme: Austria under snow, with blue shadows in the Alps, green lowland and red motorways, in pale haze" />
+
+<img src="https://raw.githubusercontent.com/rolandzeiner/austria-map-card/main/screenshots/preview-night.webp" alt="The Night theme: a dark Austria with the streets of every town and village alight, brightest in Vienna, Linz and Graz, and strung along the Alpine valleys" />
+
+On the default theme, one variable is the card's own:
 
 | Variable | Sets | Default |
 | --- | --- | --- |
 | `--austria-map-accent-color` | The selection, the location pin and the focus ring | Your theme's primary colour |
+
+The others ignore it. Leonida's selection and pin are pink, and its focus ring is white round dark. Schulatlas has a purple selection and pin, Winter a crimson one, and both have a dark focus ring. Night has all three in light blue.
 
 ## Examples
 
@@ -155,6 +193,21 @@ Follow a person on their phone:
 type: custom:austria-map-card
 show_location: true
 location: person.anna
+```
+
+The Leonida poster, with roads and peaks:
+
+```yaml
+type: custom:austria-map-card
+theme: leonida
+layers:
+  - terrain
+  - lakes
+  - rivers
+  - provinces
+  - motorways
+  - peaks
+  - cities
 ```
 
 A fixed map for a wall display:
@@ -197,7 +250,7 @@ All map data is official Austrian open data under [CC BY 4.0](https://creativeco
 | Terrain | BEV, [Digitales Geländehöhenmodell, Höhenraster 500 m](https://www.data.gv.at/datasets/e629ae18-8f69-40ab-838a-1c0c60ebe727) | 15.04.2021 |
 | Rivers | Bundesministerium für Land- und Forstwirtschaft, Klima- und Umweltschutz, Regionen und Wasserwirtschaft (BMLUK), [Flussordnungszahlen NGP 2021 (Gesamtgewässernetz)](https://www.data.gv.at/datasets/e73a9425-a833-4579-9e6e-3ca76a1ea943) | 2021 |
 | Towns, peaks and glacier names | BEV, [Digitales Landschaftsmodell, Namen](https://data.bev.gv.at/download/DLM/DLM_20260323/) | 23.03.2026 |
-| Roads | BEV, [Digitales Landschaftsmodell, Verkehr](https://data.bev.gv.at/download/DLM/DLM_20260323/) | 23.03.2026 |
+| Roads, and the lights of the Night theme | BEV, [Digitales Landschaftsmodell, Verkehr](https://data.bev.gv.at/download/DLM/DLM_20260323/) | 23.03.2026 |
 | Lakes and glaciers | BEV, [Digitales Landschaftsmodell, Bodenbedeckung](https://data.bev.gv.at/download/DLM/DLM_20260323/) | 23.03.2026 |
 | Population | Statistik Austria, [Bevölkerung zu Jahresbeginn 2026](https://data.statistik.gv.at/web/meta.jsp?dataset=OGD_bevstandjbab2002_BevStand_2026) | 01.01.2026 |
 | Postal codes | Rundfunk und Telekom Regulierungs-GmbH (RTR), [Open Data Postleitzahlen](https://www2.rtr.at/de/inf/odPLZ) | 07.10.2026 |

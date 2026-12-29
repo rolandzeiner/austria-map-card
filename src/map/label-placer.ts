@@ -97,7 +97,7 @@ export interface Glyph {
 }
 
 /** A polyline with the distance along it at every point. */
-export interface Measured {
+interface Measured {
   readonly xy: ArrayLike<number>;
   readonly along: Float32Array;
 }

@@ -19,6 +19,7 @@ import {
 import { LIGHT_THEME, derivePalette } from "../src/map/palette.ts";
 import { project } from "../src/map/projection.ts";
 import { MapRenderer, type RenderState } from "../src/map/renderer.ts";
+import { paletteFor } from "../src/map/themes.ts";
 import { LAYER_IDS, type LayerId } from "../src/types.ts";
 import { storeWith } from "./chunks.ts";
 import { fakeCanvas, fakeContext, fakePath, pinTip, type FakeContext } from "./fake-canvas.ts";
@@ -547,5 +548,136 @@ describe("lakes and glaciers", () => {
     fake.reset();
     renderer.draw(state(cameraAt("70220", 6), ["glaciers"]));
     expect(fake.texts()).toEqual(expect.arrayContaining(["Gepatschferner", "Gurgler Ferner"]));
+  });
+});
+
+describe("hill shading on the flat map", () => {
+  const atlas = paletteFor("schulatlas", LIGHT_THEME);
+  const shade = (layers: readonly LayerId[], extra: Partial<RenderState> = {}, theme = atlas) => {
+    const made: number[][] = [];
+    fake = fakeContext();
+    const picture = {
+      getContext: () => ({
+        createImageData: (w: number, h: number) => ({ data: new Uint8ClampedArray(w * h * 4) }),
+        putImageData: () => undefined,
+      }),
+    };
+    const renderer = new MapRenderer(fakeCanvas(fake), all, fakePath, (width, height) => {
+      made.push([width, height]);
+      return picture as never;
+    });
+    renderer.resize(size.width, size.height, 2);
+    renderer.setPalette(theme);
+    renderer.draw(state(home, layers, extra));
+    renderer.draw(state(home, layers, extra));
+    return made;
+  };
+
+  it("makes the picture once, and lays it over the ground but under the lakes", () => {
+    const made = shade(["terrain", "lakes"]);
+    expect(made).toEqual([[all.relief!.columns, all.relief!.rows]]);
+    expect(fake.named("drawImage")).toHaveLength(2);
+    const at = fake.calls.findIndex((call) => call.name === "drawImage");
+    const fills = (from: number, to?: number) =>
+      fake.calls
+        .slice(from, to)
+        .filter((call) => call.name === "fill")
+        .map((call) => call.fillStyle);
+    expect(fills(0, at)).toContain(atlas.band(2500));
+    expect(fills(0, at)).not.toContain(atlas.water);
+    expect(fills(at)).toContain(atlas.water);
+  });
+
+  it("stays off without terrain, in the picture for the tilted map, and on other themes", () => {
+    expect(shade(["lakes"])).toEqual([]);
+    expect(shade(["terrain"], { fillsOnly: true })).toEqual([]);
+    expect(shade(["terrain"], {}, palette)).toEqual([]);
+  });
+});
+
+describe("the Leonida theme", () => {
+  const leonida = paletteFor("leonida", LIGHT_THEME);
+  const themed = (): MapRenderer => {
+    const renderer = rendererFor(all);
+    renderer.setPalette(leonida);
+    return renderer;
+  };
+
+  it("leaves the default theme's canvas clear abroad: no sea, no grid", () => {
+    rendererFor(all).draw(state(home, standard));
+    expect(fake.named("fillRect")).toHaveLength(0);
+  });
+
+  it("floods the canvas with the sea, then the shallows, then the land over them", () => {
+    themed().draw(state(home, []));
+    const order = fake.calls
+      .filter((call) => ["fillRect", "stroke", "fill"].includes(call.name))
+      .map((call) => (call.name === "stroke" ? call.strokeStyle : call.fillStyle));
+    const shelf = leonida.sea!.shelf.map((band) => band.colour);
+    expect(order.slice(0, shelf.length + 2)).toEqual([leonida.sea!.deep, ...shelf, leonida.land]);
+    expect(fake.named("fillRect")[0]!.args).toEqual([0, 0, size.width * 2, size.height * 2]);
+  });
+
+  it("narrows the shallows far in, so a band is never stroked canvases wide", () => {
+    const widths = (camera: Camera): number[] => {
+      themed().draw(state(camera, []));
+      const shelf = new Set(leonida.sea!.shelf.map((band) => band.colour));
+      return fake
+        .named("stroke")
+        .filter((call) => shelf.has(call.strokeStyle as string))
+        .map((call) => (call.lineWidth as number) * camera.k);
+    };
+    expect(widths(home)[0]).toBeCloseTo(leonida.sea!.shelf[0]!.reach * 2 * home.k);
+    expect(Math.max(...widths(cameraAt("40709", 30)))).toBeLessThanOrEqual(150.001);
+  });
+
+  it("draws the grid under the names and the ruler over them", () => {
+    themed().draw(state(home, standard));
+    const names = fake.calls.findIndex(
+      (call) => call.name === "fillText" && call.args[0] === "Wien",
+    );
+    const grid = fake.calls.findIndex(
+      (call) => call.name === "stroke" && call.strokeStyle === leonida.grid!.line,
+    );
+    const ruler = fake.calls.findIndex(
+      (call) => call.name === "fillRect" && call.fillStyle === leonida.grid!.ruler,
+    );
+    expect(grid).toBeGreaterThan(0);
+    expect(grid).toBeLessThan(names);
+    expect(ruler).toBeGreaterThan(names);
+    expect(fake.texts()).toContain("10");
+    expect(fake.texts()).toContain("E");
+  });
+
+  it("gives an A route the Autobahn sign over its number, and leaves an S route its plain shield", () => {
+    const shields = (): number[] => fake.named("roundRect").map((call) => call.args[3] as number);
+    rendererFor(all).draw(state(home, ["motorways"]));
+    expect(new Set(shields())).toEqual(new Set([15]));
+    // The default theme draws no pictogram: nothing but paths and text.
+    expect(fake.named("fillRect")).toHaveLength(0);
+
+    themed().draw(state(home, ["motorways"]));
+    const drawn = fake.calls.filter((call) => ["roundRect", "fillText"].includes(call.name));
+    const heights = new Map<string, number>();
+    drawn.forEach((call, index) => {
+      if (call.name !== "roundRect") return;
+      const ref = drawn.slice(index + 1).find((next) => next.name === "fillText")!;
+      heights.set(String(ref.args[0]), call.args[3] as number);
+    });
+    expect(heights.get("A1")).toBe(30);
+    expect(heights.get("S6")).toBe(15);
+    for (const [ref, height] of heights) expect(height, ref).toBe(ref.startsWith("A") ? 30 : 15);
+    // Its number sits in the lower half, under the pictogram.
+    const sign = fake.calls.findIndex((call) => call.name === "roundRect" && call.args[3] === 30);
+    const number = fake.calls.slice(sign).find((call) => call.name === "fillText")!;
+    const box = fake.calls[sign]!.args as number[];
+    expect(number.args[2] as number).toBeGreaterThan(box[1]! + box[3]! / 2);
+  });
+
+  it("keeps the sea and the grid out of the picture laid over the tilted map", () => {
+    themed().draw(state(home, ["terrain"], { fillsOnly: true }));
+    expect(fake.named("fillRect")).toHaveLength(0);
+    expect(fake.named("stroke")).toHaveLength(0);
+    expect(fake.named("fill")[0]!.fillStyle).toBe(leonida.land);
   });
 });

@@ -43,6 +43,10 @@ export function fakeContext(): FakeContext {
   const calls: Call[] = [];
   const state: Record<string | symbol, unknown> = {
     measureText: (text: string) => ({ width: text.length * 6 }),
+    createRadialGradient: () => ({ addColorStop: () => undefined }),
+    createImageData: (width: number, height: number) => ({
+      data: new Uint8ClampedArray(width * height * 4),
+    }),
     fillStyle: "",
     strokeStyle: "",
     lineWidth: 1,

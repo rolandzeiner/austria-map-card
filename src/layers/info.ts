@@ -22,7 +22,7 @@ export interface InfoFact {
 }
 
 /** A unit a feature lies in, and the unit as a feature, so it can be selected in turn. */
-export interface Parent {
+interface Parent {
   readonly name: string;
   readonly feature: Feature;
 }

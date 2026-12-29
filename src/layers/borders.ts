@@ -5,7 +5,7 @@ import { SCALES, grown } from "./scales.ts";
 import type { Borders } from "./store.ts";
 
 /** A border's level: 0 the national border, down to 3 between municipalities. */
-export type BorderLevel = 0 | 1 | 2 | 3;
+type BorderLevel = 0 | 1 | 2 | 3;
 
 /** Stroke width in pixels by level. */
 export const BORDER_WIDTHS: readonly number[] = [1.5, 1.1, 0.8, 0.5];

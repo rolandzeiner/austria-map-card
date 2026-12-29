@@ -21,10 +21,51 @@ import { ROAD_LAYER, ROAD_STYLES, roadLines, roadSet } from "../layers/roads.ts"
 import { useFineBorders } from "../layers/registry.ts";
 import { RIVER_WIDTHS, riverLines, riversAt } from "../layers/rivers.ts";
 import { SCALES, grown } from "../layers/scales.ts";
-import type { MapStore } from "../layers/store.ts";
+import { heightAt, type MapStore, type Relief } from "../layers/store.ts";
 import type { LayerId } from "../types.ts";
+import { gridLines } from "./grid.ts";
 import type { Feature } from "./labels.ts";
 import { parseColour, type Palette, type Rgb } from "./palette.ts";
+
+/** Whether a map point lies inside the rings, counted even-odd. */
+function within(rings: readonly Float32Array[], x: number, y: number): boolean {
+  let inside = false;
+  for (const ring of rings) {
+    const count = ring.length;
+    let px = ring[count - 2] as number;
+    let py = ring[count - 1] as number;
+    for (let at = 0; at < count; at += 2) {
+      const qx = ring[at] as number;
+      const qy = ring[at + 1] as number;
+      if (qy > y !== py > y && x < ((px - qx) * (y - qy)) / (py - qy) + qx) inside = !inside;
+      px = qx;
+      py = qy;
+    }
+  }
+  return inside;
+}
+
+/**
+ * The grid without the pieces that climb the relief's edge. The relief runs
+ * on a few cells past the border and then drops to nothing, a cliff no one
+ * sees but a line over it would trace. So abroad only what lies on the open
+ * plain stays, and a line ends just short of the mountains.
+ */
+export function gridSegments(country: readonly Float32Array[], relief: Relief): Float32Array {
+  const all = segmentsOf(gridLines(), () => true);
+  const out: number[] = [];
+  for (let at = 0; at < all.length; at += 4) {
+    const [x1, y1, x2, y2] = all.subarray(at, at + 4) as unknown as [
+      number,
+      number,
+      number,
+      number,
+    ];
+    const plain = heightAt(relief, x1, y1) === 0 && heightAt(relief, x2, y2) === 0;
+    if (plain || within(country, (x1 + x2) / 2, (y1 + y2) / 2)) out.push(x1, y1, x2, y2);
+  }
+  return Float32Array.from(out);
+}
 
 /** One batch of lines: one colour, one width. */
 export interface LineSet {
@@ -34,6 +75,8 @@ export interface LineSet {
   readonly colour: Rgb;
   /** Pixels on screen, CSS. */
   readonly width: number;
+  /** How much of the colour shows, for a line the ground shows through. Solid without it. */
+  readonly alpha?: number;
 }
 
 /**
@@ -222,6 +265,21 @@ export function reliefLines(
     (set) => set.key.startsWith("borders:") && set.key.endsWith(":0"),
   );
   sets.splice(national < 0 ? sets.length : national, 0, ...roads);
+
+  // A theme's grid lies on the ground, over the map and under the selection.
+  if (palette.grid !== undefined) {
+    const { overview, relief } = store;
+    const cut = overview !== undefined && relief !== undefined;
+    sets.push({
+      // Two keys: the lines are built once each, and the relief comes later.
+      key: cut ? "grid:relief" : "grid",
+      segments: () =>
+        cut ? gridSegments(overview.country, relief) : segmentsOf(gridLines(), () => true),
+      colour: rgb(palette.grid.line),
+      width: 1,
+      alpha: palette.grid.lineAlpha,
+    });
+  }
 
   const accent = rgb(palette.accent);
   if (selection?.kind === "road") {

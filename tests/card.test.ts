@@ -549,6 +549,50 @@ describe("configuration", () => {
     expect([...card._layers]).toEqual(["cities"]);
   });
 
+  it("draws the default theme unless the config names another", async () => {
+    fake.reset();
+    const card = await mount();
+    expect($(card, ".stage")!.classList.contains("theme-default")).toBe(true);
+    expect(fake.named("fillRect")).toHaveLength(0);
+  });
+
+  it("draws Leonida with its sea and its grid, and switches back when the config does", async () => {
+    fake.reset();
+    const card = await mount({ theme: "leonida" });
+    expect($(card, ".stage")!.classList.contains("theme-leonida")).toBe(true);
+    expect(fake.named("fillRect")[0]!.fillStyle).toBe("rgb(1, 171, 200)");
+    expect(fake.texts()).toContain("10");
+
+    fake.reset();
+    card.setConfig({ type: "custom:austria-map-card" });
+    await settle(card);
+    card._drawNow();
+    expect($(card, ".stage")!.classList.contains("theme-default")).toBe(true);
+    expect(fake.named("fillRect")).toHaveLength(0);
+  });
+
+  it("asks for the relief on the flat map only where the theme shades it, with terrain on", async () => {
+    const asked = async (config: Record<string, unknown>): Promise<boolean> => {
+      const from = requested.length;
+      await mount(config);
+      return requestedIds(from).includes("relief");
+    };
+    expect(await asked({})).toBe(false);
+    expect(await asked({ theme: "schulatlas", layers: ["rivers"] })).toBe(false);
+    expect(await asked({ theme: "schulatlas" })).toBe(true);
+  });
+
+  it("asks for the lights only on a theme that has them, with the towns on", async () => {
+    const asked = async (config: Record<string, unknown>): Promise<boolean> => {
+      const from = requested.length;
+      await mount(config);
+      return requestedIds(from).includes("lights");
+    };
+    expect(await asked({ theme: "winter" })).toBe(false);
+    expect(await asked({ theme: "night", layers: ["rivers"] })).toBe(false);
+    expect(await asked({ theme: "night" })).toBe(true);
+  });
+
   it("draws no names when they are switched off", async () => {
     fake.reset();
     await mount({ show_labels: false });

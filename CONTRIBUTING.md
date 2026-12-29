@@ -18,7 +18,7 @@ Before a PR, run the gate in *Verification gate*. It is what CI runs, so failing
 - For anything bigger than a fix, open an issue first so the shape is agreed before the code is written.
 - Conventional commits: `feat:`, `fix:`, `chore:`, `docs:`, `refactor:`, `test:`. A subject line, then bullets that say what changed and why.
 - The built bundle is committed and travels with the `src/` change that produced it: users install through the Marketplace and never run `npm`, and CI fails when the committed bundle differs from a fresh build by a byte.
-- Releases are the maintainer's: a `dev → main` PR, squash-merged, then a tag from `main`. Publishing the release runs `release.yml`, which attaches every `dist/*.js`: thirteen assets, not one (see *Two builds, thirteen files*). The Marketplace downloads exactly the assets of a release, so one that carried only the card would install a map with no data. If the job fails, `gh workflow run release.yml -f tag=vX.Y.Z` re-runs it against the existing tag. The workflow refuses a tag that disagrees with `package.json`.
+- Releases are the maintainer's: a `dev → main` PR, squash-merged, then a tag from `main`. Publishing the release runs `release.yml`, which attaches every `dist/*.js`: fourteen assets, not one (see *Two builds, fourteen files*). The Marketplace downloads exactly the assets of a release, so one that carried only the card would install a map with no data. If the job fails, `gh workflow run release.yml -f tag=vX.Y.Z` re-runs it against the existing tag. The workflow refuses a tag that disagrees with `package.json`.
 - Contributions are accepted under the repo's MIT licence.
 
 ## Card toolchain
@@ -29,7 +29,7 @@ The card lives in `src/` and builds to `dist/austria-map-card.js`. Its whole too
 |---|---|
 | `npm run dev` | `vp build --watch --mode development`: rebuilds `dist/austria-map-card.js` on save, unminified, with a sourcemap |
 | `npm run build` | `vp build`: one-shot production build of the card, minified, no sourcemap |
-| `npm run build:data` | rebuilds the twelve data chunks in `dist/` from `scripts/data/`, printing each chunk's size as written and gzipped |
+| `npm run build:data` | rebuilds the thirteen data chunks in `dist/` from `scripts/data/`, printing each chunk's size as written and gzipped |
 | `npm run preview` | draws the map to PNG files in `.cache/preview/` |
 | `npm test` | `vp test run`: every suite |
 | `npm run check` | `vp check`: format, lint and the type-check |
@@ -37,19 +37,20 @@ The card lives in `src/` and builds to `dist/austria-map-card.js`. Its whole too
 
 Node 24.11 or newer (26 works too) and npm 11. The floor is that high because the build scripts import the card's TypeScript directly, which older Node versions cannot do.
 
-Commit the built bundle. End users install through the Marketplace and never run `npm`, so `dist/austria-map-card.js` is tracked, and so are the twelve data chunks beside it. CI asserts the committed bundle matches a fresh build byte for byte and the chunks match their script. A dev build writes a `.map` file next to the bundle; it is gitignored.
+Commit the built bundle. End users install through the Marketplace and never run `npm`, so `dist/austria-map-card.js` is tracked, and so are the thirteen data chunks beside it. CI asserts the committed bundle matches a fresh build byte for byte and the chunks match their script. A dev build writes a `.map` file next to the bundle; it is gitignored.
 
 Things in `vite.config.ts` that fail silently if you change them:
 
 - The banner must be a **legal** comment, `/*! ... */`, with `comments: { legal: true }`. The minifier strips a `//` banner without a word; only the built file's first bytes show it.
 - **`minify` lives on `rolldownOptions.output`, with `dropConsole: false`.** Vite's library mode skips whitespace minification for ES output, so `build.minify` alone ships the bundle with its whitespace left in. `dropConsole` is all-or-nothing, and the `console.*` calls here sit in `catch` blocks, where dropping them turns a caught error into a silent one.
+- **`plugins` runs `scripts/strip-css-comments.mjs` in production builds.** A minifier only minifies JavaScript, and a Lit `css` template's contents are string data, so without it every CSS comment and its indentation ship to users. It is a canonical copy shared with the sibling repos: don't edit it here. Its types are in `scripts/strip-css-comments.d.mts`, its test in `tests/strip-css-comments.test.ts`, and it stays off under `npm run dev` and `vp test`. `.gitignore` re-includes both files.
 - **Dev vs prod comes from `--mode development`** (`npm run dev`). A plain `vp build` is production: minified, no sourcemap.
 - **`fmt.embeddedLanguageFormatting` stays `"off"`.** Otherwise Oxfmt reformats Lit `html` and `css` templates and changes the whitespace inside rendered elements, which is a DOM change, not a style change.
 - **Decorators are not configured.** Rolldown reads `tsconfig.json` itself and enables Lit's legacy decorators from it. If that ever regresses, class fields overwrite Lit's accessors and reactivity dies while the build stays green; the suites that mount the real card catch it.
 - **`lint.plugins` replaces Oxlint's defaults.** It names `typescript`, `unicorn` and `oxc` next to `vitest`; drop one and its rules stop running without a word. The `vitest/*` rules fail a committed `.only` or `.skip`, a test without an assertion, a duplicate title, an `expect` inside an `if` and a bare `toThrow()`, and `reportUnusedDisableDirectives` fails a disable comment that no longer suppresses anything.
 - **`lint.options.denyWarnings: true`.** Without it `vp check` exits 0 on warnings, and CI lets them through.
 - **`codeSplitting: false`.** The card is one file; a dashboard resource can't load a second chunk the bundler decided on. The data chunks are not in the bundler's graph; their URL is worked out at run time from `import.meta.url`.
-- **`emptyOutDir: false`.** Vite empties the output directory before each build by default, and `dist/` also holds the twelve data chunks, which this build does not write.
+- **`emptyOutDir: false`.** Vite empties the output directory before each build by default, and `dist/` also holds the thirteen data chunks, which this build does not write.
 
 **The `vite` override in `package.json` must name the same version as `vite-plus`.** It keeps npm from installing upstream Vite next to Vite+'s core. Dependabot bumps `vite-plus` but not the override, and `tests/toolchain.test.ts` fails until both match. Bump with `npx --package=vite-plus@<new> vp migrate --no-interactive`, which moves both; `npm install vite-plus@<new>` fails with ERESOLVE.
 
@@ -86,6 +87,7 @@ The suites are in `tests/` and beside the code in `scripts/lib/`, and import fro
 | `tests/data.test.ts`, `tests/chunks.ts` | the committed chunks, read through the card's own reader; among other things, that every municipal label point hit-tests back to its municipality |
 | `tests/store.test.ts`, `tests/loader.test.ts`, `tests/registry.test.ts` | unpacking, on-demand loading and the layer list |
 | `tests/renderer.test.ts`, `tests/tiles.test.ts`, `tests/label-placer.test.ts`, `tests/relief-lines.test.ts`, `tests/relief-gl.test.ts`, `tests/view3d.test.ts` | drawing on a recording canvas: draw order, tile culling, detail by scale, labels, relief and the 3D view's geometry and shaders |
+| `tests/themes.test.ts`, `tests/grid.test.ts`, `tests/hillshade.test.ts`, `tests/lights.test.ts` | the themes: contrast of every colour pair that has to stay apart, the grid and its ruler, the shaded slopes, and the town lights and how many are painted to a frame |
 | `tests/camera.test.ts`, `tests/gestures.test.ts`, `tests/location.test.ts`, `tests/peaks.test.ts`, `tests/roads.test.ts`, `tests/info.test.ts`, `tests/palette.test.ts` | map units and pixels, pointers and keys, the pin, the hit test, the info panel's text and the colours |
 | `tests/card.test.ts`, `tests/card-failures.test.ts`, `tests/card-tilt.test.ts`, `tests/card-location.test.ts` | the element in happy-dom. The failure states have their own file because the page has one loader, and a chunk it refused stays refused |
 | `tests/editor.test.ts`, `tests/editor-defaults.test.ts`, `tests/editor-schema.test.ts` | the editor shows the real defaults, offers every option and saves only what changed |
@@ -146,6 +148,9 @@ src/layers/store.ts       unpacked data
 src/map/renderer.ts       draws a frame; no DOM beyond a 2D context
 src/map/labels.ts         names and towns, one priority-ordered pass
 src/map/camera.ts         map units and pixels
+src/map/themes.ts         the themes: every colour of each, and what it adds
+src/map/lights.ts         the town lights of the Night theme, painted in tiles
+src/map/hillshade.ts      the shaded slopes on the flat map
 src/map/gestures.ts       pointers and keys, no DOM
 scripts/build-data.mjs    downloads, reduces, builds the chunks
 scripts/lib/              topology, terrain, rivers, places: pure functions
@@ -165,16 +170,16 @@ Population is one column of a table. Another fact (area, a date) is another colu
 
 Bump `DATA_FORMAT` in `src/data/format.ts` whenever a chunk's shape or packing changes. A browser can hold a new card and an old chunk at once; the loader refuses a chunk in another format and asks for a reload instead of drawing it. Bump `CARD_VERSION` with it: the chunks are fetched under `?v=<card version>`, so a browser that already holds the old chunks under the same version keeps serving them to the new card, and the reload notice never goes away.
 
-## Two builds, thirteen files
+## Two builds, fourteen files
 
 `dist/` holds everything a user installs, and it is committed:
 
 | File | Written by | From |
 | --- | --- | --- |
 | `austria-map-card.js` | `npm run build` (Vite+) | `src/` |
-| `austria-map-data-*.js` (twelve) | `npm run build:data` | `scripts/data/*.gz` |
+| `austria-map-data-*.js` (thirteen) | `npm run build:data` | `scripts/data/*.gz` |
 
-The card's file holds code only. A dashboard resource loads on every dashboard, so the geometry lives in the twelve chunks and the card imports each one the first time a layer or zoom level needs it:
+The card's file holds code only. A dashboard resource loads on every dashboard, so the geometry lives in the thirteen chunks and the card imports each one the first time a layer or zoom level needs it:
 
 | Chunk | Holds | Loaded |
 | --- | --- | --- |
@@ -189,7 +194,8 @@ The card's file holds code only. A dashboard resource loads on every dashboard, 
 | `main-roads` | Main road routes | Main roads layer on |
 | `lakes` | Lakes and their names | Lakes layer on |
 | `glaciers` | Glaciers and their names | Glaciers layer on |
-| `relief` | Ground height for the 3D view | The first time the map tilts |
+| `relief` | Ground height for the 3D view | The first time the map tilts, or at once on a theme with `hillshade` and terrain on |
+| `lights` | How brightly each 146 m cell is lit at night | On a theme with `lights`, with the towns layer on |
 
 Change `src/` and you rebuild the card. Change the data script, the projection, the chunk format or an input, and you rebuild the data. CI checks both against a fresh build.
 
@@ -197,7 +203,7 @@ Change `src/` and you rebuild the card. Change the data script, the projection, 
 
 `npm run preview` draws real frames with the card's own renderer through `@napi-rs/canvas`: the whole country, a province, a municipal zoom, light and dark. Look at them before you commit a change to drawing code or data. The PNGs land in `.cache/preview/`, which git ignores. Add a scene to the list in `scripts/preview.mjs` when you need another view.
 
-`npm run preview -- --readme` also rewrites the README images: `screenshots/preview.webp` and its dark-theme twin `screenshots/preview-dark.webp`, both transparent outside the border.
+`npm run preview -- --readme` also rewrites the README images: `screenshots/preview.webp` and its dark-theme twin `screenshots/preview-dark.webp`, both transparent outside the border, and one image for each of the other themes, `screenshots/preview-<theme>.webp`.
 
 ## Refreshing the data
 
@@ -211,6 +217,7 @@ node scripts/build-data.mjs --refresh-places       # BEV, 58 MB
 node scripts/build-data.mjs --refresh-peaks        # BEV, the same 58 MB file as the places
 node scripts/build-data.mjs --refresh-motorways    # BEV, 1.3 GB
 node scripts/build-data.mjs --refresh-main-roads   # BEV, the same 1.3 GB file as the motorways
+node scripts/build-data.mjs --refresh-streets      # BEV, the same 1.3 GB file as the motorways
 node scripts/build-data.mjs --refresh-population   # Statistik Austria, 18 MB
 node scripts/build-data.mjs --refresh-lakes        # BEV, 77 MB
 node scripts/build-data.mjs --refresh-glaciers     # BEV, the same 77 MB file, and the names file

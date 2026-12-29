@@ -21,13 +21,46 @@ export interface Theme {
   readonly font: string;
 }
 
+/** What a theme fills abroad with: Leonida's sea, Schulatlas's paper, Winter's haze, Night's dark. */
+export interface Sea {
+  /** The colour of the whole canvas outside the country. */
+  readonly deep: string;
+  /**
+   * Bands along the border (shallow water, a ribbon, a shadow, a glow),
+   * stroked round the outline from the widest to the narrowest: `reach` is
+   * how far a band runs out from the border, in map units, and `colour`
+   * what it lays over the bands under it.
+   */
+  readonly shelf: ReadonlyArray<{ readonly reach: number; readonly colour: string }>;
+}
+
+/** A reference grid over the map, with its numbers and letters along the edge. */
+export interface GridStyle {
+  readonly line: string;
+  /** How much of the line colour shows: the tilted map blends it itself. */
+  readonly lineAlpha: number;
+  /** The strips along the bottom and right edge that carry the references. */
+  readonly ruler: string;
+  readonly text: string;
+}
+
+/** The lamps of the towns at night. */
+export interface Lights {
+  /** The white ones, most of them where the streets are densest. */
+  readonly core: Rgb;
+  /** The warm ones, and the shine on the ground round every lamp. */
+  readonly glow: Rgb;
+  /** Those along the through roads. */
+  readonly road: Rgb;
+}
+
 export interface Palette {
   readonly dark: boolean;
   readonly font: string;
   readonly land: string;
   readonly water: string;
   readonly waterLabel: string;
-  /** Glacier ice, lighter than the highest ground in either theme. */
+  /** Glacier ice. It stands off the highest ground: lighter than it, or bluer where that is snow. */
   readonly glacier: string;
   /** The national border, and the borders inside it from heavy to light. */
   readonly outline: string;
@@ -40,10 +73,10 @@ export interface Palette {
   readonly halo: string;
   readonly accent: string;
   readonly accentFill: string;
-  /** Motorways: an amber line on a darker casing, as in a road atlas. */
+  /** Motorways: a line on a darker casing, as in a road atlas; amber in the default theme. */
   readonly motorway: string;
   readonly motorwayCasing: string;
-  /** Main roads (B): pale yellow on a darker casing. */
+  /** Main roads (B): the same, thinner; pale yellow in the default theme. */
   readonly road: string;
   readonly roadCasing: string;
   /** Route shields: the blue of Austria's motorway signs, with white letters. */
@@ -54,6 +87,21 @@ export interface Palette {
   readonly mainShieldText: string;
   /** The fill for ground above a height in metres. */
   band(level: number): string;
+  /** Set by a theme that fills abroad with a colour of its own. Without it,
+   *  abroad is left clear and the card shows through. */
+  readonly sea?: Sea;
+  /** Set by a theme that lays a reference grid over the map. */
+  readonly grid?: GridStyle;
+  /** Set by a theme that shades the slopes on the flat map too: how strongly,
+   *  from 0 to 1. The tilted map always shades its own. */
+  readonly hillshade?: number;
+  /** What a slope in shadow turns towards, flat and tilted. Black without it. */
+  readonly shadow?: Rgb;
+  /** Set by a theme that lights the towns, as far as the towns layer is on. */
+  readonly lights?: Lights;
+  /** True where a motorway's shield carries the pictogram of the Autobahn
+   *  sign over its number. */
+  readonly motorwaySign?: boolean;
 }
 
 /** Home Assistant's default light and dark themes, for the preview and the tests. */

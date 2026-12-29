@@ -15,11 +15,14 @@ import { LAYERS, useFineBorders, type DrawContext } from "../layers/registry.ts"
 import { roadBox, roadLines, roadNear } from "../layers/roads.ts";
 import { riverBox, riverLines, riverNear } from "../layers/rivers.ts";
 import { grown } from "../layers/scales.ts";
-import type { MapStore } from "../layers/store.ts";
+import type { MapStore, Relief } from "../layers/store.ts";
 import type { LayerId } from "../types.ts";
 import { toMap, toScreen, visibleBox, type Box, type Camera, type Size } from "./camera.ts";
+import { drawGrid, drawRuler, rulerInset } from "./grid.ts";
+import { LightTiles } from "./lights.ts";
 import { drawLabels, type DrawnCity, type Feature } from "./labels.ts";
-import type { Palette } from "./palette.ts";
+import { shadePixels } from "./hillshade.ts";
+import type { Lights, Palette, Sea } from "./palette.ts";
 import { drawPin } from "./pin.ts";
 import { MAP_HEIGHT, MAP_WIDTH, type MapPoint } from "./projection.ts";
 import type { View3D } from "./view3d.ts";
@@ -33,18 +36,38 @@ export interface RenderState {
   /** Where the "you are here" pin goes, in map units; null for no pin. */
   readonly here: MapPoint | null;
   /**
-   * Only what fills an area: land, terrain, a selected area's tint. For the
-   * picture laid over the tilted map, which draws its lines itself.
+   * Only what fills an area: land, terrain, glaciers, a selected area's tint,
+   * and the town lights if `lights` is set. For the picture laid over the
+   * tilted map, which draws its lines itself.
    */
   readonly fillsOnly?: boolean;
+  /** Whether a theme that lights the towns does so. Follows the towns layer
+   *  unless given: the picture for the tilted map has no towns of its own. */
+  readonly lights?: boolean;
+  /** Milliseconds a frame may spend painting lights; without it they are
+   *  painted whole. See `unfinished`. */
+  readonly lightBudget?: number;
 }
 
 /** The part of a canvas element the renderer uses. */
-export interface CanvasLike {
+interface CanvasLike {
   width: number;
   height: number;
   getContext(type: "2d"): CanvasRenderingContext2D | null;
 }
+
+/** Makes the off-screen canvases: the hill shading's picture and the tiles of the town lights. */
+type CanvasFactory = (width: number, height: number) => CanvasLike & CanvasImageSource;
+
+const documentCanvas: CanvasFactory = (width, height) =>
+  Object.assign(document.createElement("canvas"), { width, height });
+
+/** The widest a band of shallow water is stroked, in pixels: far in, a band
+ *  as wide as its ground would be a stroke many canvases across. */
+const SHELF_MOST = 150;
+
+/** The scale up to which hill shading shows at full strength. */
+const SHADE_FULL = 2;
 
 /** How near a tap has to be, in pixels. */
 const CITY_REACH = 12;
@@ -57,7 +80,13 @@ export class MapRenderer {
   private readonly canvas: CanvasLike;
   private readonly ctx: CanvasRenderingContext2D;
   private readonly shapes: ShapeCache;
+  private readonly createCanvas: CanvasFactory;
   private palette: Palette | undefined;
+  /** The painted lights of the towns; they know what they were made from. */
+  private lights: LightTiles | undefined;
+  private lightsWhole = true;
+  /** The hill shading, and the relief and palette it was made from. */
+  private shading: { relief: Relief; palette: Palette; image: CanvasImageSource } | undefined;
   private width = 0;
   private height = 0;
   private dpr = 1;
@@ -65,17 +94,34 @@ export class MapRenderer {
   /** The 3D view of the last frame, if it was tilted: taps are picked through it. */
   private tilted: View3D | null = null;
 
-  public constructor(canvas: CanvasLike, store: MapStore, createPath: PathFactory) {
+  public constructor(
+    canvas: CanvasLike,
+    store: MapStore,
+    createPath: PathFactory,
+    createCanvas: CanvasFactory = documentCanvas,
+  ) {
     const ctx = canvas.getContext("2d");
     if (ctx === null) throw new Error("no 2D context");
     this.canvas = canvas;
     this.ctx = ctx;
     this.store = store;
     this.shapes = new ShapeCache(createPath);
+    this.createCanvas = createCanvas;
   }
 
   public get hasPalette(): boolean {
     return this.palette !== undefined;
+  }
+
+  /** Whether the last frame ran out of its `lightBudget`: draw again for the rest. */
+  public get unfinished(): boolean {
+    return !this.lightsWhole;
+  }
+
+  /** Let go of the painted lights, which take some 65 MB. */
+  public dropLights(): void {
+    this.lights = undefined;
+    this.lightsWhole = true;
   }
 
   public setPalette(palette: Palette): void {
@@ -124,6 +170,14 @@ export class MapRenderer {
       fine,
     };
     const on = (id: LayerId, minScale: number): boolean => layers.has(id) && scale >= minScale;
+    // The picture laid over the tilted map stays clear abroad: the relief
+    // shows only where it has colour.
+    const sea = state.fillsOnly === true ? undefined : palette.sea;
+    const grid = state.fillsOnly === true ? undefined : palette.grid;
+    if (sea !== undefined) {
+      ctx.fillStyle = sea.deep;
+      ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
+    }
 
     // From here on the context is in map units.
     ctx.setTransform(
@@ -141,6 +195,7 @@ export class MapRenderer {
             traceRings(path, (store.detail as NonNullable<typeof store.detail>).country),
           )
         : this.shapes.get("country:coarse", (path) => traceRings(path, overview.country));
+    if (sea !== undefined) this.shallows(sea, scale);
     ctx.fillStyle = palette.land;
     ctx.fill(country, "evenodd");
 
@@ -148,9 +203,16 @@ export class MapRenderer {
     // cleanly; the country's own shape cuts it off.
     ctx.save();
     ctx.clip(country, "evenodd");
+    // The slopes are shaded over the ground and the ice, under the water. Not
+    // into the picture for the tilted map, which is lit there.
+    const shaded = state.fillsOnly !== true && layers.has("terrain");
     for (const layer of LAYERS) {
+      if (layer.id === "lakes" && shaded) this.shadeSlopes(palette, scale);
       if (layer.clipped && on(layer.id, layer.minScale)) layer.draw(dc);
     }
+    if (palette.lights !== undefined && (state.lights ?? layers.has("cities")))
+      this.lightTowns(palette.lights, dc.box, scale, state.lightBudget);
+    else this.dropLights();
     ctx.restore();
 
     if (state.fillsOnly !== true) {
@@ -163,8 +225,9 @@ export class MapRenderer {
 
     if (state.selection !== null) this.highlight(dc, state.selection, state.fillsOnly !== true);
 
-    // Names and towns are drawn in screen pixels.
+    // The grid, the names and the towns are drawn in screen pixels.
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (grid !== undefined) drawGrid(ctx, camera, size, dc.box, grid);
     this.cities = drawLabels({
       ctx,
       store,
@@ -175,10 +238,66 @@ export class MapRenderer {
       layers,
       showLabels: state.showLabels,
       selection: state.selection,
+      ...(grid === undefined ? {} : { bounds: rulerInset(size) }),
     });
     this.ringSelected(state.selection, palette);
+    if (grid !== undefined) drawRuler(ctx, camera, size, dc.box, grid, palette.font);
     // On top of everything: it is the one mark that is about you.
     if (state.here !== null) drawPin(ctx, ...toScreen(camera, size, ...state.here), palette);
+  }
+
+  /**
+   * The bands along the border (a theme's `shelf`): the outline stroked ever
+   * narrower and ever stronger, widest first. The land is filled over their inner
+   * half afterwards. Always the generalised outline: under a soft band the
+   * fine one would only cost time. The context is in map units.
+   */
+  private shallows(sea: Sea, scale: number): void {
+    const { ctx, store } = this;
+    const overview = store.overview;
+    if (overview === undefined) return;
+    const coast = this.shapes.get("country:coarse", (path) => traceRings(path, overview.country));
+    ctx.lineJoin = "round";
+    ctx.lineCap = "round";
+    for (const band of sea.shelf) {
+      ctx.strokeStyle = band.colour;
+      ctx.lineWidth = Math.min(band.reach * 2, SHELF_MOST / scale);
+      ctx.stroke(coast);
+    }
+  }
+
+  /** Light the towns. The context is in map units. */
+  private lightTowns(lights: Lights, box: Box, scale: number, budget?: number): void {
+    const grid = this.store.lights;
+    if (grid === undefined) return;
+    if (this.lights?.grid !== grid || this.lights.lights !== lights) {
+      this.lights = new LightTiles(grid, lights, this.createCanvas);
+    }
+    this.lightsWhole = this.lights.draw(this.ctx, box, scale * this.dpr, budget);
+  }
+
+  /** Lay the hill shading over the terrain, once the relief is there. The
+   *  context is in map units, and a cell of the relief is one of them. */
+  private shadeSlopes(palette: Palette, scale: number): void {
+    const relief = this.store.relief;
+    const strength = palette.hillshade;
+    if (strength === undefined || relief === undefined) return;
+    if (this.shading?.relief !== relief || this.shading.palette !== palette) {
+      const image = this.createCanvas(relief.columns, relief.rows);
+      const ctx = image.getContext("2d");
+      if (ctx === null) return;
+      const pixels = ctx.createImageData(relief.columns, relief.rows);
+      pixels.data.set(shadePixels(relief, strength, palette.shadow));
+      ctx.putImageData(pixels, 0, 0);
+      this.shading = { relief, palette, image };
+    }
+    const { ctx } = this;
+    // Close up a cell is many pixels wide and its shadow a soft blot, so the
+    // shading steps back to half.
+    ctx.globalAlpha = Math.min(1, Math.max(0.5, Math.sqrt(SHADE_FULL / scale)));
+    ctx.imageSmoothingQuality = "high";
+    ctx.drawImage(this.shading.image, 0, 0);
+    ctx.globalAlpha = 1;
   }
 
   /** Ring a selected town or summit, where the label pass drew it. */

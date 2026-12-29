@@ -77,8 +77,10 @@ describe("the chunk files", () => {
     expect(bytes.base).toBeLessThan(100_000);
     // The relief is the full 585 m grid and loads only for the tilted map:
     // 523 KB as written, 162 KB as served gzipped.
-    for (const id of CHUNK_IDS)
-      expect(bytes[id], id).toBeLessThan(id === "relief" ? 600_000 : 350_000);
+    // The lights load only for a theme that shows the towns at night: 384 KB
+    // as written, 175 KB as served.
+    const most: Partial<Record<ChunkId, number>> = { relief: 600_000, lights: 420_000 };
+    for (const id of CHUNK_IDS) expect(bytes[id], id).toBeLessThan(most[id] ?? 350_000);
   });
 });
 

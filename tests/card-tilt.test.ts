@@ -150,14 +150,14 @@ describe("the tilted map", () => {
     plain.card._drawNow();
     await settle(plain.card);
     expect(plain.gl.backdrops.at(-1)).toBeNull();
-    expect(plain.gl.lines.at(-1)).not.toContain("grid");
+    expect(plain.gl.lines.at(-1)!.join()).not.toContain("grid");
 
     const { card, gl } = await mountTilting({ theme: "leonida" });
     card._setPose({ camera: card._camera, orientation: { pitch: 0.8, bearing: 0 } });
     card._drawNow();
     await settle(card);
     expect(gl.backdrops.at(-1)).toEqual([1, 171, 200]);
-    expect(gl.lines.at(-1)).toContain("grid");
+    expect(gl.lines.at(-1)!.join()).toContain("grid");
     // The theme is part of what the cloth shows, so switching it redraws the cloth.
     expect(gl.drapes.at(-1)).toContain("|leonida|");
   });

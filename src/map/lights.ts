@@ -6,8 +6,9 @@
  * lit by the metres of town street in them. The streets themselves would be
  * far too much to load, so close up they are made up: strings of lamps from
  * each lit cell to its lit neighbours, by chance but always the same, over a
- * faint shine on the ground. None of the lamps leaves the lit cells; only a
- * soft glow a few pixels wide does, so the land between towns stays dark.
+ * faint shine on the ground. The ground is bent a little, so the squares of
+ * the grid don't show. Light reaches a cell or so past the lit ones and is
+ * gone, so the land between towns stays dark.
  *
  * The lamps are painted into square tiles, at the resolution the zoom asks
  * for, and the tiles are kept: a frame then costs a few `drawImage`, however
@@ -53,20 +54,45 @@ function chance(cell: number, lamp: number): number {
   return ((mixed ^ (mixed >>> 14)) >>> 0) / 4294967296;
 }
 
+/** Cells from one bend of the ground to the next, and how far it is bent. */
+const BEND = 3;
+const BENT = 0.55;
+
+/**
+ * How far the ground is shifted at a point, in cells: smooth noise. The data
+ * is a grid of squares, and shifted by this its rows and edges are no longer
+ * straight, as no town's are.
+ */
+function bend(x: number, y: number): readonly [number, number] {
+  const [column, row] = [Math.floor(x / BEND), Math.floor(y / BEND)];
+  const ease = (t: number): number => t * t * (3 - 2 * t);
+  const [u, v] = [ease(x / BEND - column), ease(y / BEND - row)];
+  const noise = (which: number): number => {
+    const at = (dx: number, dy: number): number =>
+      chance((row + dy + 1) * 8192 + column + dx + 1, which);
+    const upper = at(0, 0) * (1 - u) + at(1, 0) * u;
+    const lower = at(0, 1) * (1 - u) + at(1, 1) * u;
+    return (upper * (1 - v) + lower * v - 0.5) * 2 * BENT;
+  };
+  return [noise(101), noise(102)];
+}
+
+/** The weights of three neighbouring cells for a point `t` across the middle
+ *  one: a quadratic B-spline, which rounds every corner off. */
+const weights = (t: number): readonly [number, number, number] => [
+  (1 - t) ** 2 / 2,
+  0.75 - (t - 0.5) ** 2,
+  t ** 2 / 2,
+];
+
 /** Where light is added up before it becomes pixels: red, green and blue per pixel. */
 class Exposure {
   public lit = false;
   private readonly sum = new Float32Array(TILE * TILE * 3);
-  private readonly ground: (x: number, y: number) => boolean;
-
-  /** `ground` says whether a pixel lies on lit ground: no other takes light. */
-  public constructor(ground: (x: number, y: number) => boolean) {
-    this.ground = ground;
-  }
 
   /** Add light to one pixel, if it is on the tile. */
   public add(x: number, y: number, colour: Rgb, light: number): void {
-    if (x < 0 || y < 0 || x >= TILE || y >= TILE || light === 0 || !this.ground(x, y)) return;
+    if (x < 0 || y < 0 || x >= TILE || y >= TILE || light === 0) return;
     const at = (y * TILE + x) * 3;
     for (let channel = 0; channel < 3; channel += 1)
       this.sum[at + channel] =
@@ -119,10 +145,7 @@ export function lightPixels(
     column < 0 || row < 0 || column >= columns || row >= rows
       ? 0
       : (levels[row * columns + column] as number);
-  // A pixel wider than a cell is only ever lit by a cell under it.
-  const film = new Exposure(
-    (x, y) => side < 1 || at(left + Math.floor(x / side), top + Math.floor(y / side)) > 0,
-  );
+  const film = new Exposure();
   const streets = (level: number): number => level % (town + 1);
   const through = (level: number): number => Math.floor(level / (town + 1));
 
@@ -146,16 +169,20 @@ export function lightPixels(
     return film.lit ? film.develop() : null;
   }
 
+  /** A point of the grid where the bend puts it. */
+  const bent = (x: number, y: number): readonly [number, number] => {
+    const [dx, dy] = bend(x, y);
+    return [x + dx, y + dy];
+  };
   /** The crossing in a cell, in cells; the streets run from one to the next. */
   const crossing = (column: number, row: number): readonly [number, number] => {
     const cell = row * columns + column;
-    return [column + 0.04 + 0.92 * chance(cell, 0), row + 0.04 + 0.92 * chance(cell, 1)];
+    return bent(column + 0.04 + 0.92 * chance(cell, 0), row + 0.04 + 0.92 * chance(cell, 1));
   };
   const lamp = (x: number, y: number, colour: Rgb, light: number): void =>
     film.spot((x - left) * side, (y - top) * side, colour, light);
-  /** A street between the crossings of two lit cells. It never leaves the
-   *  lit ground: the two share a side or, for a diagonal, lie in a square of
-   *  four lit cells. */
+  /** A street between the crossings of two lit cells: neighbours or, for a
+   *  diagonal, in a square of four lit ones. So none crosses dark ground. */
   const street = (column: number, row: number, nextColumn: number, nextRow: number): void => {
     const [here, there] = [at(column, row), at(nextColumn, nextRow)];
     if (here === 0 || there === 0) return;
@@ -179,14 +206,10 @@ export function lightPixels(
     }
   };
 
-  /** The shine at a corner or the middle of a side: none where one of the cells round it is dark. */
-  const between = (...cells: number[]): number =>
-    cells.includes(0) ? 0 : cells.reduce((all, level) => all + shine(level), 0) / cells.length;
-  const shine = (level: number): number => 0.04 + 0.6 * (streets(level) / town) ** 2.5;
-
-  // One cell more on every side: the streets between two tiles are on both.
-  for (let row = top - 1; row <= top + span; row += 1) {
-    for (let column = left - 1; column <= left + span; column += 1) {
+  // Two cells more on every side: a street between two tiles is on both, and
+  // the bend can carry one over the edge.
+  for (let row = top - 2; row <= top + span + 1; row += 1) {
+    for (let column = left - 2; column <= left + span + 1; column += 1) {
       const level = at(column, row);
       if (level === 0) continue;
       street(column, row, column + 1, row);
@@ -200,29 +223,60 @@ export function lightPixels(
       const cell = row * columns + column;
       for (let lone = 0; lone < 1 + streets(level) / 2; lone += 1) {
         const colour = chance(cell, 13 + lone * 3) < 0.4 ? lights.core : lights.glow;
-        lamp(
+        const [x, y] = bent(
           column + 0.1 + 0.8 * chance(cell, 11 + lone * 3),
           row + 0.1 + 0.8 * chance(cell, 12 + lone * 3),
-          colour,
-          0.25 * side * (0.5 + chance(cell, 10)),
         );
+        lamp(x, y, colour, 0.25 * side * (0.5 + chance(cell, 10)));
       }
-      // The shine is strongest in the middle and gone at the edge of the town.
+    }
+  }
+
+  // The shine on the ground, blended over 3 × 3 cells: it runs out softly
+  // beyond the last street and fades round a dark spot. Worked out for the
+  // tile's cells and two more on every side, as far as it can come from.
+  const wide = span + 4;
+  const shine = new Float32Array(wide * wide);
+  for (let row = 0; row < wide; row += 1) {
+    for (let column = 0; column < wide; column += 1) {
+      const level = at(left + column - 2, top + row - 2);
+      if (level > 0) shine[row * wide + column] = 0.05 + 0.6 * (streets(level) / town) ** 2.5;
+    }
+  }
+  const near = (column: number, row: number): boolean => {
+    for (let y = row; y < row + 5; y += 1)
+      for (let x = column; x < column + 5; x += 1)
+        if ((shine[y * wide + x] as number) > 0) return true;
+    return false;
+  };
+  for (let row = 0; row < span; row += 1) {
+    for (let column = 0; column < span; column += 1) {
+      if (!near(column, row)) continue;
+      // The bend hardly changes within a cell: straight between its corners.
+      const [x0, y0] = bend(left + column, top + row);
+      const [x1, y1] = bend(left + column + 1, top + row);
+      const [x2, y2] = bend(left + column, top + row + 1);
+      const [x3, y3] = bend(left + column + 1, top + row + 1);
       for (let dy = 0; dy < side; dy += 1) {
         const v = (dy + 0.5) / side;
-        const up = v < 0.5 ? -1 : 1;
         for (let dx = 0; dx < side; dx += 1) {
           const u = (dx + 0.5) / side;
-          const over = u < 0.5 ? -1 : 1;
-          const [a, b] = [Math.abs(u - 0.5) * 2, Math.abs(v - 0.5) * 2];
-          const beside = at(column + over, row);
-          const above = at(column, row + up);
-          const value =
-            shine(level) * (1 - a) * (1 - b) +
-            between(level, beside) * a * (1 - b) +
-            between(level, above) * (1 - a) * b +
-            between(level, beside, above, at(column + over, row + up)) * a * b;
-          film.add((column - left) * side + dx, (row - top) * side + dy, lights.glow, value);
+          const byX = (x0 * (1 - u) + x1 * u) * (1 - v) + (x2 * (1 - u) + x3 * u) * v;
+          const byY = (y0 * (1 - u) + y1 * u) * (1 - v) + (y2 * (1 - u) + y3 * u) * v;
+          const [fromX, fromY] = [column + 2 + u - byX, row + 2 + v - byY];
+          const [overX, overY] = [Math.floor(fromX), Math.floor(fromY)];
+          const across = weights(fromX - overX);
+          const down = weights(fromY - overY);
+          let value = 0;
+          for (let j = 0; j < 3; j += 1) {
+            const line = (overY + j - 1) * wide + overX - 1;
+            value +=
+              (down[j] as number) *
+              (across[0] * (shine[line] as number) +
+                across[1] * (shine[line + 1] as number) +
+                across[2] * (shine[line + 2] as number));
+          }
+          film.add(column * side + dx, row * side + dy, lights.glow, value);
         }
       }
     }

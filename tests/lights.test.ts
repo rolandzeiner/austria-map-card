@@ -61,7 +61,7 @@ describe("a tile of lights", () => {
       for (let column = -1; column <= 1; column += 1) levels[(y + row) * columns + x + column] = 4;
   const small: TownLights = { perUnit: 4, columns, rows: 80, town: 6, levels };
 
-  it("leaves every pixel outside the lit cells clear, at every resolution", () => {
+  it("reaches no further than two cells past the lit ones, at every resolution", () => {
     for (const resolution of [1, 2, 4, 8, 16, 32]) {
       const pixels = lightPixels(small, lamps, resolution, 0, 0)!;
       const side = resolution / 4;
@@ -71,10 +71,16 @@ describe("a tile of lights", () => {
         for (let x = 0; x < TILE; x += 1) {
           if (pixels[(y * TILE + x) * 4 + 3] === 0) continue;
           bright += 1;
-          // A pixel wider than a cell is lit by any cell under it.
+          // Far off a pixel is lit only by a cell under it; close up the
+          // bend and the soft edge reach a little further.
+          const reach = resolution < 8 ? 0 : 2;
           const cells: number[] = [];
-          for (let row = Math.floor(y / side); row < (y + 1) / side; row += 1)
-            for (let column = Math.floor(x / side); column < (x + 1) / side; column += 1)
+          for (let row = Math.floor(y / side) - reach; row < (y + 1) / side + reach; row += 1)
+            for (
+              let column = Math.floor(x / side) - reach;
+              column < (x + 1) / side + reach;
+              column += 1
+            )
               cells.push(levels[row * columns + column] ?? 0);
           if (cells.every((level) => level === 0)) astray += 1;
         }
@@ -82,6 +88,22 @@ describe("a tile of lights", () => {
       expect(bright, `${resolution}`).toBeGreaterThan(0);
       expect(astray, `${resolution}`).toBe(0);
     }
+  });
+
+  it("meets the next tile without a seam", () => {
+    // The village at column 64 lies on the edge of the first two tiles at 32.
+    const [one, two] = [0, 1].map((x) => lightPixels(small, lamps, 32, x, 0)!) as [
+      Uint8ClampedArray,
+      Uint8ClampedArray,
+    ];
+    const alpha = (pixels: Uint8ClampedArray, x: number): number => {
+      let sum = 0;
+      for (let y = 300; y < 350; y += 1) sum += pixels[(y * TILE + x) * 4 + 3]!;
+      return sum;
+    };
+    const [before, after] = [alpha(one, TILE - 1), alpha(two, 0)];
+    expect(before).toBeGreaterThan(0);
+    expect(Math.abs(before - after) / before).toBeLessThan(0.35);
   });
 
   it("is the same each time, and nothing at all without a light", () => {

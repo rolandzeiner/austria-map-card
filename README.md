@@ -21,7 +21,7 @@ A map of Austria for your Home Assistant dashboard, drawn from official Austrian
 - **Select a town, river, road, peak or area**: the panel says what and where it is, with population, area, height, postal, area and plate codes.
 - **3D view, experimental**: tilt and turn the map to see the mountains in relief. A compass turns you back to north.
 - **Mark where you are**: a pin for your home, the device you're on, or a person or tracker as they move.
-- **Leonida theme**: Austria as an island on a poster, with sea all round it, a reference grid and its own colours.
+- **Two more looks**: Leonida, a poster of Austria as an island in the sea, and Schulatlas, the physical map from a school atlas.
 - **Loads only what you look at**: the card is small, and each layer's data arrives the first time you need it.
 - **Theme, keyboard and language**: follows your light or dark theme, every gesture has a button and a key, in English and German.
 
@@ -61,7 +61,7 @@ Every option is optional. Use the visual editor or YAML.
 | --- | --- | --- | --- |
 | `title` | string | none | Heading above the map. |
 | `view` | `austria`, or `AT-1` to `AT-9` | `austria` | What the card opens on, and what **Reset view** returns to. See *Province codes*. |
-| `theme` | `default`, `leonida` | `default` | How the map is drawn. See *Theming*. |
+| `theme` | `default`, `leonida`, `schulatlas` | `default` | How the map is drawn. See *Theming*. |
 | `layers` | list | `terrain`, `lakes`, `rivers`, `provinces`, `cities` | The layers that are on when the card opens. See *Layers*. An empty list shows only the country's outline. |
 | `show_labels` | boolean | `true` | Names on the map. |
 | `show_layer_control` | boolean | `true` | The layer button. Turn it off to lock the layers, for example on a wall display. |
@@ -135,8 +135,11 @@ The panel under the map announces a new selection to screen readers. Controls ar
 | --- | --- | --- |
 | `default` | Your Home Assistant theme | The map takes its colours from your theme, with its own terrain shading for light and dark. Abroad stays clear, so the card shows through. |
 | `leonida` | A tourist poster of an island | Turquoise sea round Austria with shallow water along the coast, green land, white roads and names. The same in light and dark. A grid of ten columns and five rows lies over the map, numbered along the bottom and lettered along the right edge, so `C4` names a square about 62 km across. Motorways (A) carry the Autobahn sign over their number. The 3D view shows the sea plain, without the shallows. |
+| `schulatlas` | The physical map in a school atlas | Green lowland, yellow foothills, brown mountains and white summits on cream paper, with blue rivers, red roads and shaded slopes. The same in light and dark, with the same grid as Leonida. For the shading, the flat map loads the height data of the 3D view too. A red ribbon follows the national border, on the flat map only. |
 
 <img src="https://raw.githubusercontent.com/rolandzeiner/austria-map-card/main/screenshots/preview-leonida.webp" alt="The Leonida theme: Austria as a green island in a turquoise sea, under a grid numbered 1 to 10 and lettered A to E" />
+
+<img src="https://raw.githubusercontent.com/rolandzeiner/austria-map-card/main/screenshots/preview-schulatlas.webp" alt="The Schulatlas theme: Austria on cream paper, green in the lowlands, brown in the Alps and white on the summits, with red motorways" />
 
 On the default theme, one variable is the card's own:
 
@@ -144,7 +147,7 @@ On the default theme, one variable is the card's own:
 | --- | --- | --- |
 | `--austria-map-accent-color` | The selection, the location pin and the focus ring | Your theme's primary colour |
 
-Leonida ignores it: its selection and pin are pink, and its focus ring is white inside dark.
+The other two ignore it. Leonida's selection and pin are pink, and its focus ring is white inside dark. Schulatlas has a purple selection and pin, and a dark focus ring.
 
 ## Examples
 

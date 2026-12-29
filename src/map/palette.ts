@@ -81,6 +81,9 @@ export interface Palette {
   readonly sea?: Sea;
   /** Set by a theme that lays a reference grid over the map. */
   readonly grid?: GridStyle;
+  /** Set by a theme that shades the slopes on the flat map too: how strongly,
+   *  from 0 to 1. The tilted map always shades its own. */
+  readonly hillshade?: number;
   /** True where a motorway's shield carries the pictogram of the Autobahn
    *  sign over its number. */
   readonly motorwaySign?: boolean;

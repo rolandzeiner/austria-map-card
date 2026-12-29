@@ -572,6 +572,9 @@ export class AustriaMapCard extends LitElement {
     const camera = this._camera ?? homeCamera(renderer.size);
     // Ask for whatever this view needs; what is already there costs nothing.
     this._loader.request(chunksFor(this._layers, camera.k));
+    // A theme that shades the flat map reads the slopes off the 3D relief.
+    if (this._palette?.hillshade !== undefined && this._layers.has("terrain"))
+      this._loader.request(["relief"]);
     const gl = this._flat ? null : this._relief();
     if (gl === null || gl.lost) {
       if (this._reliefCanvas) this._reliefCanvas.hidden = true;

@@ -296,6 +296,70 @@ const scenes = [
     zoom: 10,
     look: "leonida",
   },
+  {
+    name: "schulatlas",
+    width: 760,
+    height: 403,
+    theme: LIGHT_THEME,
+    layers: standard,
+    look: "schulatlas",
+  },
+  {
+    name: "schulatlas-phone",
+    width: 400,
+    height: 212,
+    theme: DARK_THEME,
+    layers: standard,
+    look: "schulatlas",
+  },
+  {
+    name: "schulatlas-roads",
+    width: 760,
+    height: 403,
+    theme: LIGHT_THEME,
+    layers: [...standard, "glaciers", "main_roads", "motorways", "peaks"],
+    look: "schulatlas",
+  },
+  {
+    name: "schulatlas-tirol",
+    width: 760,
+    height: 403,
+    theme: LIGHT_THEME,
+    layers: [...standard, "districts", "glaciers", "motorways", "peaks"],
+    fit: "AT-7",
+    look: "schulatlas",
+  },
+  {
+    name: "schulatlas-selected",
+    width: 760,
+    height: 403,
+    theme: LIGHT_THEME,
+    layers: [...standard, "districts"],
+    fit: "AT-6",
+    select: "AT-6",
+    here: [47.0707, 15.4395],
+    look: "schulatlas",
+  },
+  {
+    name: "schulatlas-municipalities",
+    width: 760,
+    height: 403,
+    theme: LIGHT_THEME,
+    layers: [...everything, "main_roads", "motorways"],
+    at: "40709",
+    zoom: 9,
+    look: "schulatlas",
+  },
+  {
+    name: "schulatlas-bodensee",
+    width: 760,
+    height: 403,
+    theme: LIGHT_THEME,
+    layers: standard,
+    at: "80207",
+    zoom: 10,
+    look: "schulatlas",
+  },
 ];
 
 function cameraFor(scene, size) {
@@ -314,7 +378,7 @@ function cameraFor(scene, size) {
 
 function render(scene, pixelRatio) {
   const canvas = createCanvas(1, 1);
-  const renderer = new MapRenderer(canvas, store, () => new Path2D());
+  const renderer = new MapRenderer(canvas, store, () => new Path2D(), createCanvas);
   renderer.resize(scene.width, scene.height, pixelRatio);
   const palette = paletteFor(scene.look ?? "default", scene.theme);
   renderer.setPalette(palette);
@@ -364,6 +428,7 @@ if (process.argv.includes("--readme")) {
     ["preview.webp", LIGHT_THEME],
     ["preview-dark.webp", DARK_THEME],
     ["preview-leonida.webp", LIGHT_THEME, "leonida"],
+    ["preview-schulatlas.webp", LIGHT_THEME, "schulatlas"],
   ]) {
     const image = new URL(file, SCREENSHOTS);
     writeFileSync(image, render({ ...readme, theme, look }, 2).toBuffer("image/webp", 88));

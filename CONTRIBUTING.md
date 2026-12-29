@@ -189,7 +189,7 @@ The card's file holds code only. A dashboard resource loads on every dashboard, 
 | `main-roads` | Main road routes | Main roads layer on |
 | `lakes` | Lakes and their names | Lakes layer on |
 | `glaciers` | Glaciers and their names | Glaciers layer on |
-| `relief` | Ground height for the 3D view | The first time the map tilts |
+| `relief` | Ground height for the 3D view | The first time the map tilts, or at once on a theme with `hillshade` and terrain on |
 
 Change `src/` and you rebuild the card. Change the data script, the projection, the chunk format or an input, and you rebuild the data. CI checks both against a fresh build.
 
@@ -197,7 +197,7 @@ Change `src/` and you rebuild the card. Change the data script, the projection, 
 
 `npm run preview` draws real frames with the card's own renderer through `@napi-rs/canvas`: the whole country, a province, a municipal zoom, light and dark. Look at them before you commit a change to drawing code or data. The PNGs land in `.cache/preview/`, which git ignores. Add a scene to the list in `scripts/preview.mjs` when you need another view.
 
-`npm run preview -- --readme` also rewrites the README images: `screenshots/preview.webp` and its dark-theme twin `screenshots/preview-dark.webp`, both transparent outside the border, and `screenshots/preview-leonida.webp` for the Leonida theme.
+`npm run preview -- --readme` also rewrites the README images: `screenshots/preview.webp` and its dark-theme twin `screenshots/preview-dark.webp`, both transparent outside the border, and `screenshots/preview-leonida.webp` and `screenshots/preview-schulatlas.webp` for those two themes.
 
 ## Refreshing the data
 

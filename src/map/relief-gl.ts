@@ -208,7 +208,7 @@ interface LineBuffer {
 }
 
 /** Light from the north-west, 40° above the horizon: the hill-shading of every atlas. */
-const LIGHT = (() => {
+export const LIGHT = (() => {
   const altitude = (40 * Math.PI) / 180;
   const v = [
     -Math.cos(altitude) / Math.SQRT2,

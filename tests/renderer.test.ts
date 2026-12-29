@@ -551,6 +551,50 @@ describe("lakes and glaciers", () => {
   });
 });
 
+describe("hill shading on the flat map", () => {
+  const atlas = paletteFor("schulatlas", LIGHT_THEME);
+  const shade = (layers: readonly LayerId[], extra: Partial<RenderState> = {}, theme = atlas) => {
+    const made: number[][] = [];
+    fake = fakeContext();
+    const picture = {
+      getContext: () => ({
+        createImageData: (w: number, h: number) => ({ data: new Uint8ClampedArray(w * h * 4) }),
+        putImageData: () => undefined,
+      }),
+    };
+    const renderer = new MapRenderer(fakeCanvas(fake), all, fakePath, (width, height) => {
+      made.push([width, height]);
+      return picture as never;
+    });
+    renderer.resize(size.width, size.height, 2);
+    renderer.setPalette(theme);
+    renderer.draw(state(home, layers, extra));
+    renderer.draw(state(home, layers, extra));
+    return made;
+  };
+
+  it("makes the picture once, and lays it over the ground but under the lakes", () => {
+    const made = shade(["terrain", "lakes"]);
+    expect(made).toEqual([[all.relief!.columns, all.relief!.rows]]);
+    expect(fake.named("drawImage")).toHaveLength(2);
+    const at = fake.calls.findIndex((call) => call.name === "drawImage");
+    const fills = (from: number, to?: number) =>
+      fake.calls
+        .slice(from, to)
+        .filter((call) => call.name === "fill")
+        .map((call) => call.fillStyle);
+    expect(fills(0, at)).toContain(atlas.band(2500));
+    expect(fills(0, at)).not.toContain(atlas.water);
+    expect(fills(at)).toContain(atlas.water);
+  });
+
+  it("stays off without terrain, in the picture for the tilted map, and on other themes", () => {
+    expect(shade(["lakes"])).toEqual([]);
+    expect(shade(["terrain"], { fillsOnly: true })).toEqual([]);
+    expect(shade(["terrain"], {}, palette)).toEqual([]);
+  });
+});
+
 describe("the Leonida theme", () => {
   const leonida = paletteFor("leonida", LIGHT_THEME);
   const themed = (): MapRenderer => {

@@ -571,6 +571,17 @@ describe("configuration", () => {
     expect(fake.named("fillRect")).toHaveLength(0);
   });
 
+  it("asks for the relief on the flat map only where the theme shades it, with terrain on", async () => {
+    const asked = async (config: Record<string, unknown>): Promise<boolean> => {
+      const from = requested.length;
+      await mount(config);
+      return requestedIds(from).includes("relief");
+    };
+    expect(await asked({})).toBe(false);
+    expect(await asked({ theme: "schulatlas", layers: ["rivers"] })).toBe(false);
+    expect(await asked({ theme: "schulatlas" })).toBe(true);
+  });
+
   it("draws no names when they are switched off", async () => {
     fake.reset();
     await mount({ show_labels: false });

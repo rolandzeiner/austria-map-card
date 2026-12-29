@@ -154,6 +154,12 @@ export const cardStyles = css`
     pointer-events: none;
   }
 
+  /* The Schulatlas theme is light all over, whatever the dashboard's theme:
+     one ring in its dark ink shows on the paper and every height. */
+  .theme-schulatlas canvas:focus-visible {
+    outline-color: #2a211b;
+  }
+
   /* Marks the spot that Enter reads out, while the map has keyboard focus. */
   .crosshair {
     position: absolute;
@@ -174,6 +180,10 @@ export const cardStyles = css`
   .theme-leonida .crosshair {
     --amc-accent: #fff;
     filter: drop-shadow(0 0 1.5px #0c3a3e);
+  }
+
+  .theme-schulatlas .crosshair {
+    --amc-accent: #2a211b;
   }
 
   /* ── Controls on the map ─────────────────────────────────────────── */

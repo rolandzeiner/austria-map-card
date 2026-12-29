@@ -117,7 +117,85 @@ function leonidaPalette(font: string): Palette {
   };
 }
 
+// ── Schulatlas ────────────────────────────────────────────────────────────
+// The physical map in an Austrian school atlas: green lowland, yellow
+// foothills, brown mountains under white summits, blue rivers and red roads,
+// printed on cream paper. A coloured ribbon follows the national border, and
+// the grid is the atlas's index.
+
+/**
+ * Ground height to colour, as printed in an atlas's legend. The brown stays
+ * light enough for dark lettering, and turns to snow at the last band.
+ */
+export const SCHULATLAS_LUT: ReadonlyArray<readonly [metres: number, colour: Rgb]> = [
+  [0, hex("#86b975")],
+  [400, hex("#b9d68a")],
+  [700, hex("#f3eba6")],
+  [1000, hex("#f0cf7c")],
+  [1300, hex("#e2ab5c")],
+  [1600, hex("#cd8a49")],
+  [1900, hex("#be7c4c")],
+  [2200, hex("#cfae98")],
+  [2500, hex("#fbf8f2")],
+];
+
+const PAPER = hex("#f7f1df");
+const ATLAS_INK = hex("#2a211b");
+const RIBBON = hex("#d9797f");
+
+function schulatlasPalette(font: string): Palette {
+  return {
+    dark: false,
+    font,
+    land: css(lookUp(SCHULATLAS_LUT, 0)),
+    water: css(hex("#3f8fc4")),
+    waterLabel: css(hex("#124a78")),
+    glacier: css(hex("#d3ebf5")),
+    outline: css(hex("#701522")),
+    province: css(hex("#5e3a33")),
+    district: css(hex("#74523f")),
+    municipality: css(hex("#866349")),
+    label: css(ATLAS_INK),
+    labelMuted: css(hex("#4d3d30")),
+    halo: css(hex("#fbf6e6"), 0.8),
+    accent: css(hex("#5c1482")),
+    // Lifted, not tinted: purple over green and brown turns to mud.
+    accentFill: css(WHITE, 0.34),
+    motorway: css(hex("#d2322d")),
+    motorwayCasing: css(hex("#7d1a1c")),
+    road: css(hex("#e0685a")),
+    roadCasing: css(hex("#b5473b")),
+    shield: css(hex("#1e54a0")),
+    shieldText: css(WHITE),
+    mainShield: css(WHITE),
+    mainShieldText: css(ATLAS_INK),
+    band: (level) => css(lookUp(SCHULATLAS_LUT, level)),
+    hillshade: 0.6,
+    // No sea: the page abroad, with the ribbon along the border.
+    sea: {
+      deep: css(PAPER),
+      shelf: [
+        { reach: 7, colour: css(RIBBON, 0.28) },
+        { reach: 3, colour: css(RIBBON, 0.4) },
+      ],
+    },
+    grid: {
+      line: css(hex("#4a6a80")),
+      lineAlpha: 0.28,
+      ruler: css(hex("#e9dfc3"), 0.94),
+      text: css(ATLAS_INK),
+    },
+  };
+}
+
 /** The palette a theme draws with. `theme` is what the card read from Home Assistant. */
 export function paletteFor(id: ThemeId, theme: Theme): Palette {
-  return id === "leonida" ? leonidaPalette(theme.font) : derivePalette(theme);
+  switch (id) {
+    case "leonida":
+      return leonidaPalette(theme.font);
+    case "schulatlas":
+      return schulatlasPalette(theme.font);
+    case "default":
+      return derivePalette(theme);
+  }
 }

@@ -1,6 +1,6 @@
 /**
  * The themes: the default is the palette mixed from Home Assistant's
- * colours, untouched; Leonida is a look of its own.
+ * colours, untouched; Leonida and Schulatlas are looks of their own.
  */
 import { describe, expect, it } from "vite-plus/test";
 
@@ -12,7 +12,7 @@ import {
   type Rgb,
 } from "../src/map/palette.ts";
 import { sorted } from "../src/sorted.ts";
-import { LEONIDA_LUT, lookUp, paletteFor } from "../src/map/themes.ts";
+import { LEONIDA_LUT, SCHULATLAS_LUT, lookUp, paletteFor } from "../src/map/themes.ts";
 import { THEME_IDS } from "../src/types.ts";
 import { storeWith } from "./chunks.ts";
 
@@ -62,13 +62,19 @@ describe("the look-up table", () => {
     expect(lookUp(table, 4000)).toEqual([200, 200, 150]);
   });
 
-  it("lists Leonida's heights in rising order, up to the highest band in the data", () => {
-    const heights = LEONIDA_LUT.map(([metres]) => metres);
-    expect(heights).toEqual(sorted(heights, (a, b) => a - b));
-    const store = storeWith();
-    const highest = Math.max(...store.overview!.terrain.levels, ...store.terrainDetail!.levels);
-    expect(heights.at(-1)).toBe(highest);
-  });
+  it.each([
+    ["Leonida", LEONIDA_LUT],
+    ["Schulatlas", SCHULATLAS_LUT],
+  ] as const)(
+    "lists %s's heights in rising order, up to the highest band in the data",
+    (_, lut) => {
+      const heights = lut.map(([metres]) => metres);
+      expect(heights).toEqual(sorted(heights, (a, b) => a - b));
+      const store = storeWith();
+      const highest = Math.max(...store.overview!.terrain.levels, ...store.terrainDetail!.levels);
+      expect(heights.at(-1)).toBe(highest);
+    },
+  );
 });
 
 describe("the Leonida theme", () => {
@@ -138,6 +144,63 @@ describe("the Leonida theme", () => {
       leonida.accent,
       leonida.grid!.line,
       leonida.sea!.deep,
+    ]) {
+      expect(parseColour(colour), colour).not.toBeNull();
+    }
+  });
+});
+
+describe("the Schulatlas theme", () => {
+  const atlas = paletteFor("schulatlas", LIGHT_THEME);
+  const heights = SCHULATLAS_LUT.map(([, colour]) => colour);
+
+  it("brings its own colours whatever the dashboard's theme, and keeps its font", () => {
+    const onDark = paletteFor("schulatlas", { ...DARK_THEME, font: "Inter, sans-serif" });
+    expect(JSON.stringify({ ...onDark, font: atlas.font })).toBe(JSON.stringify(atlas));
+    expect(onDark.font).toBe("Inter, sans-serif");
+  });
+
+  it("starts at the land's own green and ends in snow, the palest height", () => {
+    expect(rgb(atlas.band(0))).toEqual(rgb(atlas.land));
+    expect(Math.max(...heights.map(luminance))).toBe(luminance(heights.at(-1)!));
+  });
+
+  it("draws the inland borders darker than every height, heavier ones darker still", () => {
+    const borders = [atlas.province, atlas.district, atlas.municipality].map((colour) =>
+      luminance(rgb(colour)),
+    );
+    expect(borders).toEqual(sorted(borders, (a, b) => a - b));
+    expect(borders.at(-1)).toBeLessThan(Math.min(...heights.map(luminance)));
+  });
+
+  it("keeps names readable on every height and on the paper, even without their edge", () => {
+    for (const ground of [...heights, rgb(atlas.sea!.deep)]) {
+      expect(contrast(rgb(atlas.label), ground)).toBeGreaterThan(4.5);
+      // The selection, the pin and the coast are marks, not text: 3:1.
+      expect(contrast(rgb(atlas.accent), ground)).toBeGreaterThan(3);
+      expect(contrast(rgb(atlas.outline), ground)).toBeGreaterThan(3);
+    }
+    const edge = parseColour(atlas.halo) as Rgb;
+    for (const name of [atlas.labelMuted, atlas.waterLabel]) {
+      expect(contrast(rgb(name), edge), name).toBeGreaterThan(4.5);
+    }
+    expect(contrast(rgb(atlas.grid!.text), rgb(atlas.grid!.ruler))).toBeGreaterThan(4.5);
+  });
+
+  it("gives every colour the tilted map reads as a solid one it can parse", () => {
+    for (const colour of [
+      atlas.water,
+      atlas.outline,
+      atlas.province,
+      atlas.district,
+      atlas.municipality,
+      atlas.motorway,
+      atlas.motorwayCasing,
+      atlas.road,
+      atlas.roadCasing,
+      atlas.accent,
+      atlas.grid!.line,
+      atlas.sea!.deep,
     ]) {
       expect(parseColour(colour), colour).not.toBeNull();
     }

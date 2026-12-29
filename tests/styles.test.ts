@@ -46,6 +46,10 @@ describe("focus", () => {
     expect(css).toMatch(/forced-colors: active/);
   });
 
+  it("rings the Schulatlas map in its dark ink, whatever the dashboard's primary colour", () => {
+    expect(css).toMatch(/\.theme-schulatlas canvas:focus-visible\s*{[^}]*outline-color:\s*#2a211b/);
+  });
+
   it("rings the Leonida map twice, white inside dark, so one ring shows on sea and land alike", () => {
     expect(css).toMatch(/\.theme-leonida canvas:focus-visible\s*{[^}]*outline-color:\s*#fff/);
     expect(css).toMatch(

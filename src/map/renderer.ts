@@ -15,11 +15,12 @@ import { LAYERS, useFineBorders, type DrawContext } from "../layers/registry.ts"
 import { roadBox, roadLines, roadNear } from "../layers/roads.ts";
 import { riverBox, riverLines, riverNear } from "../layers/rivers.ts";
 import { grown } from "../layers/scales.ts";
-import type { MapStore } from "../layers/store.ts";
+import type { MapStore, Relief } from "../layers/store.ts";
 import type { LayerId } from "../types.ts";
 import { toMap, toScreen, visibleBox, type Box, type Camera, type Size } from "./camera.ts";
 import { drawGrid, drawRuler, rulerInset } from "./grid.ts";
 import { drawLabels, type DrawnCity, type Feature } from "./labels.ts";
+import { shadePixels } from "./hillshade.ts";
 import type { Palette, Sea } from "./palette.ts";
 import { drawPin } from "./pin.ts";
 import { MAP_HEIGHT, MAP_WIDTH, type MapPoint } from "./projection.ts";
@@ -47,9 +48,18 @@ export interface CanvasLike {
   getContext(type: "2d"): CanvasRenderingContext2D | null;
 }
 
+/** Makes the small canvas the hill shading is kept in. */
+export type CanvasFactory = (width: number, height: number) => CanvasLike & CanvasImageSource;
+
+const documentCanvas: CanvasFactory = (width, height) =>
+  Object.assign(document.createElement("canvas"), { width, height });
+
 /** The widest a band of shallow water is stroked, in pixels: far in, a band
  *  as wide as its ground would be a stroke many canvases across. */
 const SHELF_MOST = 150;
+
+/** The scale up to which hill shading shows at full strength. */
+const SHADE_FULL = 2;
 
 /** How near a tap has to be, in pixels. */
 const CITY_REACH = 12;
@@ -62,7 +72,10 @@ export class MapRenderer {
   private readonly canvas: CanvasLike;
   private readonly ctx: CanvasRenderingContext2D;
   private readonly shapes: ShapeCache;
+  private readonly createCanvas: CanvasFactory;
   private palette: Palette | undefined;
+  /** The hill shading, and the relief and strength it was made from. */
+  private shading: { relief: Relief; strength: number; image: CanvasImageSource } | undefined;
   private width = 0;
   private height = 0;
   private dpr = 1;
@@ -70,13 +83,19 @@ export class MapRenderer {
   /** The 3D view of the last frame, if it was tilted: taps are picked through it. */
   private tilted: View3D | null = null;
 
-  public constructor(canvas: CanvasLike, store: MapStore, createPath: PathFactory) {
+  public constructor(
+    canvas: CanvasLike,
+    store: MapStore,
+    createPath: PathFactory,
+    createCanvas: CanvasFactory = documentCanvas,
+  ) {
     const ctx = canvas.getContext("2d");
     if (ctx === null) throw new Error("no 2D context");
     this.canvas = canvas;
     this.ctx = ctx;
     this.store = store;
     this.shapes = new ShapeCache(createPath);
+    this.createCanvas = createCanvas;
   }
 
   public get hasPalette(): boolean {
@@ -162,7 +181,11 @@ export class MapRenderer {
     // cleanly; the country's own shape cuts it off.
     ctx.save();
     ctx.clip(country, "evenodd");
+    // The slopes are shaded over the ground and the ice, under the water. Not
+    // into the picture for the tilted map, which is lit there.
+    const shaded = state.fillsOnly !== true && layers.has("terrain");
     for (const layer of LAYERS) {
+      if (layer.id === "lakes" && shaded) this.shadeSlopes(palette.hillshade, scale);
       if (layer.clipped && on(layer.id, layer.minScale)) layer.draw(dc);
     }
     ctx.restore();
@@ -216,6 +239,29 @@ export class MapRenderer {
       ctx.lineWidth = Math.min(band.reach * 2, SHELF_MOST / scale);
       ctx.stroke(coast);
     }
+  }
+
+  /** Lay the hill shading over the terrain, once the relief is there. The
+   *  context is in map units, and a cell of the relief is one of them. */
+  private shadeSlopes(strength: number | undefined, scale: number): void {
+    const relief = this.store.relief;
+    if (strength === undefined || relief === undefined) return;
+    if (this.shading?.relief !== relief || this.shading.strength !== strength) {
+      const image = this.createCanvas(relief.columns, relief.rows);
+      const ctx = image.getContext("2d");
+      if (ctx === null) return;
+      const pixels = ctx.createImageData(relief.columns, relief.rows);
+      pixels.data.set(shadePixels(relief, strength));
+      ctx.putImageData(pixels, 0, 0);
+      this.shading = { relief, strength, image };
+    }
+    const { ctx } = this;
+    // Close up a cell is many pixels wide and its shadow a soft blot, so the
+    // shading steps back to half.
+    ctx.globalAlpha = Math.min(1, Math.max(0.5, Math.sqrt(SHADE_FULL / scale)));
+    ctx.imageSmoothingQuality = "high";
+    ctx.drawImage(this.shading.image, 0, 0);
+    ctx.globalAlpha = 1;
   }
 
   /** Ring a selected town or summit, where the label pass drew it. */

@@ -5,7 +5,7 @@ import { LAYER_IDS, THEME_IDS, type HaFormSchema } from "./types.ts";
 const LOCATION_CHOICES = [...LOCATION_MODES, "entity"] as const;
 
 /** What the form shows of the location options. */
-export interface LocationFields {
+interface LocationFields {
   /** The pin is on, so where it comes from is asked. */
   readonly shown: boolean;
   /** "A person or tracker" is chosen, so the entity picker is offered. */

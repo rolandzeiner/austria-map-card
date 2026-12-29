@@ -60,7 +60,7 @@ export interface Borders {
   readonly b: Int32Array;
 }
 
-export interface Terrain {
+interface Terrain {
   readonly levels: readonly number[];
   readonly bands: readonly Lines[];
 }
@@ -122,7 +122,7 @@ function readRoads(set: RoadSet): Roads {
 }
 
 /** Summits, most prominent first. */
-export interface Peaks {
+interface Peaks {
   readonly count: number;
   readonly names: readonly string[];
   readonly at: Float32Array;
@@ -172,7 +172,7 @@ function readLakes(set: LakeSet): Lakes {
 }
 
 /** Glaciers: their rings, and the names on them. */
-export interface Glaciers {
+interface Glaciers {
   readonly rings: Lines;
   /** Per ring: the ice field it belongs to. */
   readonly field: Int32Array;
@@ -332,7 +332,7 @@ const countryRings = (borders: Borders): Float32Array[] => {
 };
 
 /** The whole-country view: provinces and their generalised borders. */
-export interface Overview {
+interface Overview {
   readonly provinces: Table;
   readonly arcs: Borders;
   /** Which province a point is in, on the generalised borders. */
@@ -343,7 +343,7 @@ export interface Overview {
 }
 
 /** The zoomed-in borders down to districts, and the two finer tables. */
-export interface Detail {
+interface Detail {
   readonly districts: Table;
   readonly municipalities: Table;
   readonly arcs: Borders;

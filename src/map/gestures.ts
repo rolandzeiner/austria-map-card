@@ -17,7 +17,7 @@ interface Pointer {
   y: number;
 }
 
-export type Release = "none" | "tap" | "double-tap";
+type Release = "none" | "tap" | "double-tap";
 
 /** Where the map looks, flat or tilted. */
 export interface Pose {
@@ -233,7 +233,7 @@ export const KEY_PAN = 64;
 /** Factor of one zoom step, by key, button or double tap. */
 export const ZOOM_STEP = 1.6;
 
-export type KeyCommand =
+type KeyCommand =
   | { readonly kind: "pan"; readonly dx: number; readonly dy: number }
   | { readonly kind: "zoom"; readonly factor: number }
   | { readonly kind: "reset" }

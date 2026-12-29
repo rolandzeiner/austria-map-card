@@ -10,13 +10,13 @@ export interface HomeAssistant {
   states?: Record<string, HassEntity | undefined>;
 }
 
-export interface HassEntity {
+interface HassEntity {
   state: string;
   attributes: Record<string, unknown>;
 }
 
 /** Marker every card config extends. */
-export interface LovelaceCardConfig {
+interface LovelaceCardConfig {
   type: string;
   [key: string]: unknown;
 }
@@ -49,7 +49,7 @@ export const PROVINCE_IDS = [
   "AT-8",
   "AT-9",
 ] as const;
-export type ProvinceId = (typeof PROVINCE_IDS)[number];
+type ProvinceId = (typeof PROVINCE_IDS)[number];
 
 /** How the map is drawn. `default` takes its colours from the Home
  *  Assistant theme; the others bring their own (src/map/themes.ts). */
@@ -85,11 +85,11 @@ export interface AustriaMapCardConfig extends LovelaceCardConfig {
 // ── ha-form schema ──────────────────────────────────────────────────────
 // Subset of HA selector keys; the canonical list lives in the HA frontend,
 // src/data/selector.ts.
-export interface SelectOption {
+interface SelectOption {
   value: string;
   label: string;
 }
-export type HASelector =
+type HASelector =
   | { boolean: Record<string, never> }
   | { text: Record<string, never> }
   | { entity: { filter?: ReadonlyArray<{ domain: string }> } }

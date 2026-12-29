@@ -52,7 +52,7 @@ export interface DrawnCity {
   readonly label: Rect | null;
 }
 
-export interface LabelInput {
+interface LabelInput {
   readonly ctx: CanvasRenderingContext2D;
   readonly store: MapStore;
   readonly palette: Palette;

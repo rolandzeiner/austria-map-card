@@ -49,14 +49,14 @@ export interface RenderState {
 }
 
 /** The part of a canvas element the renderer uses. */
-export interface CanvasLike {
+interface CanvasLike {
   width: number;
   height: number;
   getContext(type: "2d"): CanvasRenderingContext2D | null;
 }
 
 /** Makes the small canvas the hill shading is kept in. */
-export type CanvasFactory = (width: number, height: number) => CanvasLike & CanvasImageSource;
+type CanvasFactory = (width: number, height: number) => CanvasLike & CanvasImageSource;
 
 const documentCanvas: CanvasFactory = (width, height) =>
   Object.assign(document.createElement("canvas"), { width, height });

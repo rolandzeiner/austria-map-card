@@ -228,7 +228,7 @@ export interface SourceInfo {
  * - `area_code`: an Ortsnetzkennzahl without its leading zero: 1 is "01".
  * - `text`: a 1-based index into the column's `texts`.
  */
-export type FactFormat =
+type FactFormat =
   | "integer"
   | "metres"
   | "kilometres"
@@ -363,7 +363,7 @@ interface ChunkHead {
   readonly sources: readonly SourceInfo[];
 }
 
-export interface BaseChunk extends ChunkHead {
+interface BaseChunk extends ChunkHead {
   readonly id: "base";
   readonly provinces: UnitTable;
   /** Country and province borders, generalised for the whole-country view. */
@@ -372,7 +372,7 @@ export interface BaseChunk extends ChunkHead {
   readonly rivers: RiverSet;
 }
 
-export interface BordersChunk extends ChunkHead {
+interface BordersChunk extends ChunkHead {
   readonly id: "borders";
   readonly districts: UnitTable;
   readonly municipalities: UnitTable;
@@ -380,28 +380,28 @@ export interface BordersChunk extends ChunkHead {
   readonly arcs: ArcSet;
 }
 
-export interface GemeindenChunk extends ChunkHead {
+interface GemeindenChunk extends ChunkHead {
   readonly id: "gemeinden";
   /** The borders between municipalities of one district. */
   readonly arcs: ArcSet;
 }
 
-export interface TerrainDetailChunk extends ChunkHead {
+interface TerrainDetailChunk extends ChunkHead {
   readonly id: "terrain-detail";
   readonly terrain: TerrainSet;
 }
 
-export interface RiversDetailChunk extends ChunkHead {
+interface RiversDetailChunk extends ChunkHead {
   readonly id: "rivers-detail";
   readonly rivers: RiverSet;
 }
 
-export interface PlacesChunk extends ChunkHead {
+interface PlacesChunk extends ChunkHead {
   readonly id: "places";
   readonly places: PlaceTable;
 }
 
-export interface ReliefChunk extends ChunkHead {
+interface ReliefChunk extends ChunkHead {
   readonly id: "relief";
   readonly relief: ReliefGrid;
 }
@@ -421,13 +421,13 @@ export interface RoadSet {
   readonly route: string;
 }
 
-export interface MotorwaysChunk extends ChunkHead {
+interface MotorwaysChunk extends ChunkHead {
   readonly id: "motorways";
   readonly motorways: RoadSet;
 }
 
 /** The main roads: Landesstraße B, the former Bundesstraßen. */
-export interface MainRoadsChunk extends ChunkHead {
+interface MainRoadsChunk extends ChunkHead {
   readonly id: "main-roads";
   readonly roads: RoadSet;
 }
@@ -447,7 +447,7 @@ export interface LakeSet {
   readonly lake: string;
 }
 
-export interface LakesChunk extends ChunkHead {
+interface LakesChunk extends ChunkHead {
   readonly id: "lakes";
   readonly lakes: LakeSet;
 }
@@ -469,7 +469,7 @@ export interface GlacierSet {
   readonly size: string;
 }
 
-export interface GlaciersChunk extends ChunkHead {
+interface GlaciersChunk extends ChunkHead {
   readonly id: "glaciers";
   readonly glaciers: GlacierSet;
 }
@@ -489,12 +489,12 @@ export interface LightGrid {
   readonly d: string;
 }
 
-export interface LightsChunk extends ChunkHead {
+interface LightsChunk extends ChunkHead {
   readonly id: "lights";
   readonly lights: LightGrid;
 }
 
-export interface PeaksChunk extends ChunkHead {
+interface PeaksChunk extends ChunkHead {
   readonly id: "peaks";
   readonly peaks: PeakTable;
 }

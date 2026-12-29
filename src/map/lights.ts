@@ -289,7 +289,7 @@ export function lightPixels(
 }
 
 /** A new canvas of a size, to paint a tile on. */
-export type TileCanvas = (
+type TileCanvas = (
   width: number,
   height: number,
 ) => CanvasImageSource & { getContext(kind: "2d"): CanvasRenderingContext2D | null };

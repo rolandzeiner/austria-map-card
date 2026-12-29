@@ -28,7 +28,8 @@ const LEAST_TOWN = 60;
 const LEAST_AROUND = 260;
 /** A through road is lit from here on: in a built-up place, not at a hamlet. */
 const LEAST_FOR_THROUGH = 700;
-/** Metres of street per level, in a village; a city's cells get there on less. */
+/** Metres of street per level, before the weight for the place: 0.4 in a lone
+ *  village, where a level takes some 260 m, and 1.4 in a city, where 75 m do. */
 const PER_LEVEL = 105;
 /** Half the side, in cells, of the square that tells a city from a village. */
 const WIDE = 5;

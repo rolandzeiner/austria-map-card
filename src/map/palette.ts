@@ -21,14 +21,15 @@ export interface Theme {
   readonly font: string;
 }
 
-/** The sea a theme floods the canvas with, round Austria as an island. */
+/** What a theme fills abroad with: Leonida's sea, Schulatlas's paper, Winter's haze, Night's dark. */
 export interface Sea {
-  /** Open water: the whole canvas outside the country. */
+  /** The colour of the whole canvas outside the country. */
   readonly deep: string;
   /**
-   * Shallow water along the coast, as bands stroked round the outline from
-   * the widest to the narrowest: `reach` is how far a band runs out to sea,
-   * in map units, and `colour` what it lays over the bands under it.
+   * Bands along the border (shallow water, a ribbon, a shadow, a glow),
+   * stroked round the outline from the widest to the narrowest: `reach` is
+   * how far a band runs out from the border, in map units, and `colour`
+   * what it lays over the bands under it.
    */
   readonly shelf: ReadonlyArray<{ readonly reach: number; readonly colour: string }>;
 }
@@ -59,7 +60,7 @@ export interface Palette {
   readonly land: string;
   readonly water: string;
   readonly waterLabel: string;
-  /** Glacier ice, lighter than the highest ground in either theme. */
+  /** Glacier ice. It stands off the highest ground: lighter than it, or bluer where that is snow. */
   readonly glacier: string;
   /** The national border, and the borders inside it from heavy to light. */
   readonly outline: string;
@@ -72,10 +73,10 @@ export interface Palette {
   readonly halo: string;
   readonly accent: string;
   readonly accentFill: string;
-  /** Motorways: an amber line on a darker casing, as in a road atlas. */
+  /** Motorways: a line on a darker casing, as in a road atlas; amber in the default theme. */
   readonly motorway: string;
   readonly motorwayCasing: string;
-  /** Main roads (B): pale yellow on a darker casing. */
+  /** Main roads (B): the same, thinner; pale yellow in the default theme. */
   readonly road: string;
   readonly roadCasing: string;
   /** Route shields: the blue of Austria's motorway signs, with white letters. */
@@ -86,8 +87,8 @@ export interface Palette {
   readonly mainShieldText: string;
   /** The fill for ground above a height in metres. */
   band(level: number): string;
-  /** Set by a theme that draws Austria as an island. Without it, abroad is
-   *  left clear and the card shows through. */
+  /** Set by a theme that fills abroad with a colour of its own. Without it,
+   *  abroad is left clear and the card shows through. */
   readonly sea?: Sea;
   /** Set by a theme that lays a reference grid over the map. */
   readonly grid?: GridStyle;

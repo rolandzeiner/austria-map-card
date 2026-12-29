@@ -36,8 +36,9 @@ export interface RenderState {
   /** Where the "you are here" pin goes, in map units; null for no pin. */
   readonly here: MapPoint | null;
   /**
-   * Only what fills an area: land, terrain, a selected area's tint. For the
-   * picture laid over the tilted map, which draws its lines itself.
+   * Only what fills an area: land, terrain, glaciers, a selected area's tint,
+   * and the town lights if `lights` is set. For the picture laid over the
+   * tilted map, which draws its lines itself.
    */
   readonly fillsOnly?: boolean;
   /** Whether a theme that lights the towns does so. Follows the towns layer
@@ -55,7 +56,7 @@ interface CanvasLike {
   getContext(type: "2d"): CanvasRenderingContext2D | null;
 }
 
-/** Makes the small canvas the hill shading is kept in. */
+/** Makes the off-screen canvases: the hill shading's picture and the tiles of the town lights. */
 type CanvasFactory = (width: number, height: number) => CanvasLike & CanvasImageSource;
 
 const documentCanvas: CanvasFactory = (width, height) =>
@@ -246,8 +247,8 @@ export class MapRenderer {
   }
 
   /**
-   * Shallow water along the coast: the outline stroked in ever narrower,
-   * ever paler bands, widest first. The land is filled over their inner
+   * The bands along the border (a theme's `shelf`): the outline stroked ever
+   * narrower and ever stronger, widest first. The land is filled over their inner
    * half afterwards. Always the generalised outline: under a soft band the
    * fine one would only cost time. The context is in map units.
    */

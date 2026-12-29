@@ -1,7 +1,7 @@
 /**
  * Hill shading for the flat map, for a theme that asks for it: the light and
  * the slopes of the tilted map (relief-gl.ts), worked out once per relief
- * into a picture of one pixel per cell that is laid over the terrain.
+ * and theme into a picture of one pixel per cell that is laid over the terrain.
  *
  * A pixel is white or the shadow's colour, and its alpha says how much:
  * black at alpha a multiplies the colour under it by 1 − a. Flat ground
@@ -13,7 +13,7 @@ import { LIGHT } from "./relief-gl.ts";
 import { METRES_PER_UNIT } from "./view3d.ts";
 
 /** How much the slopes are steepened before they are lit. The 3D view does
- *  the same to its mountains; without it a 500 m grid barely shades. */
+ *  the same to its mountains; without it a 585 m grid barely shades. */
 const STRETCH = 2.5;
 
 /** RGBA pixels, one per cell of the relief, at a strength from 0 to 1. */

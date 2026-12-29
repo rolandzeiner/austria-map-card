@@ -5,8 +5,8 @@
  *
  * The cells are fixed to the ground, so they move and grow with the map.
  * Ten columns by five rows hold the whole country: a cell is 106 map units,
- * about 62 km, across. The lines run on past them over the open sea; only
- * the cells that hold a piece of Austria have a name.
+ * about 62 km, across. The lines run on past them; only these
+ * fifty have a name, whether or not Austria reaches into them.
  */
 import type { Lines } from "../data/format.ts";
 import { toScreen, type Box, type Camera, type Size } from "./camera.ts";
@@ -35,8 +35,8 @@ function span(low: number, high: number, origin: number): [first: number, last: 
 }
 
 /**
- * The grid lines across the part of the map in view, a pixel wide, each on
- * a whole device pixel so it stays crisp. Drawn in screen pixels.
+ * The grid lines across the part of the map in view, one CSS pixel wide, each
+ * on a whole one, so it is crisp at a device pixel ratio of 1 or 2. Drawn in screen pixels.
  */
 export function drawGrid(
   ctx: CanvasRenderingContext2D,

@@ -58,7 +58,7 @@ describe("focus", () => {
     expect(css).toMatch(/\.theme-night canvas:focus-visible\s*{[^}]*outline-color:\s*#4fe0ff/);
   });
 
-  it("rings the Leonida map twice, white inside dark, so one ring shows on sea and land alike", () => {
+  it("rings the Leonida map twice, white round dark, so one ring shows on sea and land alike", () => {
     expect(css).toMatch(/\.theme-leonida canvas:focus-visible\s*{[^}]*outline-color:\s*#fff/);
     expect(css).toMatch(
       /\.theme-leonida:has\(canvas\.map:focus-visible\)::after\s*{[^}]*border:\s*2px solid #0c3a3e/,

@@ -20,7 +20,8 @@ import { css, type Lights, type Rgb } from "./palette.ts";
 
 /** Pixels along a side of a tile. */
 export const TILE = 512;
-/** The resolutions a tile is painted at, in pixels per map unit. */
+/** The finest resolution a tile is painted at, in pixels per map unit; the
+ *  others are the powers of two below it. */
 const FINEST = 32;
 /** Pixels round a tile for the glow that reaches out of it. */
 const MARGIN = 64;
@@ -46,7 +47,7 @@ const LAMPS_FROM = 8;
 const SPACING = 5;
 
 /** The resolution to paint at for `pixels` device pixels per map unit: the
- *  power of two nearest to it, so a tile is hardly scaled. */
+ *  nearest power of two up to FINEST. Closer up, the tiles are enlarged. */
 export const resolutionFor = (pixels: number): number =>
   Math.min(FINEST, Math.max(1, 2 ** Math.round(Math.log2(pixels))));
 
@@ -154,8 +155,8 @@ export function lightPixels(
   const through = (level: number): number => Math.floor(level / (town + 1));
 
   if (resolution < LAMPS_FROM) {
-    // A cell is a pixel or a part of one: its light in one spot. The less
-    // of a pixel it fills, the more it is worth, or villages would vanish.
+    // A cell is a pixel or a part of one: its light in one spot. That
+    // shrinks more slowly than the cell, or villages would vanish from far off.
     const worth = 0.8 * side ** 0.8;
     for (let row = top; row < Math.min(top + span, rows); row += 1) {
       for (let column = left; column < Math.min(left + span, columns); column += 1) {

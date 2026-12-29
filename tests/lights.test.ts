@@ -116,7 +116,7 @@ describe("a tile of lights", () => {
   });
 
   it("is painted once and kept", () => {
-    // A long strip with one village at its left end: 50 tiles, 48 of them dark.
+    // A long strip with one village at its left end: 50 tiles, 49 of them dark.
     const strip = new Uint8Array(1600 * 80);
     strip.fill(4, 20 * 1600 + 20, 20 * 1600 + 24);
     let painted = 0;

@@ -10,7 +10,7 @@
  * second cell for the whole-country view is a uniform.
  *
  * The "cloth" is the flat map's fills, drawn by the 2D renderer into a
- * canvas of its own: land, terrain, the glaciers. Borders and rivers are
+ * canvas of its own: land, terrain, the glaciers, a theme's town lights. Borders and rivers are
  * lines of their own (relief-lines.ts), drawn a constant number of pixels
  * wide however far the cloth is magnified, and the lakes are fills of
  * their own on the ground, counted out with the stencil buffer so an

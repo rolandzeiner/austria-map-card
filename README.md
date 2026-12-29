@@ -14,6 +14,23 @@ A map of Austria for your Home Assistant dashboard, drawn from official Austrian
   <img src="https://raw.githubusercontent.com/rolandzeiner/austria-map-card/main/screenshots/preview.webp" alt="Map of Austria with terrain, glaciers, lakes, rivers, province borders, motorways with route shields, named peaks and the largest towns" />
 </picture>
 
+<table>
+  <tr>
+    <td align="center" valign="top">
+      <img src="https://raw.githubusercontent.com/rolandzeiner/austria-map-card/main/screenshots/card.webp" height="290" alt="The card on a dark dashboard with Innsbruck selected: population, height, postal code, area code and number plate code below the map" />
+      <br/><em>Card</em>
+    </td>
+    <td align="center" valign="top">
+      <img src="https://raw.githubusercontent.com/rolandzeiner/austria-map-card/main/screenshots/card-2.webp" height="290" alt="Tyrol tilted in the 3D view, in the Winter theme, with snowy mountains, named peaks and red motorways" />
+      <br/><em>3D view, Winter theme</em>
+    </td>
+    <td align="center" valign="top">
+      <img src="https://raw.githubusercontent.com/rolandzeiner/austria-map-card/main/screenshots/card-config.webp" height="290" alt="The visual card editor with the opening view, the theme and the layers, next to a preview in the Schulatlas theme" />
+      <br/><em>Card editor</em>
+    </td>
+  </tr>
+</table>
+
 ## Features
 
 - **Eleven layers**: terrain, glaciers, lakes, rivers, provinces, districts, municipalities, towns, peaks, motorways and main roads, switched from a button on the map.

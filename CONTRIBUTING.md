@@ -87,6 +87,7 @@ The suites are in `tests/` and beside the code in `scripts/lib/`, and import fro
 | `tests/data.test.ts`, `tests/chunks.ts` | the committed chunks, read through the card's own reader; among other things, that every municipal label point hit-tests back to its municipality |
 | `tests/store.test.ts`, `tests/loader.test.ts`, `tests/registry.test.ts` | unpacking, on-demand loading and the layer list |
 | `tests/renderer.test.ts`, `tests/tiles.test.ts`, `tests/label-placer.test.ts`, `tests/relief-lines.test.ts`, `tests/relief-gl.test.ts`, `tests/view3d.test.ts` | drawing on a recording canvas: draw order, tile culling, detail by scale, labels, relief and the 3D view's geometry and shaders |
+| `tests/themes.test.ts`, `tests/grid.test.ts`, `tests/hillshade.test.ts`, `tests/lights.test.ts` | the themes: contrast of every colour pair that has to stay apart, the grid and its ruler, the shaded slopes, and the town lights and how many are painted to a frame |
 | `tests/camera.test.ts`, `tests/gestures.test.ts`, `tests/location.test.ts`, `tests/peaks.test.ts`, `tests/roads.test.ts`, `tests/info.test.ts`, `tests/palette.test.ts` | map units and pixels, pointers and keys, the pin, the hit test, the info panel's text and the colours |
 | `tests/card.test.ts`, `tests/card-failures.test.ts`, `tests/card-tilt.test.ts`, `tests/card-location.test.ts` | the element in happy-dom. The failure states have their own file because the page has one loader, and a chunk it refused stays refused |
 | `tests/editor.test.ts`, `tests/editor-defaults.test.ts`, `tests/editor-schema.test.ts` | the editor shows the real defaults, offers every option and saves only what changed |
@@ -147,6 +148,9 @@ src/layers/store.ts       unpacked data
 src/map/renderer.ts       draws a frame; no DOM beyond a 2D context
 src/map/labels.ts         names and towns, one priority-ordered pass
 src/map/camera.ts         map units and pixels
+src/map/themes.ts         the themes: every colour of each, and what it adds
+src/map/lights.ts         the town lights of the Night theme, painted in tiles
+src/map/hillshade.ts      the shaded slopes on the flat map
 src/map/gestures.ts       pointers and keys, no DOM
 scripts/build-data.mjs    downloads, reduces, builds the chunks
 scripts/lib/              topology, terrain, rivers, places: pure functions

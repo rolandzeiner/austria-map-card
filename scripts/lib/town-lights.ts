@@ -20,7 +20,7 @@ export interface StreetGrid {
 
 /** The brightest a cell gets, by its streets and by the through road in it. */
 export const TOWN_LEVELS = 6;
-export const THROUGH_LEVELS = 2;
+const THROUGH_LEVELS = 2;
 
 /** Less street than this in a cell is a stub or a cut corner. */
 const LEAST_TOWN = 60;

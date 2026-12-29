@@ -115,7 +115,7 @@ describe("a tile of lights", () => {
     expect([0.4, 1.5, 3.1, 7, 20, 90].map(resolutionFor)).toEqual([1, 2, 4, 8, 16, 32]);
   });
 
-  it("is painted once and kept, and dropped when many others came after it", () => {
+  it("is painted once and kept", () => {
     // A long strip with one village at its left end: 50 tiles, 48 of them dark.
     const strip = new Uint8Array(1600 * 80);
     strip.fill(4, 20 * 1600 + 20, 20 * 1600 + 24);
@@ -131,10 +131,57 @@ describe("a tile of lights", () => {
     expect(first).toBeGreaterThan(0);
     tiles.draw(ctx, village, 32);
     expect(painted).toBe(first);
+    // Tiles without a light take no room.
     tiles.draw(ctx, [40, 0, 400, 20], 32);
-    expect(painted).toBe(first);
     tiles.draw(ctx, village, 32);
-    expect(painted).toBe(2 * first);
+    expect(painted).toBe(first);
+  });
+
+  // A village in every tile of a strip, 50 of them at resolution 32.
+  const everywhere = (): { tiles: LightTiles; painted: () => number } => {
+    const strip = new Uint8Array(3200 * 64);
+    for (let x = 32; x < 3200; x += 64) strip.fill(4, 32 * 3200 + x, 32 * 3200 + x + 3);
+    let canvases = 0;
+    const villages = { ...small, columns: 3200, rows: 64, levels: strip };
+    const tiles = new LightTiles(villages, lamps, () => {
+      canvases += 1;
+      return fakeCanvas(fakeContext());
+    });
+    return { tiles, painted: () => canvases / 2 };
+  };
+
+  it("is kept while a frame needs it, however many the frame needs", () => {
+    const { tiles, painted } = everywhere();
+    const { ctx } = fakeContext();
+    tiles.draw(ctx, [0, 0, 800, 16], 32);
+    expect(painted()).toBe(50);
+    tiles.draw(ctx, [0, 0, 800, 16], 32);
+    expect(painted()).toBe(50);
+    // Out of view, the ones beyond the limit go.
+    tiles.draw(ctx, [790, 4, 791, 5], 32);
+    tiles.draw(ctx, [0, 0, 800, 16], 32);
+    expect(painted()).toBe(60);
+  });
+
+  it("is painted a few to a frame, with the last whole picture standing in", () => {
+    const { tiles, painted } = everywhere();
+    const box: [number, number, number, number] = [0, 0, 100, 16];
+    const widths = (budget?: number): { whole: boolean; across: Set<unknown> } => {
+      const fake = fakeContext();
+      const whole = tiles.draw(fake.ctx, box, zoom, budget);
+      return { whole, across: new Set(fake.named("drawImage").map((call) => call.args[3])) };
+    };
+    let zoom = 16;
+    expect(widths().whole).toBe(true);
+    const coarse = painted();
+    zoom = 32;
+    // No time at all still paints one tile, and shows the coarse ones: 640 px at 16.
+    expect(widths(0)).toEqual({ whole: false, across: new Set([40]) });
+    expect(painted()).toBe(coarse + 1);
+    let frames = 1;
+    while (!widths(0).whole) frames += 1;
+    expect(frames).toBeGreaterThan(3);
+    expect(widths(0)).toEqual({ whole: true, across: new Set([20]) });
   });
 });
 
@@ -160,6 +207,32 @@ describe("the lights on the map", () => {
     expect(drawn("night", ["cities"])).toBeGreaterThan(0);
     expect(drawn("night", ["rivers"])).toBe(0);
     expect(drawn("winter", ["cities"])).toBe(0);
+  });
+
+  it("ask for another frame while they are being painted, and are let go when not needed", () => {
+    const picture = fakeCanvas(fakeContext());
+    const renderer = new MapRenderer(fakeCanvas(fakeContext()), store, fakePath, () => picture);
+    renderer.resize(size.width, size.height, 1);
+    renderer.setPalette(paletteFor("night", LIGHT_THEME));
+    const frame = (layers: LayerId[]): boolean => {
+      renderer.draw({
+        camera: homeCamera(size),
+        layers: new Set(layers),
+        showLabels: false,
+        selection: null,
+        here: null,
+        lightBudget: 0,
+      });
+      return renderer.unfinished;
+    };
+    expect(frame(["cities"])).toBe(true);
+    let frames = 1;
+    while (frame(["cities"])) frames += 1;
+    expect(frames).toBeLessThan(20);
+    expect(frame(["cities"])).toBe(false);
+    // Off and on again: painted anew.
+    expect(frame(["rivers"])).toBe(false);
+    expect(frame(["cities"])).toBe(true);
   });
 
   it("go into the picture for the tilted map when the card says so", () => {

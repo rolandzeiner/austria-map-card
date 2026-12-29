@@ -22,7 +22,7 @@ import { drawGrid, drawRuler, rulerInset } from "./grid.ts";
 import { LightTiles } from "./lights.ts";
 import { drawLabels, type DrawnCity, type Feature } from "./labels.ts";
 import { shadePixels } from "./hillshade.ts";
-import type { Palette, Sea } from "./palette.ts";
+import type { Lights, Palette, Sea } from "./palette.ts";
 import { drawPin } from "./pin.ts";
 import { MAP_HEIGHT, MAP_WIDTH, type MapPoint } from "./projection.ts";
 import type { View3D } from "./view3d.ts";
@@ -43,6 +43,9 @@ export interface RenderState {
   /** Whether a theme that lights the towns does so. Follows the towns layer
    *  unless given: the picture for the tilted map has no towns of its own. */
   readonly lights?: boolean;
+  /** Milliseconds a frame may spend painting lights; without it they are
+   *  painted whole. See `unfinished`. */
+  readonly lightBudget?: number;
 }
 
 /** The part of a canvas element the renderer uses. */
@@ -80,6 +83,7 @@ export class MapRenderer {
   private palette: Palette | undefined;
   /** The painted lights of the towns; they know what they were made from. */
   private lights: LightTiles | undefined;
+  private lightsWhole = true;
   /** The hill shading, and the relief and palette it was made from. */
   private shading: { relief: Relief; palette: Palette; image: CanvasImageSource } | undefined;
   private width = 0;
@@ -106,6 +110,17 @@ export class MapRenderer {
 
   public get hasPalette(): boolean {
     return this.palette !== undefined;
+  }
+
+  /** Whether the last frame ran out of its `lightBudget`: draw again for the rest. */
+  public get unfinished(): boolean {
+    return !this.lightsWhole;
+  }
+
+  /** Let go of the painted lights, which take some 65 MB. */
+  public dropLights(): void {
+    this.lights = undefined;
+    this.lightsWhole = true;
   }
 
   public setPalette(palette: Palette): void {
@@ -194,7 +209,9 @@ export class MapRenderer {
       if (layer.id === "lakes" && shaded) this.shadeSlopes(palette, scale);
       if (layer.clipped && on(layer.id, layer.minScale)) layer.draw(dc);
     }
-    if (state.lights ?? layers.has("cities")) this.lightTowns(palette, dc.box, scale);
+    if (palette.lights !== undefined && (state.lights ?? layers.has("cities")))
+      this.lightTowns(palette.lights, dc.box, scale, state.lightBudget);
+    else this.dropLights();
     ctx.restore();
 
     if (state.fillsOnly !== true) {
@@ -248,14 +265,14 @@ export class MapRenderer {
     }
   }
 
-  /** Light the towns, on a theme that does. The context is in map units. */
-  private lightTowns(palette: Palette, box: Box, scale: number): void {
+  /** Light the towns. The context is in map units. */
+  private lightTowns(lights: Lights, box: Box, scale: number, budget?: number): void {
     const grid = this.store.lights;
-    if (palette.lights === undefined || grid === undefined) return;
-    if (this.lights?.grid !== grid || this.lights.lights !== palette.lights) {
-      this.lights = new LightTiles(grid, palette.lights, this.createCanvas);
+    if (grid === undefined) return;
+    if (this.lights?.grid !== grid || this.lights.lights !== lights) {
+      this.lights = new LightTiles(grid, lights, this.createCanvas);
     }
-    this.lights.draw(this.ctx, box, scale * this.dpr);
+    this.lightsWhole = this.lights.draw(this.ctx, box, scale * this.dpr, budget);
   }
 
   /** Lay the hill shading over the terrain, once the relief is there. The

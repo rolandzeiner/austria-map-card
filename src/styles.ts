@@ -139,7 +139,7 @@ export const cardStyles = css`
   }
 
   /* The Leonida theme floods the canvas with a sea no theme colour is sure
-     to stand off from, so its focus ring is two rings, white inside dark:
+     to stand off from, so its focus ring is two rings, white round dark:
      one of them shows on the sea, the land and the ruler alike (WCAG
      1.4.11). */
   .theme-leonida canvas:focus-visible {

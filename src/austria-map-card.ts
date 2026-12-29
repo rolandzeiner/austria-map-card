@@ -62,6 +62,8 @@ const LICENCE_URL = "https://creativecommons.org/licenses/by/4.0/";
 
 /** Pixels across of the flat map laid over the relief. */
 const DRAPE_WIDTH = 3072;
+/** Milliseconds a frame may spend painting the lights of a theme that has them. */
+const LIGHT_BUDGET = 10;
 /** The layers that fill an area, in the registry's drawing order. They are
  *  painted into the drape; everything else is a line or a label and is drawn
  *  sharp over the relief. */
@@ -587,7 +589,9 @@ export class AustriaMapCard extends LitElement {
         this._canTilt = false;
         this._orientation = FLAT;
       }
-      renderer.draw(this._state(camera));
+      this._drape?.renderer.dropLights();
+      renderer.draw({ ...this._state(camera), lightBudget: LIGHT_BUDGET });
+      if (renderer.unfinished) this._requestDraw();
     } else {
       if (this._reliefCanvas) this._reliefCanvas.hidden = false;
       const tilted = new Set([

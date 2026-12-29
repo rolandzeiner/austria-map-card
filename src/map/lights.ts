@@ -37,7 +37,7 @@ const GLOW_NEAR: readonly Glow[] = [
   [7, 0.18],
   [26, 0.17],
 ];
-/** Tiles kept: more than a frame needs on a large card, some 60 MB. */
+/** Pictures of tiles kept, some 65 MB; more only where one frame needs more. */
 const KEPT = 40;
 
 /** The resolution from which single lamps are painted; below it a cell is a pixel or less. */
@@ -326,6 +326,8 @@ function paintTile(
   return image;
 }
 
+const keyOf = (resolution: number, x: number, y: number): string => `${resolution}/${x}/${y}`;
+
 /** The tiles painted so far, for one grid of lights and one palette. */
 export class LightTiles {
   public readonly grid: TownLights;
@@ -333,6 +335,8 @@ export class LightTiles {
   private readonly createCanvas: TileCanvas;
   /** Least recently drawn first; null for a tile without a light. */
   private readonly tiles = new Map<string, CanvasImageSource | null>();
+  /** The resolution at which the lights were last there whole. */
+  private shown: number | undefined;
 
   public constructor(grid: TownLights, lights: Lights, createCanvas: TileCanvas) {
     this.grid = grid;
@@ -342,60 +346,80 @@ export class LightTiles {
 
   /**
    * Draw the lights in view. The context is in map units, `pixels` device
-   * pixels to one of them.
+   * pixels to one of them. Painting stops after `budget` milliseconds, one
+   * tile at the least: until the rest is painted, by the next calls, the
+   * lights last shown whole stand in at their own resolution. True once
+   * everything in view is there.
    */
-  public draw(ctx: CanvasRenderingContext2D, box: Box, pixels: number): void {
+  public draw(ctx: CanvasRenderingContext2D, box: Box, pixels: number, budget = Infinity): boolean {
     const resolution = resolutionFor(pixels);
-    const span = TILE / resolution;
-    const margin = MARGIN / resolution;
-    const { columns, rows, perUnit } = this.grid;
-    const last = (edge: number, cells: number): number =>
-      Math.floor(Math.min(edge, cells / perUnit - 1e-6) / span);
+    const view = this.inView(box, resolution);
+    const start = performance.now();
+    let painted = false;
+    let whole = true;
+    for (const [x, y] of view) {
+      if (this.tiles.has(keyOf(resolution, x, y))) continue;
+      if (painted && performance.now() - start >= budget) {
+        whole = false;
+        break;
+      }
+      this.tiles.set(keyOf(resolution, x, y), this.paint(resolution, x, y));
+      painted = true;
+    }
+    if (whole) this.shown = resolution;
+    const stand = this.shown ?? resolution;
+    const used = new Set(view.map(([x, y]) => keyOf(resolution, x, y)));
+    const span = TILE / stand;
+    const margin = MARGIN / stand;
+    const across = span + 2 * margin;
     ctx.save();
     ctx.globalCompositeOperation = "lighter";
     ctx.imageSmoothingQuality = "high";
-    for (
-      let y = Math.max(0, Math.floor((box[1] - margin) / span));
-      y <= last(box[3] + margin, rows);
-      y += 1
-    ) {
-      for (
-        let x = Math.max(0, Math.floor((box[0] - margin) / span));
-        x <= last(box[2] + margin, columns);
-        x += 1
-      ) {
-        const tile = this.tile(resolution, x, y);
-        if (tile !== null) {
-          const across = span + 2 * margin;
-          ctx.drawImage(tile, x * span - margin, y * span - margin, across, across);
-        }
-      }
+    for (const [x, y] of stand === resolution ? view : this.inView(box, stand)) {
+      const key = keyOf(stand, x, y);
+      const tile = this.tiles.get(key);
+      if (tile === undefined || tile === null) continue;
+      used.add(key);
+      ctx.drawImage(tile, x * span - margin, y * span - margin, across, across);
+      // Set again, it moves to the end: the tiles drawn last are kept longest.
+      this.tiles.delete(key);
+      this.tiles.set(key, tile);
     }
     ctx.restore();
-    for (const key of this.tiles.keys()) {
-      if (this.tiles.size <= KEPT) break;
+    this.drop(used);
+    return whole;
+  }
+
+  /** The tiles whose lights or glow reach into a box, as column and row. */
+  private inView(box: Box, resolution: number): [number, number][] {
+    const span = TILE / resolution;
+    const margin = MARGIN / resolution;
+    const { columns, rows, perUnit } = this.grid;
+    const first = (edge: number): number => Math.max(0, Math.floor((edge - margin) / span));
+    const last = (edge: number, cells: number): number =>
+      Math.floor(Math.min(edge + margin, cells / perUnit - 1e-6) / span);
+    const tiles: [number, number][] = [];
+    for (let y = first(box[1]); y <= last(box[3], rows); y += 1)
+      for (let x = first(box[0]); x <= last(box[2], columns); x += 1) tiles.push([x, y]);
+    return tiles;
+  }
+
+  /** Drop the pictures drawn longest ago, but none that this frame needed. */
+  private drop(used: ReadonlySet<string>): void {
+    let pictures = 0;
+    for (const tile of this.tiles.values()) if (tile !== null) pictures += 1;
+    for (const [key, tile] of this.tiles) {
+      if (pictures <= KEPT) break;
+      if (tile === null || used.has(key)) continue;
       this.tiles.delete(key);
+      pictures -= 1;
     }
   }
 
-  private tile(resolution: number, x: number, y: number): CanvasImageSource | null {
-    const key = `${resolution}/${x}/${y}`;
-    let tile = this.tiles.get(key);
-    if (tile === undefined) {
-      const pixels = lightPixels(this.grid, this.lights, resolution, x, y);
-      tile =
-        pixels === null
-          ? null
-          : paintTile(
-              pixels,
-              this.lights.glow,
-              resolution < LAMPS_FROM ? GLOW_FAR : GLOW_NEAR,
-              this.createCanvas,
-            );
-    }
-    // Set again, it moves to the end: the tiles drawn last are kept longest.
-    this.tiles.delete(key);
-    this.tiles.set(key, tile);
-    return tile;
+  private paint(resolution: number, x: number, y: number): CanvasImageSource | null {
+    const pixels = lightPixels(this.grid, this.lights, resolution, x, y);
+    if (pixels === null) return null;
+    const glow = resolution < LAMPS_FROM ? GLOW_FAR : GLOW_NEAR;
+    return paintTile(pixels, this.lights.glow, glow, this.createCanvas);
   }
 }

@@ -23,17 +23,21 @@ export const TILE = 512;
 /** The resolutions a tile is painted at, in pixels per map unit. */
 const FINEST = 32;
 /** Pixels round a tile for the glow that reaches out of it. */
-const MARGIN = 32;
-/** The glow round the lights: how far each layer of it is blurred, in
- *  pixels, and how strong it is. A tight one, and a wide faint one. */
-const GLOWS = [
+const MARGIN = 64;
+/** One layer of the glow round the lights: how far it is blurred, in pixels, and how strong it is. */
+type Glow = readonly [blur: number, strength: number];
+/** From far off the glow makes the towns shine and gives the cities an aura. */
+const GLOW_FAR: readonly Glow[] = [
   [7, 0.8],
-  [26, 0.75],
-] as const;
-/** How much of that glow a resolution gets: far off it makes the towns shine,
- *  close up it would drown their streets. */
-const glowShare = (resolution: number): number => (resolution < LAMPS_FROM ? 1 : 0.22);
-/** Tiles kept: more than a frame needs on a large card, some 40 MB. */
+  [26, 0.8],
+  [60, 0.6],
+];
+/** Close up as much would drown their streets. */
+const GLOW_NEAR: readonly Glow[] = [
+  [7, 0.18],
+  [26, 0.17],
+];
+/** Tiles kept: more than a frame needs on a large card, some 60 MB. */
 const KEPT = 40;
 
 /** The resolution from which single lamps are painted; below it a cell is a pixel or less. */
@@ -292,13 +296,13 @@ export type TileCanvas = (
 
 /**
  * A tile as a picture, MARGIN wider on every side: its pixels and the glow
- * round them at `share` of its strength, which is the canvas's own blurred shadow. Where two tiles meet
+ * round them, which is the canvas's own blurred shadow. Where two tiles meet
  * their glows overlap and add up to the one there would be without a seam.
  */
 function paintTile(
   pixels: Uint8ClampedArray<ArrayBuffer>,
-  glow: Rgb,
-  share: number,
+  colour: Rgb,
+  glow: readonly Glow[],
   createCanvas: TileCanvas,
 ): CanvasImageSource | null {
   const sharp = createCanvas(TILE, TILE);
@@ -312,9 +316,9 @@ function paintTile(
   // Only the shadows first: the picture that casts them stands off the canvas.
   const away = 2 * TILE;
   to.shadowOffsetX = away;
-  for (const [blur, strength] of GLOWS) {
+  for (const [blur, strength] of glow) {
     to.shadowBlur = blur;
-    to.shadowColor = css(glow, strength * share);
+    to.shadowColor = css(colour, strength);
     to.drawImage(sharp, MARGIN - away, MARGIN);
   }
   to.shadowColor = "transparent";
@@ -382,7 +386,12 @@ export class LightTiles {
       tile =
         pixels === null
           ? null
-          : paintTile(pixels, this.lights.glow, glowShare(resolution), this.createCanvas);
+          : paintTile(
+              pixels,
+              this.lights.glow,
+              resolution < LAMPS_FROM ? GLOW_FAR : GLOW_NEAR,
+              this.createCanvas,
+            );
     }
     // Set again, it moves to the end: the tiles drawn last are kept longest.
     this.tiles.delete(key);
